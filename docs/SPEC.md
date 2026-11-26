@@ -21,18 +21,18 @@ Engine này giải ba việc đó, đo từng bước, và giải thích đượ
 
 | Mã | Yêu cầu | Kiểm bằng | Tuần |
 |---|---|---|---|
-| F1 | Greedy ra token giống HF transformers | Test khớp token, fp32 CPU | 2–3 |
-| F2 | Batch, paged KV, preemption, chunked prefill không đổi kết quả | Test so với chạy một mình | 7–10, 34 |
-| F3 | Sampling đúng phân phối; cùng seed cùng kết quả | Chi-square, test seed | 4 |
-| F4 | `/v1/chat/completions`, `/v1/completions`, `/v1/models`, stream SSE | Client OpenAI chính thức | 11 |
-| F5 | Client ngắt → giải phóng KV trong ≤1 bước | Test ngắt 1.000 lần | 11 |
-| F6 | Quá tải → 429 + Retry-After, không OOM, không treo | Tải 3× khả năng | 10, 44 |
-| F7 | Structured output JSON hợp lệ 100% | Test grammar | 37 |
-| N1 | Thông lượng: continuous batching ≥3× tuần tự | bench/throughput | 9 |
-| N2 | Trễ: p99 TPOT ≤100 ms (0.5B, tải danh nghĩa) | Open-loop | 9, 23 |
-| N3 | Bộ nhớ: lãng phí KV ≤10% | Đếm slot dùng/cấp | 7 |
-| N4 | Kernel: decode attention ≥60% băng thông đỉnh đo được | Roofline | 17 |
-| N5 | Không rò VRAM khi chạy dài | Soak 8 giờ, bộ nhớ phẳng | 45 |
+| F1 | Greedy ra token giống HF transformers | Test khớp token, fp32 CPU | 2, 5 |
+| F2 | Batch, paged KV, preemption, chunked prefill không đổi kết quả | Test so với chạy một mình | 9–10, 22, 34 |
+| F3 | Sampling đúng phân phối; cùng seed cùng kết quả | Chi-square, test seed | 5 |
+| F4 | `/v1/chat/completions`, `/v1/completions`, `/v1/models`, stream SSE | Client OpenAI chính thức | 14 |
+| F5 | Client ngắt → giải phóng KV trong ≤1 bước | Test ngắt 1.000 lần | 14 |
+| F6 | Quá tải → 429 + Retry-After, không OOM, không treo | Tải 3× khả năng | 10, 14, 46 |
+| F7 | Structured output JSON hợp lệ 100% | Test grammar | 38 |
+| N1 | Thông lượng: continuous batching ≥3× tuần tự | bench/throughput | 10 |
+| N2 | Trễ: p99 TPOT ≤100 ms (0.5B, tải danh nghĩa) | Open-loop | 10, 34 |
+| N3 | Bộ nhớ: lãng phí KV ≤10% | Đếm slot dùng/cấp | 9 |
+| N4 | Kernel: decode attention ≥60% băng thông đỉnh đo được | Roofline | 21 |
+| N5 | Không rò VRAM khi chạy dài | Soak 8 giờ, bộ nhớ phẳng | 47 |
 
 ## 4. Model và phần cứng
 
@@ -45,7 +45,7 @@ Engine này giải ba việc đó, đo từng bước, và giải thích đượ
 | KV mỗi token (0.5B, fp16) | 2 × 24 × 2 × 64 × 2 byte = **12 KiB** |
 | KV mỗi token (1.5B, fp16) | 2 × 28 × 2 × 128 × 2 byte = **28 KiB** |
 
-Ước lượng trần (kiểm lại tuần 15): mỗi bước decode phải đọc ~1 GB trọng số. Với băng thông cỡ 100–190 GB/s, batch 1 bị chặn quanh **5–10 ms/token**. Tăng batch thì đọc trọng số một lần cho nhiều chuỗi, nên continuous batching là đòn bẩy lớn nhất.
+Ước lượng trần (đo thật ở tuần 4): mỗi bước decode phải đọc ~1 GB trọng số. Với băng thông cỡ 100–190 GB/s, batch 1 bị chặn quanh **5–10 ms/token**. Tăng batch thì đọc trọng số một lần cho nhiều chuỗi, nên continuous batching là đòn bẩy lớn nhất.
 
 ## 5. API
 
