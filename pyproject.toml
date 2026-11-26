@@ -1,0 +1,29 @@
+[project]
+name = "mini-inference-engine"
+version = "0.1.0"
+description = "Mini Inference Engine: tự viết inference server LLM, tối ưu GPU, cắm vào AIP-01 Gateway"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "torch>=2.5",
+  "safetensors",
+  "tokenizers",
+  "huggingface_hub",
+  "numpy",
+  "fastapi",
+  "uvicorn",
+  "httpx",
+  "prometheus-client",
+]
+
+[dependency-groups]
+dev = ["pytest", "ruff", "transformers"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

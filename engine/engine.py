@@ -1,0 +1,250 @@
+"""LLMEngine: scheduler continuous batching trên KV cache phân trang.
+
+Mỗi lần `step()`:
+  1. Bỏ các request bị huỷ.
+  2. Đảm bảo mọi chuỗi đang chạy có chỗ cho token kế tiếp; thiếu block thì preempt
+     chuỗi đến sau cùng (giải phóng block, đưa về đầu hàng đợi, sau này tính lại).
+  3. Nhận request mới từ hàng đợi nếu còn block, còn chỗ trong batch và ngân sách token.
+  4. Một lần forward cho cả prefill (request mới) lẫn decode (request cũ).
+  5. Sample, kiểm điều kiện dừng, giải phóng block của chuỗi xong.
+"""
+
+from __future__ import annotations
+
+import itertools
+import time
+from collections import deque
+from dataclasses import dataclass, field
+from enum import Enum
+
+import torch
+
+from engine.config import ModelConfig, model_dir
+from engine.kv_cache import KVCache, blocks_needed
+from engine.model import AttnMeta, Qwen2
+from engine.sampling import SamplingParams, sample
+from engine.tokenizer import ChatTokenizer, IncrementalDecoder
+
+
+class Status(Enum):
+    WAITING = "waiting"
+    RUNNING = "running"
+    FINISHED = "finished"
+
+
+@dataclass
+class Sequence:
+    req_id: str
+    prompt_ids: list[int]
+    params: SamplingParams
+    arrival: float = field(default_factory=time.perf_counter)
+    output_ids: list[int] = field(default_factory=list)
+    block_table: list[int] = field(default_factory=list)
+    num_computed: int = 0  # số token đã có K/V trong cache
+    status: Status = Status.WAITING
+    finish_reason: str | None = None
+    aborted: bool = False
+    num_preemptions: int = 0
+    # mốc thời gian để đo TTFT/TPOT
+    first_scheduled: float | None = None
+    first_token_time: float | None = None
+    token_times: list[float] = field(default_factory=list)
+    generator: torch.Generator | None = None
+    decoder: IncrementalDecoder | None = None
+    text: str = ""
+
+    @property
+    def all_ids(self) -> list[int]:
+        return self.prompt_ids + self.output_ids
+
+    @property
+    def total_len(self) -> int:
+        return len(self.prompt_ids) + len(self.output_ids)
+
+
+@dataclass
+class StepOutput:
+    seq: Sequence
+    new_token: int
+    new_text: str
+    finished: bool
+
+
+@dataclass
+class EngineConfig:
+    model: str = "Qwen/Qwen2.5-0.5B-Instruct"
+    device: str = "cuda"
+    dtype: str = "float16"
+    block_size: int = 16
+    num_blocks: int | None = None  # None = tự tính theo VRAM
+    max_batch: int = 32
+    max_batched_tokens: int = 2048  # ngân sách token prefill mỗi bước
+    max_model_len: int = 4096
+
+
+class LLMEngine:
+    def __init__(self, ec: EngineConfig, model: Qwen2 | None = None):
+        self.ec = ec
+        path = model_dir(ec.model)
+        dtype = getattr(torch, ec.dtype)
+        self.model = model or Qwen2.load(path, ec.device, dtype)
+        self.cfg: ModelConfig = self.model.cfg
+        self.tokenizer = ChatTokenizer(path)
+        dev = self.model.device
+        n = ec.num_blocks or KVCache.auto_num_blocks(self.cfg, ec.block_size, dtype, dev)
+        self.kv = KVCache(self.cfg, n, ec.block_size, dev, dtype)
+        self.waiting: deque[Sequence] = deque()
+        self.running: list[Sequence] = []
+        self._ids = itertools.count()
+        self.stats = {"steps": 0, "preemptions": 0, "prefill_tokens": 0, "decode_tokens": 0}
+
+    # ---------- API ----------
+    def add_request(self, prompt_ids: list[int], params: SamplingParams,
+                    req_id: str | None = None) -> Sequence:
+        if not prompt_ids:
+            raise ValueError("prompt rỗng")
+        if len(prompt_ids) >= self.ec.max_model_len:
+            raise ValueError(f"prompt dài {len(prompt_ids)} ≥ max_model_len {self.ec.max_model_len}")
+        need = blocks_needed(len(prompt_ids) + 1, self.ec.block_size)
+        if need > self.kv.allocator.num_blocks:
+            raise ValueError("prompt không bao giờ vừa KV cache")
+        seq = Sequence(req_id or f"req-{next(self._ids)}", list(prompt_ids), params)
+        if params.seed is not None:
+            seq.generator = torch.Generator(device=self.model.device).manual_seed(params.seed)
+        seq.decoder = IncrementalDecoder(self.tokenizer)
+        self.waiting.append(seq)
+        return seq
+
+    def abort(self, seq: Sequence) -> None:
+        seq.aborted = True
+
+    def has_work(self) -> bool:
+        return bool(self.waiting or self.running)
+
+    def generate(self, prompts: list[list[int]], params: SamplingParams | list[SamplingParams]
+                 ) -> list[Sequence]:
+        ps = params if isinstance(params, list) else [params] * len(prompts)
+        seqs = [self.add_request(p, sp) for p, sp in zip(prompts, ps)]
+        while self.has_work():
+            self.step()
+        return seqs
+
+    # ---------- scheduler ----------
+    def _free(self, seq: Sequence) -> None:
+        self.kv.allocator.free(seq.block_table)
+        seq.block_table = []
+
+    def _finish(self, seq: Sequence, reason: str) -> None:
+        seq.status = Status.FINISHED
+        seq.finish_reason = reason
+        self._free(seq)
+
+    def _preempt(self, seq: Sequence) -> None:
+        """Recompute: bỏ toàn bộ KV, lần sau prefill lại prompt + phần đã sinh."""
+        self._free(seq)
+        seq.num_computed = 0
+        seq.status = Status.WAITING
+        seq.num_preemptions += 1
+        self.stats["preemptions"] += 1
+        self.running.remove(seq)
+        self.waiting.appendleft(seq)
+
+    def _grow(self, seq: Sequence, num_tokens: int) -> bool:
+        need = blocks_needed(num_tokens, self.ec.block_size) - len(seq.block_table)
+        if need <= 0:
+            return True
+        if not self.kv.allocator.can_allocate(need):
+            return False
+        seq.block_table += self.kv.allocator.allocate(need)
+        return True
+
+    def _schedule(self) -> list[Sequence]:
+        for s in [s for s in self.running if s.aborted]:
+            self.running.remove(s)
+            self._finish(s, "abort")
+        for s in [s for s in self.waiting if s.aborted]:
+            self.waiting.remove(s)
+            s.status, s.finish_reason = Status.FINISHED, "abort"
+
+        # decode: mỗi chuỗi cần chỗ cho 1 token nữa; ưu tiên chuỗi đến trước
+        self.running.sort(key=lambda s: s.arrival)
+        i = 0
+        while i < len(self.running):
+            s = self.running[i]
+            if self._grow(s, s.total_len):
+                i += 1
+                continue
+            victim = self.running[-1]
+            self._preempt(victim)
+            if victim is s:
+                continue  # chính nó bị đẩy ra; i giữ nguyên
+        # prefill: nhận request mới
+        budget = self.ec.max_batched_tokens
+        while self.waiting and len(self.running) < self.ec.max_batch:
+            s = self.waiting[0]
+            n = s.total_len
+            if n > budget and budget < self.ec.max_batched_tokens:
+                break  # để bước sau; chuỗi rất dài vẫn được nhận khi đứng một mình
+            if not self._grow(s, n):
+                break
+            self.waiting.popleft()
+            s.status = Status.RUNNING
+            if s.first_scheduled is None:
+                s.first_scheduled = time.perf_counter()
+            self.running.append(s)
+            budget -= n
+        return self.running
+
+    # ---------- một bước ----------
+    def step(self) -> list[StepOutput]:
+        batch = self._schedule()
+        if not batch:
+            return []
+        dev = self.model.device
+        ids, pos, meta_in = [], [], []
+        for s in batch:
+            new = s.all_ids[s.num_computed:]
+            ids += new
+            pos += range(s.num_computed, s.total_len)
+            meta_in.append((len(new), s.total_len, s.block_table))
+            if s.num_computed == 0:
+                self.stats["prefill_tokens"] += len(new)
+            else:
+                self.stats["decode_tokens"] += len(new)
+        meta = AttnMeta.build(meta_in, self.ec.block_size, dev)
+        logits = self.model.forward(torch.tensor(ids, device=dev), torch.tensor(pos, device=dev),
+                                    meta, self.kv.k, self.kv.v)
+        now = time.perf_counter()
+        self.stats["steps"] += 1
+        outs = []
+        for s, lg in zip(list(batch), logits):
+            s.num_computed = s.total_len
+            tok = sample(lg, s.params, s.generator)
+            s.output_ids.append(tok)
+            if s.first_token_time is None:
+                s.first_token_time = now
+            s.token_times.append(now)
+            reason = None
+            piece = ""
+            if not s.params.ignore_eos and tok in self.cfg.eos_token_ids:
+                reason = "stop"
+            else:
+                piece = s.decoder.push(tok)
+                s.text += piece
+                for st in s.params.stop:
+                    k = s.text.find(st)
+                    if k != -1:
+                        cut = len(s.text) - k
+                        piece = piece[:-cut] if cut <= len(piece) else ""
+                        s.text = s.text[:k]
+                        reason = "stop"
+                        break
+            if reason is None and len(s.output_ids) >= s.params.max_tokens:
+                reason = "length"
+            if reason is None and s.total_len >= self.ec.max_model_len:
+                reason = "length"
+            if reason:
+                self.running.remove(s)
+                self._finish(s, reason)
+            outs.append(StepOutput(s, tok, piece, reason is not None))
+        return outs
