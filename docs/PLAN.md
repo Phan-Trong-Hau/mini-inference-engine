@@ -1,120 +1,106 @@
 # Mini Inference Engine: kế hoạch 12 tháng
 
-Tự viết một inference server LLM nhỏ từ đầu. Nó có KV cache, paged attention, continuous batching, kernel Triton, lượng tử hoá, prefix cache, speculative decoding và API tương thích OpenAI. Engine cắm vào **AIP-01 LLM Gateway** như một nhà cung cấp mới.
-
-Giả định: 1 người, 12–15 giờ/tuần, 52 tuần.
-Máy: GTX 1650 4 GB (Turing sm_75: **không bf16, không FlashAttention-2**), 15 GB RAM.
-Model: Qwen2.5-0.5B và 1.5B-Instruct, chạy fp16.
+Bản thiết kế đã duyệt: [superpowers/specs/2026-11-26-mini-inference-engine-design.md](superpowers/specs/2026-11-26-mini-inference-engine-design.md).
+Từng buổi: [Q1](weeks/Q1.md) · [Q2](weeks/Q2.md) · [Q3](weeks/Q3.md) · [Q4](weeks/Q4.md).
+Xem thêm: [SPEC](SPEC.md) · [ARCHITECTURE](ARCHITECTURE.md) · [BENCHMARK](BENCHMARK.md) · [READING](READING.md) · [STATUS](STATUS.md).
 
 ## 1. Đích đến
 
-- **Đúng:** greedy ra token giống hệt HF transformers.
-- **Nhanh, có giải thích:** mỗi tối ưu có số đo trước/sau và lý do theo roofline (bị giới hạn bởi băng thông hay sức tính).
-- **Phục vụ được:** nhiều request đồng thời, streaming, huỷ khi client ngắt, có metrics.
-- **Trung thực:** so với llama.cpp và Ollama trên cùng máy, nói rõ chỗ thua.
+Mục tiêu nghề nghiệp: **AI Systems Engineer**, hiểu GPU tận gốc.
 
-**Ngoài phạm vi:** nhiều GPU, FP8, model ≥7B trên GPU, huấn luyện. Phần cần GPU lớn hơn sẽ ghi NOT DONE nếu chưa thuê cloud.
+Sản phẩm: inference server LLM tự viết cho Qwen2.5, API tương thích OpenAI. Kernel **CUDA C++ tự viết** nằm trên đường nóng. Mọi tối ưu đều có số đo và lời giải thích. Server cắm được vào AIP-01 Gateway.
 
-### Nguyên tắc
-- Đúng trước, nhanh sau. Mọi tối ưu chạy lại bộ test khớp token.
-- Tải open-loop (thời điểm đến Poisson cố định theo seed) để p99 không bị làm đẹp bởi coordinated omission.
-- Mỗi số đo ghi kèm commit, model, dtype, batch, độ dài prompt/output, nhiệt độ và xung GPU.
-- Tự viết trước, so với thư viện sau.
-- Kết quả âm vẫn công bố.
+Giả định: 1 người, 12–15 giờ/tuần, 4 buổi × ~3 giờ, 52 tuần. Laptop GTX 1650 4 GB (Turing sm_75), chi phí 0 đồng. Cloud là tuỳ chọn.
 
-## 2. Mục tiêu đo được (hiệu chỉnh sau mốc tuần 6)
+## 2. Cách học: hai mạch xen kẽ theo khối 2 tuần
+
+- **Khối C (CUDA):** học một chủ đề GPU, tự viết kernel trong `csrc/`, test với PyTorch, profile bằng Nsight Compute, ghi % trần roofline.
+- **Khối E (engine):** xây tính năng engine và **cắm kernel của khối C trước đó vào**, đo trong tải thật, ghi PERF.md.
+- **Tuần cổng** (13, 26, 39, 52): tích hợp, đo lại toàn bộ, ADR, tự phỏng vấn, tag.
+
+### Quy tắc
+1. Đúng trước, nhanh sau. Mỗi kernel có test so với PyTorch; mỗi thay đổi engine giữ test khớp token.
+2. Profile trước khi tối ưu. Không đoán.
+3. Mỗi tối ưu: một commit, một dòng PERF.md (trước, sau, vì sao, lệnh tái tạo, nhiệt độ và xung GPU).
+4. Lõi tự viết. Cấm flash-attn, xformers, bitsandbytes, kernel chép sẵn, mã vLLM. Đọc để học thì được.
+5. Bản code nháp hiện có là tài liệu tham khảo. Phần nào giải thích lại được và tự viết lại chỗ chưa hiểu thì mới tính là xong.
+6. Phần không chạy thật được ghi NOT DONE kèm lý do.
+
+### Mỗi tuần
+30% đọc, 50% tự code, 20% đo và viết. Cuối tuần cập nhật STATUS.md.
+
+## 3. Mục tiêu đo được (hiệu chỉnh ở tuần 6 và tuần 13)
 
 | Nhóm | Mục tiêu |
 |---|---|
-| Đúng | 100% token khớp HF (greedy, fp32 CPU); fp16 GPU ≥99% trên 200 prompt |
-| Thông lượng | Continuous batching ≥3× tokens/s so với tuần tự, p99 TPOT ≤100 ms (0.5B) |
-| Bộ nhớ | Paged KV lãng phí ≤10% so với cấp phát theo max_len |
-| Kernel | Decode attention tự viết ≥60% băng thông bộ nhớ đỉnh đo được |
-| CUDA Graphs | Giảm ≥30% thời gian một bước decode ở batch 1 |
-| Lượng tử hoá | INT8 perplexity tăng ≤2%; INT4 cho phép chạy 3B trong 4 GB |
-| Prefix cache | TTFT giảm ≥50% khi prompt chung ≥80% |
-| Speculative | Tăng tốc ≥1,3× cho 1.5B với nháp 0.5B, đầu ra giữ nguyên phân phối |
-| Tích hợp | Gateway AIP-01 gọi được, có fallback khi engine quá tải |
+| Hiểu phần cứng | Roofline của máy từ microbenchmark tự viết: băng thông DRAM, L2, shared; FLOPS fp32/fp16; độ trễ từng tầng |
+| Kernel cơ bản | Reduction, softmax ≥80% băng thông DRAM đo được |
+| GEMV (decode) | ≥75% băng thông DRAM; nhanh hơn hoặc ngang cuBLAS ở batch 1 |
+| GEMM (prefill) | ≥70% tốc độ cuBLAS fp16 ở cỡ ma trận của model |
+| Attention | Paged decode attention ≥60% băng thông đỉnh; prefill không tạo ma trận n×n |
+| Engine | Token khớp HF; continuous batching ≥3× tuần tự; p99 TPOT ≤100 ms (0.5B) |
+| CUDA Graphs | Giảm ≥30% thời gian bước decode ở batch 1 |
+| Lượng tử hoá | INT8 perplexity tăng ≤2%; Qwen 3B INT4 chạy trong 4 GB |
+| Phục vụ | 429 khi quá tải, không OOM; soak 8 giờ bộ nhớ phẳng |
+| Phỏng vấn | Viết lại không nhìn tài liệu: reduction, softmax, GEMV, GEMM tiled trong 45 phút mỗi bài |
 
-## 3. Lộ trình 52 tuần
+## 4. Lộ trình
 
-### Quý 1: Engine chạy đúng (tuần 1–13)
+### Quý 1: Nền móng (tuần 1–13)
 
-| Tuần | Xây | Nghiệm thu | Đào sâu |
-|---|---|---|---|
-| 1 | Đọc kiến trúc Qwen2 (GQA, RoPE, SwiGLU, RMSNorm); nạp safetensors | Shape khớp config | Transformer decoder |
-| 2 | Forward pass PyTorch thuần | Logits khớp HF (fp32, atol 1e-4) | Attention, causal mask |
-| 3 | KV cache liền mạch; prefill và decode tách biệt | Token khớp; đo tăng tốc | Prefill compute-bound, decode memory-bound |
-| 4 | Sampling: greedy, temperature, top-k, top-p, seed, stop | Kiểm phân phối bằng thống kê | Sampling |
-| 5 | Bộ tải open-loop; TTFT, TPOT, ITL, queue time | Tái lập theo seed | Coordinated omission |
-| 6 | Mốc: tuần tự và batch tĩnh (padding) | BASELINE.md | Little's law |
-| 7 | Paged KV: block pool, block table, cấp phát/giải phóng | Khớp token; đo lãng phí | Phân mảnh bộ nhớ |
-| 8 | Attention đọc KV qua block table (PyTorch) | Khớp bản liền mạch | Gather |
-| 9 | Continuous batching: scheduler từng bước | ≥3× tokens/s, không đói request | Iteration-level scheduling |
-| 10 | Preemption (recompute) khi hết block; admission control | Không OOM khi quá tải | Backpressure |
-| 11 | Server OpenAI-compatible, SSE, huỷ khi client ngắt | curl + client OpenAI chạy | Async serving |
-| 12 | Metrics Prometheus, trace từng request | Thấy rõ queue / prefill / decode | Observability |
-| 13 | v0.1, ADR, đo lại | Cổng Q1 | |
+| Khối | Tuần | Mạch | Xây | Nghiệm thu |
+|---|---|---|---|---|
+| 1 | 1–2 | E | Kiến trúc Qwen2, forward thuần PyTorch | Logits khớp HF |
+| 2 | 3–4 | C | Cài toolkit; thread/warp/SM; microbenchmark bộ nhớ và FLOPS | Roofline của máy |
+| 3 | 5–6 | E | KV cache, sampling, tokenizer an toàn, bộ tải open-loop, BASELINE | Khớp token; BASELINE.md |
+| 4 | 7–8 | C | Reduction, warp shuffle, softmax, RMSNorm; PyTorch extension | ≥80% băng thông |
+| 5 | 9–10 | E | Paged KV, continuous batching, preemption; cắm RMSNorm | ≥3× tuần tự |
+| 6 | 11–12 | C | GEMV fp16: coalescing, half2, vector load, split-K | ≥75% băng thông |
+| cổng | 13 | | GEMV vào decode; v0.1 | Giải thích từng ms của một request |
 
-**Cổng Q1:** giải thích được từng ms của một request.
+### Quý 2: Kernel trên đường nóng (tuần 14–26)
 
-### Quý 2: Hiểu GPU và viết kernel (tuần 14–26)
-
-| Tuần | Xây | Nghiệm thu | Đào sâu |
-|---|---|---|---|
-| 14 | torch.profiler + Nsight Systems trên một bước decode | % thời gian theo op, khoảng trống launch | Kernel launch overhead |
-| 15 | Đo băng thông và FLOPS fp16 đỉnh thực tế | Roofline của máy | Roofline model |
-| 16 | Kernel Triton: RMSNorm, RoPE, SwiGLU fused | Khớp số; nhanh hơn eager | Triton, fusion |
-| 17 | Triton decode attention trên paged KV (GQA) | ≥60% băng thông đỉnh | Coalescing, occupancy |
-| 18 | Prefill attention tiled + online softmax | Khớp; đo theo độ dài | Ý tưởng FlashAttention |
-| 19 | Học CUDA C++ cơ bản; viết lại 1 kernel bằng CUDA để so | So với bản Triton | Warp, shared memory |
-| 20 | CUDA Graphs cho decode (bucket theo batch) | Giảm ≥30% ở batch 1 | Static shapes |
-| 21 | Sampling trên GPU, tránh đồng bộ CPU | Hết điểm sync trong timeline | Host-device sync |
-| 22 | Tokenizer/detokenize song song; tách CPU khỏi đường nóng | Profile CPU | Pipeline |
-| 23–24 | Tối ưu theo profile còn lại | Bảng trước/sau | |
-| 25 | PERF.md giữa kỳ | | |
-| 26 | v0.2 | Cổng Q2 | |
-
-**Cổng Q2:** với mỗi kernel, nói được nó đạt bao nhiêu % trần roofline và vì sao.
+| Khối | Tuần | Mạch | Xây | Nghiệm thu |
+|---|---|---|---|---|
+| 7 | 14–15 | E | Server OpenAI, SSE, huỷ, 429; Prometheus, Grafana, Jaeger | Client OpenAI chạy; dashboard |
+| 8 | 16–17 | C | GEMM: ngây thơ → tiled → register tiling → vector hoá → double buffering; đọc SASS | ≥70% cuBLAS |
+| 9 | 18–19 | E | GEMM vào prefill; Nsight Systems; CUDA Graphs | −30% bước decode |
+| 10 | 20–21 | C | Attention online softmax (prefill); paged decode attention, split-K | ≥60% băng thông |
+| 11 | 22–23 | E | Attention vào engine, bỏ gom K/V; fused RoPE + ghi KV | MBU, TPOT giảm |
+| 12 | 24–25 | C | Triton: viết lại 2–3 kernel, so với CUDA | Bảng so sánh |
+| cổng | 26 | | v0.2 | % trần roofline của từng kernel |
 
 ### Quý 3: Lượng tử hoá và thuật toán phục vụ (tuần 27–39)
 
-| Tuần | Xây | Nghiệm thu | Đào sâu |
-|---|---|---|---|
-| 27 | Bộ đo chất lượng: perplexity (wikitext), eval nhỏ | Tái lập | Đo chất lượng |
-| 28 | INT8 weight-only per-channel | Perplexity + tốc độ | Quantization |
-| 29 | INT4 group-wise + kernel dequant-GEMV Triton | Bảng chất lượng/tốc độ | Bit packing |
-| 30 | Ý tưởng AWQ/GPTQ (bản đơn giản) | So với round-to-nearest | Calibration |
-| 31 | KV cache INT8 | Dung lượng / chất lượng | |
-| 32 | Chạy Qwen 3B/4B INT4 trong 4 GB | Chạy được hoặc ghi rõ lý do không | |
-| 33 | Prefix caching (hash block, LRU) | TTFT giảm ≥50% | Radix tree |
-| 34 | Chunked prefill | p99 TPOT ổn khi có prompt dài | Prefill/decode interference |
-| 35–36 | Speculative decoding (0.5B nháp → 1.5B) | Tỷ lệ chấp nhận, tăng tốc, giữ phân phối | Rejection sampling |
-| 37 | Structured output (JSON grammar) bằng logit mask | JSON hợp lệ 100% | Constrained decoding |
-| 38 | Chính sách scheduler: FCFS, ưu tiên, công bằng | Đo p99 theo lớp | Scheduling |
-| 39 | v0.3 | Cổng Q3 | |
+| Khối | Tuần | Mạch | Xây | Nghiệm thu |
+|---|---|---|---|---|
+| 13 | 27–28 | C | INT8/INT4: đóng gói bit, dequant-GEMV, lop3 | Khớp; băng thông hiệu dụng |
+| 14 | 29–30 | E | Trọng số lượng tử hoá, perplexity; 3B INT4 | Bảng chất lượng/tốc độ |
+| 15 | 31–32 | C | Top-k/top-p trên GPU, stream, pinned memory, bỏ sync | Hết điểm sync trong timeline |
+| 16 | 33–34 | E | Prefix cache (radix tree), chunked prefill, chính sách scheduler | TTFT −50% khi trùng prefix |
+| 17 | 35–36 | C | Caching allocator, nhiều stream, dựng batch bằng C++ | Overhead host giảm |
+| 18 | 37–38 | E | Speculative decoding, structured output JSON | ≥1,3× cho 1.5B; JSON hợp lệ 100% |
+| cổng | 39 | | v0.3 | |
 
-### Quý 4: So sánh, tích hợp, hoàn thiện (tuần 40–52)
+### Quý 4: Mở rộng, so sánh, sẵn sàng đi làm (tuần 40–52)
 
-| Tuần | Xây | Nghiệm thu | Đào sâu |
-|---|---|---|---|
-| 40–41 | So với llama.cpp, Ollama (cùng model, quant, máy) | PERF.md công bằng | Benchmark methodology |
-| 42 | Đọc mã vLLM/SGLang phần scheduler và paged attention, ghi khác biệt | ADR | |
-| 43 | Adapter trong AIP-01 Gateway cho engine | Gateway gọi được | |
-| 44 | Gateway fallback khi engine quá tải (429 + Retry-After) | Game day | Load shedding |
-| 45 | Soak test dài, kiểm rò bộ nhớ GPU | Bộ nhớ phẳng | |
-| 46 | Thermal throttle: đo và ghi ảnh hưởng | Báo cáo | |
-| 47 | (Cloud, nếu thuê) chạy trên GPU lớn, so tỷ lệ | Hoặc NOT DONE | Scaling |
-| 48–49 | Case study, GIAI-THICH.md | | |
-| 50–51 | Phỏng vấn thử, sửa điểm yếu | | |
-| 52 | v1.0 | Cổng cuối | |
+| Khối | Tuần | Mạch | Xây | Nghiệm thu |
+|---|---|---|---|---|
+| 19 | 40–41 | C | Tensor Core: mma, ldmatrix, đọc FlashAttention-2 (cloud tuỳ chọn) | Ghi chú + kernel nếu có cloud |
+| 20 | 42–43 | E | So với llama.cpp, Ollama, vLLM; đọc mã scheduler | PERF.md công bằng |
+| 21 | 44–45 | C | Ring/tree all-reduce, tensor parallel; mô phỏng nhiều tiến trình (cloud tuỳ chọn) | Đúng số; mô hình chi phí |
+| 22 | 46–47 | E | Cắm vào AIP-01 Gateway; soak 8 giờ; thermal; tiêm lỗi | Fallback chạy; bộ nhớ phẳng |
+| 23 | 48–49 | | Case study, GIAI-THICH.md, bài viết | |
+| 24 | 50–51 | | Luyện phỏng vấn: kernel bấm giờ, system design | 4 bài ≤45 phút |
+| cổng | 52 | | v1.0 | |
 
-## 4. Rủi ro
+## 5. Rủi ro
 
 | Rủi ro | Xử lý |
 |---|---|
-| 4 GB VRAM | ≤1.5B fp16; INT4 cho 3B; lớn hơn → cloud hoặc NOT DONE |
-| Turing không bf16/FA2 | fp16 + kernel tự viết; ADR ghi rõ |
-| fp16 tràn số trong attention | Tích luỹ fp32, test riêng |
-| GPU laptop throttle nhiệt | Ghi nhiệt và xung mỗi lần đo |
-| Triton trên sm_75 thiếu tính năng | Fallback PyTorch; ghi lại |
+| 4 GB VRAM | 0.5B chính, 1.5B phụ, 3B chỉ với INT4 |
+| Không Tensor Core kiểu Ampere, không bf16 | Kernel fp16/fp32 thường; Tensor Core học lý thuyết hoặc cloud |
+| CUDA Toolkit lệch phiên bản PyTorch | Cài toolkit cùng major với `torch.version.cuda`; ghi ADR |
+| GPU laptop throttle nhiệt | Ghi nhiệt và xung mỗi lần đo; đo sau khi nghỉ máy; khoá xung nếu được |
+| Kernel nhanh trong microbenchmark nhưng chậm trong engine | Luôn đo lại trong engine ở khối E kế tiếp |
+| Trễ tiến độ | Mỗi khối có phần “tối thiểu” và “mở rộng”; bỏ phần mở rộng trước |

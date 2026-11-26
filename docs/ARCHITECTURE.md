@@ -17,7 +17,7 @@
  │ Model runner: dựng batch phẳng + AttnMeta → forward → sample  │
  └───────────────┬───────────────────────────────────────────────┘
                  ▼
- GPU: trọng số fp16/INT8/INT4 · KV pool [slots, kv_heads, head_dim] mỗi layer · kernel Triton
+ GPU: trọng số fp16/INT8/INT4 · KV pool [slots, kv_heads, head_dim] mỗi layer · kernel CUDA C++ tự viết
 ```
 
 Engine chạy **một luồng duy nhất** gọi GPU. Server asyncio không bao giờ chạm GPU, nên vòng lặp sự kiện không bị chặn bởi forward dài.
@@ -41,7 +41,7 @@ Engine chạy **một luồng duy nhất** gọi GPU. Server asyncio không bao 
 - Mỗi layer có một pool `K` và `V` kích thước `[num_blocks × block_size, kv_heads, head_dim]`.
 - Một **slot** = một vị trí token. Token thứ `p` của chuỗi nằm ở slot `table[p // B] * B + p % B`.
 - **Batch phẳng:** token mới của mọi chuỗi nối liền thành `[T]`. Prefill góp nhiều token, decode góp 1. `AttnMeta` chứa `slot_mapping` (chỗ ghi), `kv_slots` (chỗ đọc), mask causal và chỉ số token cuối. Meta dựng một lần mỗi bước, dùng cho mọi layer.
-- Bản tham chiếu (Q1) gom K/V thành tensor đệm rồi gọi SDPA. Bản Q2 thay bằng kernel Triton đọc thẳng theo block table, không gom.
+- Bản tham chiếu (Q1) gom K/V thành tensor đệm rồi gọi SDPA. Bản Q2 thay bằng kernel CUDA tự viết đọc thẳng theo block table, không gom.
 
 ## 4. Scheduler
 
@@ -58,7 +58,11 @@ Engine chạy **một luồng duy nhất** gọi GPU. Server asyncio không bao 
 | engine/engine.py | Scheduler + vòng bước | Q1 |
 | engine/sampling.py, tokenizer.py | Sampling, ChatML, giải mã tăng dần | Q1 |
 | server/ | FastAPI, SSE, metrics | Q1 |
-| kernels/ | Triton: RMSNorm, RoPE, attention, dequant-GEMV | Q2–Q3 |
+| csrc/kernels/ | CUDA C++: reduction, softmax, RMSNorm, GEMV, GEMM, attention, dequant-GEMV, sampling | Q1–Q3 |
+| csrc/bench/ | Microbenchmark bộ nhớ, FLOPS, độ trễ | Q1 |
+| engine/ops.py | Gắn kernel vào Python (PyTorch extension) | Q1– |
+| kernels_triton/ | Bản Triton để so sánh | Q2 |
+| dist/ | All-reduce, tensor parallel mô phỏng | Q4 |
 | quant/ | INT8, INT4 | Q3 |
 | bench/ | throughput, loadgen open-loop, roofline, so sánh | Q1–Q4 |
 | tests/ | khớp HF, batching, sampling, server | mọi quý |

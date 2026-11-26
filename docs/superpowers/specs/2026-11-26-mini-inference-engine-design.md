@@ -1,6 +1,6 @@
 # Thiết kế: Mini Inference Engine (12 tháng, hướng AI Systems Engineer)
 
-Ngày: 2026-11-26. Trạng thái: chờ duyệt.
+Ngày: 2026-11-26. Trạng thái: đã duyệt 2026-11-26.
 
 ## 1. Mục đích và lý do
 
