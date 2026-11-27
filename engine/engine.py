@@ -85,7 +85,9 @@ class EngineConfig:
     max_batched_tokens: int = 2048  # ngân sách token prefill mỗi bước
     max_model_len: int = 4096  # bị kẹp xuống dung lượng KV (num_blocks × block_size)
     use_custom_kernels: bool = True  # kernel CUDA tự viết khi chạy GPU (RMSNorm khối 4)
-    use_custom_gemv: bool = True  # GEMV tự viết cho linear khi M ≤ 64 (khối 6, cổng tuần 13)
+    use_custom_gemv: bool = True  # GEMV tự viết cho linear khi M ≤ 32 (khối 6, cổng tuần 13)
+    use_custom_gemm: bool = True  # GEMM tự viết cho linear khi M > 32 (khối 8, cắm ở khối 9)
+    use_cuda_graphs: bool = True  # bước decode thuần qua CUDA Graph (khối 9)
 
 
 class LLMEngine:
@@ -104,7 +106,13 @@ class LLMEngine:
         # chạm trần; bất biến: chuỗi đứng một mình luôn vừa pool.
         self.max_model_len = min(ec.max_model_len, n * ec.block_size, self.cfg.max_position)
         if ec.use_custom_kernels:
-            self.model.use_custom_kernels(rmsnorm=True, gemv=ec.use_custom_gemv)
+            self.model.use_custom_kernels(rmsnorm=True, gemv=ec.use_custom_gemv,
+                                          gemm=ec.use_custom_gemm)
+        self.graphs = None
+        if ec.use_cuda_graphs and self.model.device.type == "cuda":
+            from engine.graphs import DecodeGraphs
+
+            self.graphs = DecodeGraphs(self.model, self.kv, ec.max_batch, self.max_model_len)
         self.waiting: deque[Sequence] = deque()
         self.running: list[Sequence] = []
         self._ids = itertools.count()
@@ -237,34 +245,70 @@ class LLMEngine:
             budget -= n
         return self.running
 
+    @staticmethod
+    def _sample_all(batch: list[Sequence], logits: torch.Tensor) -> list[int]:
+        """Greedy của cả batch: MỘT argmax + MỘT lần chép về CPU (bẫy weeks/Q2.md tuần 18: mỗi
+        `int(tensor)` là một lần đồng bộ GPU; trước đây B lần mỗi bước). Chuỗi có sampling ngẫu
+        nhiên vẫn đi qua sample() riêng (generator theo seed của từng request)."""
+        greedy = [i for i, s in enumerate(batch) if s.params.temperature == 0]
+        out: list[int] = [0] * len(batch)
+        if greedy:
+            idx = None if len(greedy) == len(batch) else torch.tensor(greedy,
+                                                                     device=logits.device)
+            am = (logits if idx is None else logits[idx]).argmax(-1).tolist()
+            for i, t in zip(greedy, am):
+                out[i] = t
+        for i, s in enumerate(batch):
+            if s.params.temperature != 0:
+                out[i] = sample(logits[i], s.params, s.generator)
+        return out
+
     # ---------- một bước ----------
     def step(self) -> list[StepOutput]:
+        nv = self.model.nvtx
+        if nv:
+            torch.cuda.nvtx.range_push("schedule")
         batch = self._schedule()
+        if nv:
+            torch.cuda.nvtx.range_pop()
         if not batch:
             return []
+        if nv:
+            torch.cuda.nvtx.range_push(f"forward B={len(batch)}")
         dev = self.model.device
-        ids, pos, meta_in = [], [], []
-        for s in batch:
-            new = s.all_ids[s.num_computed:]
-            ids += new
-            pos += range(s.num_computed, s.total_len)
-            meta_in.append((len(new), s.total_len, s.block_table))
-            if s.num_computed == 0:
-                self.stats["prefill_tokens"] += len(new)
-            else:
-                self.stats["decode_tokens"] += len(new)
-        meta = AttnMeta.build(meta_in, self.ec.block_size, dev)
         used = sum(s.total_len for s in batch)
         self.stats["slots_used_sum"] += used
         self.stats["slots_alloc_sum"] += sum(len(s.block_table) for s in batch) * self.ec.block_size
-        logits = self.model.forward(torch.tensor(ids, device=dev), torch.tensor(pos, device=dev),
-                                    meta, self.kv.k, self.kv.v)
+        decode_only = all(s.num_computed == s.total_len - 1 for s in batch)
+        if (decode_only and self.graphs is not None
+                and self.graphs.can_run(len(batch), max(s.total_len for s in batch))):
+            self.stats["decode_tokens"] += len(batch)
+            logits = self.graphs.run(batch)
+        else:
+            ids, pos, meta_in = [], [], []
+            for s in batch:
+                new = s.all_ids[s.num_computed:]
+                ids += new
+                pos += range(s.num_computed, s.total_len)
+                meta_in.append((len(new), s.total_len, s.block_table))
+                if s.num_computed == 0:
+                    self.stats["prefill_tokens"] += len(new)
+                else:
+                    self.stats["decode_tokens"] += len(new)
+            meta = AttnMeta.build(meta_in, self.ec.block_size, dev)
+            logits = self.model.forward(torch.tensor(ids, device=dev),
+                                        torch.tensor(pos, device=dev), meta, self.kv.k, self.kv.v)
+        if nv:
+            torch.cuda.nvtx.range_pop()
+            torch.cuda.nvtx.range_push("sample")
+        toks = self._sample_all(batch, logits)
+        if nv:
+            torch.cuda.nvtx.range_pop()
         now = time.perf_counter()
         self.stats["steps"] += 1
         outs = []
-        for s, lg in zip(list(batch), logits):
+        for s, tok in zip(list(batch), toks):
             s.num_computed = s.total_len
-            tok = sample(lg, s.params, s.generator)
             s.output_ids.append(tok)
             if s.first_token_time is None:
                 s.first_token_time = now

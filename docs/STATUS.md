@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7–8 xong)
+## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7–9 xong; −30% graph chưa đạt)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -47,4 +47,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 15 | Xong | `sudo docker compose -f deploy/docker-compose.yml up -d` (Prometheus, Grafana, Jaeger, nvidia_gpu_exporter qua gắn thiết bị); `bench.http_load --rate 4` → 127,7 tok/s, TTFT p99 17,6 s; `docs/img/khoi7-dashboard.png`; request chậm nhất 45,2 s = queue 27,4 + prefill 0,36 + decode 17,5 s, giải thích trong guide khối 7 mục 5 | Bước prefill M > 64 qua cuBLAS fp16 → step p99 1,5 s (khối 9 sửa) |
 | 16 | Xong | `uv run pytest tests/test_gemm.py` (87 passed, cả shape lẻ/lệch căn); `uv run python -m bench.bench_gemm` → v0 24, v1 330, v2 1 412, v3 2 271 GFLOP/s (gate/up M=512); ncu: v1 LSU 89%, v2 2,31 M xung đột ghi shared, v3 FMA 81%, 0 xung đột (docs/notes/gemm.md) | **Cho người làm:** viết lại GEMM tiled + register tiling trong 45 phút (bài tập 1 guide khối 8) |
 | 17 | Xong (mục tiêu hiệu chỉnh) | v3 72–75% trần FFMA ở M ≥ 512 (1,5× cuBLAS fp32, 6,7× cuBLAS fp16); v5 HFMA2 92–102%; SASS không spill; ADR-0004 | v4 double buffering **âm** (= v3). **NOT DONE:** ≥ cuBLAS fp32 ở M ≤ 256 với N = 896 và k/v N = 128 (lưới ít block) |
-| 18–52 | Chưa bắt đầu | | |
+| 18 | Xong | GEMM v5 vào prefill (`model.py` `_linear`, ngưỡng 32 từ `bench.gemm_crossover`); prefill M=512 1 189 → 168 ms; loadgen 4 req/s TTFT p99 1,94 → **0,20 s**, ITL p99 1,03 → 0,12 s, TPOT p99 88,8 ms (N2 đạt); nsys: bỏ 24 đồng bộ ẩn/bước (boolean indexing) + sample batch; `tools.gpu_agreement --gemv-max-m 0` v5 16/16 | **Cho người làm:** mở `results/raw/step-*.nsys-rep` bằng nsys-ui (bài tập 5 guide khối 9) |
+| 19 | Một phần | `engine/graphs.py`; `uv run pytest tests/test_graphs.py` (graph = eager từng token); decode B=1 12,67 → 10,36 ms; tuần tự 86,1 → 105,8 tok/s, CB 297,6 → 339,9 tok/s | **NOT DONE: −30% bước decode B=1 (đạt −18%)** — bước đã GPU-bound, attention SDPA 2,7 ms; đo lại sau khối 11 |
+| 20–52 | Chưa bắt đầu | | |

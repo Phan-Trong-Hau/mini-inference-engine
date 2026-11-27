@@ -15,3 +15,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | cổng | 13 | [Cổng Q1: GEMV vào decode, giải thích từng ms](tuan-13-cong-q1.md) | Xong (tự phỏng vấn: cho người làm) |
 | 7 (E) | 14–15 | [Server OpenAI, huỷ, 429, Prometheus/Grafana/Jaeger](khoi-07-server-quan-sat.md) | Xong |
 | 8 (C) | 16–17 | [GEMM: tiled → register tiling → vector → double buffer → HFMA2](khoi-08-gemm.md) | Xong (mục tiêu hiệu chỉnh, ADR-0004) |
+| 9 (E) | 18–19 | [GEMM vào prefill, Nsight Systems, CUDA Graphs](khoi-09-gemm-prefill-cuda-graphs.md) | Một phần (−30% decode chưa đạt: −18%) |

@@ -1,0 +1,155 @@
+{
+ "env": {
+  "commit": "695951d-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": ""
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "38",
+  "clocks.sm": "300",
+  "clocks.mem": "405",
+  "clocks.max.sm": "1785",
+  "power.draw": "1.05",
+  "memory.used": "2",
+  "memory.total": "4096",
+  "pstate": "P8",
+  "clocks_throttle_reasons.active": "0x0000000000000001"
+ },
+ "rows": [
+  {
+   "M": 1,
+   "layer_us": {
+    "gemv8": 179.2,
+    "gemm_v3": 1733.0,
+    "gemm_v5": 1256.9,
+    "cublas_fp16": 231.2
+   },
+   "best": "gemv8"
+  },
+  {
+   "M": 8,
+   "layer_us": {
+    "gemv8": 316.9,
+    "gemm_v3": 1749.1,
+    "gemm_v5": 1268.8,
+    "cublas_fp16": 5902.7
+   },
+   "best": "gemv8"
+  },
+  {
+   "M": 16,
+   "layer_us": {
+    "gemv8": 656.3,
+    "gemm_v3": 1759.6,
+    "gemm_v5": 1285.2,
+    "cublas_fp16": 5904.7
+   },
+   "best": "gemv8"
+  },
+  {
+   "M": 24,
+   "layer_us": {
+    "gemv8": 983.9,
+    "gemm_v3": 1775.5,
+    "gemm_v5": 1293.2,
+    "cublas_fp16": 5902.6
+   },
+   "best": "gemv8"
+  },
+  {
+   "M": 32,
+   "layer_us": {
+    "gemv8": 1304.5,
+    "gemm_v3": 1792.1,
+    "gemm_v5": 1301.8,
+    "cublas_fp16": 5917.2
+   },
+   "best": "gemm_v5"
+  },
+  {
+   "M": 40,
+   "layer_us": {
+    "gemv8": 1626.8,
+    "gemm_v3": 1804.3,
+    "gemm_v5": 1331.0,
+    "cublas_fp16": 5918.8
+   },
+   "best": "gemm_v5"
+  },
+  {
+   "M": 48,
+   "layer_us": {
+    "gemv8": 1948.5,
+    "gemm_v3": 1818.7,
+    "gemm_v5": 1352.2,
+    "cublas_fp16": 5917.7
+   },
+   "best": "gemm_v5"
+  },
+  {
+   "M": 64,
+   "layer_us": {
+    "gemv8": 2595.9,
+    "gemm_v3": 1845.5,
+    "gemm_v5": 1384.9,
+    "cublas_fp16": 5925.0
+   },
+   "best": "gemm_v5"
+  },
+  {
+   "M": 96,
+   "layer_us": {
+    "gemv8": 3896.5,
+    "gemm_v3": 2331.3,
+    "gemm_v5": 1763.4,
+    "cublas_fp16": 11801.9
+   },
+   "best": "gemm_v5"
+  },
+  {
+   "M": 128,
+   "layer_us": {
+    "gemv8": 5203.1,
+    "gemm_v3": 2392.9,
+    "gemm_v5": 1837.1,
+    "cublas_fp16": 11818.5
+   },
+   "best": "gemm_v5"
+  },
+  {
+   "M": 192,
+   "layer_us": {
+    "gemv8": 7818.4,
+    "gemm_v3": 3858.3,
+    "gemm_v5": 2900.4,
+    "cublas_fp16": 23480.4
+   },
+   "best": "gemm_v5"
+  },
+  {
+   "M": 256,
+   "layer_us": {
+    "gemv8": 10404.6,
+    "gemm_v3": 4488.7,
+    "gemm_v5": 3435.0,
+    "cublas_fp16": 23700.7
+   },
+   "best": "gemm_v5"
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "60",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "26.90",
+  "memory.used": "138",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}

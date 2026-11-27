@@ -27,6 +27,16 @@ class AttnMeta:
     mask: torch.Tensor  # [B, 1, maxq, maxctx] True = được nhìn
     q_valid: torch.Tensor  # [B, maxq] True = token thật
     last_index: torch.Tensor  # [B] chỉ số token cuối của mỗi chuỗi trong batch phẳng
+    # Khối 9: mọi chuỗi decode đúng 1 token (graph). Nhánh attention không dùng boolean-mask
+    # indexing (shape động + đồng bộ ngầm → không ghi graph được).
+    decode_only: bool = False
+    block_size: int = 16
+    block_tables: torch.Tensor | None = None  # [B, max_blocks] int32 (kernel paged, khối 10–11)
+    ctx_lens: torch.Tensor | None = None  # [B] int32
+    # [T] chỉ số của từng token thật trong [B·maxq] (thay cho boolean indexing bằng q_valid:
+    # `x[mask]` cần nonzero → cub::DeviceSelect + cudaStreamSynchronize, 24 lần mỗi bước — thấy
+    # trong Nsight Systems khối 9)
+    out_index: torch.Tensor | None = None
 
     @classmethod
     def build(cls, seqs: list[tuple[int, int, list[int]]], block_size: int,
@@ -55,8 +65,9 @@ class AttnMeta:
             off += n
             last.append(off - 1)
         t = lambda x: torch.tensor(x, dtype=torch.long, device=device)
+        out_index = [i * maxq + j for i, (n, _, _) in enumerate(seqs) for j in range(n)]
         return cls(t(slot_mapping), t(q_index), t(kv_slots), mask.to(device),
-                   q_valid.to(device), t(last))
+                   q_valid.to(device), t(last), block_size=block_size, out_index=t(out_index))
 
 
 def rms_norm(x: torch.Tensor, w: torch.Tensor, eps: float) -> torch.Tensor:
@@ -80,12 +91,18 @@ class Qwen2:
         self.inv_freq = 1.0 / (cfg.rope_theta ** (torch.arange(0, d, 2, dtype=torch.float32) / d))
         self.custom_rmsnorm = False  # bật bằng use_custom_kernels(): RMSNorm CUDA tự viết (khối 4)
         self.custom_gemv = False  # GEMV fp16 tự viết cho M nhỏ (khối 6, cắm ở tuần cổng 13)
+        self.custom_gemm = False  # GEMM fp16 tự viết cho M > GEMV_MAX_M (khối 8, cắm ở khối 9)
+        self.gemm_version = 5  # 5 = HFMA2 (nhanh nhất), 3 = tích luỹ fp32 (xem ADR-0005)
+        self.nvtx = False  # đánh dấu NVTX từng layer cho Nsight Systems
+        self._inv_freq_dev: torch.Tensor | None = None
 
     # GEMV dùng khi số hàng M ≤ GEMV_MAX_M; M > 8 chia thành từng nhóm 8 (mỗi nhóm đọc W một
-    # lần). Trên GTX 1650, kể cả đọc W 8 lần (M = 64) vẫn nhanh hơn cuBLAS fp16 (HMMA chậm).
-    GEMV_MAX_M = 64
+    # lần). M lớn hơn → GEMM tự viết (khối 8). Điểm chuyển đo ở khối 9 (results/gemm_crossover.json):
+    # một layer M = 24: GEMV 984 µs vs GEMM v5 1 293; M = 32: 1 305 vs 1 302; M = 48: 1 949 vs 1 352.
+    GEMV_MAX_M = 32
 
-    def use_custom_kernels(self, rmsnorm: bool = True, gemv: bool = True) -> None:
+    def use_custom_kernels(self, rmsnorm: bool = True, gemv: bool = True, gemm: bool = True
+                           ) -> None:
         """Bật kernel CUDA tự viết (chỉ khi model ở GPU fp16 và extension biên dịch được)."""
         ok = self.device.type == "cuda"
         if ok:
@@ -94,6 +111,7 @@ class Qwen2:
             ok = ops.available()
         self.custom_rmsnorm = ok and rmsnorm
         self.custom_gemv = ok and gemv and self.dtype == torch.float16
+        self.custom_gemm = ok and gemm and self.dtype == torch.float16
 
     def _linear(self, x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None
                 ) -> torch.Tensor:
@@ -104,6 +122,10 @@ class Qwen2:
             if m <= 8:
                 return ops.gemv(x, w, b)
             return torch.cat([ops.gemv(x[i:i + 8], w, b) for i in range(0, m, 8)])
+        if self.custom_gemm and m > self.GEMV_MAX_M:
+            from engine import ops
+
+            return ops.gemm(x, w, b, self.gemm_version)
         return F.linear(x, w, b)
 
     def _norm(self, x: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
@@ -134,7 +156,10 @@ class Qwen2:
         return self.w["embed_tokens.weight"].dtype
 
     def _cos_sin(self, positions: torch.Tensor):
-        freqs = positions.float().unsqueeze(1) * self.inv_freq.to(positions.device)
+        if self._inv_freq_dev is None or self._inv_freq_dev.device != positions.device:
+            # chép một lần: H2D trong lúc ghi CUDA Graph là lỗi (và là đồng bộ ẩn mỗi bước)
+            self._inv_freq_dev = self.inv_freq.to(positions.device)
+        freqs = positions.float().unsqueeze(1) * self._inv_freq_dev
         emb = torch.cat((freqs, freqs), dim=-1)
         return emb.cos().unsqueeze(1), emb.sin().unsqueeze(1)
 
@@ -155,7 +180,10 @@ class Qwen2:
         cos, sin = self._cos_sin(positions)
         if trace is not None:
             trace.append(x.clone())
+        nvtx = self.nvtx and x.is_cuda
         for i in range(c.num_layers):
+            if nvtx:
+                torch.cuda.nvtx.range_push(f"layer{i}")
             p = f"layers.{i}."
             h = self._norm(x, w[p + "input_layernorm.weight"])
             q = self._linear(h, w[p + "self_attn.q_proj.weight"], w[p + "self_attn.q_proj.bias"])
@@ -174,15 +202,28 @@ class Qwen2:
             x = x + self._linear(F.silu(g) * u, w[p + "mlp.down_proj.weight"])
             if trace is not None:
                 trace.append(x.clone())
+            if nvtx:
+                torch.cuda.nvtx.range_pop()
         x = self._norm(x[meta.last_index], w["norm.weight"])
         return self._linear(x, w["lm_head.weight"]).float()
 
     def _attention(self, q, kc, vc, meta: AttnMeta) -> torch.Tensor:
         """Attention tham chiếu: gom K/V theo slot thành tensor đệm rồi dùng SDPA."""
         nh, hd = self.cfg.num_heads, self.cfg.head_dim
+        if meta.decode_only:  # B chuỗi × 1 token, theo đúng thứ tự batch phẳng
+            b = q.shape[0]
+            kb = kc[meta.kv_slots].transpose(1, 2)
+            vb = vc[meta.kv_slots].transpose(1, 2)
+            o = F.scaled_dot_product_attention(q.view(b, nh, 1, hd), kb, vb, attn_mask=meta.mask,
+                                               enable_gqa=True)
+            return o.reshape(b, nh * hd)
         qb = q[meta.q_index].transpose(1, 2)  # [B, H, maxq, D]
         kb = kc[meta.kv_slots].transpose(1, 2)  # [B, KVH, maxc, D]
         vb = vc[meta.kv_slots].transpose(1, 2)
         o = F.scaled_dot_product_attention(qb, kb, vb, attn_mask=meta.mask, enable_gqa=True)
-        o = o.transpose(1, 2)[meta.q_valid]  # [T, H, D] theo đúng thứ tự batch phẳng
+        o = o.transpose(1, 2)  # [B, maxq, H, D]
+        if meta.out_index is not None:  # gather theo chỉ số: không đồng bộ ngầm
+            o = o.reshape(-1, nh, hd)[meta.out_index]
+        else:
+            o = o[meta.q_valid]  # [T, H, D] theo đúng thứ tự batch phẳng
         return o.reshape(-1, nh * hd)

@@ -44,6 +44,9 @@ def main() -> None:
     ap.add_argument("--tokens", type=int, default=32)
     ap.add_argument("--out", default="results/gpu_agreement.json")
     ap.add_argument("--custom-kernels", action="store_true", help="RMSNorm + GEMV tự viết")
+    ap.add_argument("--gemv-max-m", type=int, default=None,
+                    help="ngưỡng GEMV/GEMM; 0 = MỌI linear qua GEMM tự viết (kiểm độ khớp GEMM)")
+    ap.add_argument("--gemm-version", type=int, default=None)
     a = ap.parse_args()
     path = model_dir(a.model)
     tok = ChatTokenizer(path)
@@ -51,6 +54,10 @@ def main() -> None:
     gpu = Qwen2.load(path, "cuda", torch.float16)
     if a.custom_kernels:
         gpu.use_custom_kernels()
+        if a.gemv_max_m is not None:
+            gpu.GEMV_MAX_M = a.gemv_max_m
+        if a.gemm_version is not None:
+            gpu.gemm_version = a.gemm_version
     rows = []
     for q in QUESTIONS[: a.n]:
         ids = tok.encode_chat([{"role": "user", "content": q}])
@@ -66,7 +73,8 @@ def main() -> None:
                      "full": got == ref,
                      "logits_maxabs": float((lg.cpu() - ref_logits).abs().max())})
         print(rows[-1], flush=True)
-    res = {"env": env_info(), "custom_kernels": a.custom_kernels, "n": len(rows), "tokens": a.tokens,
+    res = {"env": env_info(), "custom_kernels": a.custom_kernels,
+           "gemv_max_m": gpu.GEMV_MAX_M, "gemm_version": gpu.gemm_version, "n": len(rows), "tokens": a.tokens,
            "full_match_frac": sum(r["full"] for r in rows) / len(rows),
            "prefix_match_mean": sum(r["prefix_match"] for r in rows) / len(rows),
            "prefix_match_min": min(r["prefix_match"] for r in rows),

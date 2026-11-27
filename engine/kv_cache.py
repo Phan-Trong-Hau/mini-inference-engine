@@ -55,7 +55,11 @@ class KVCache:
                  device: torch.device, dtype: torch.dtype):
         self.block_size = block_size
         self.allocator = BlockAllocator(num_blocks)
-        shape = (num_blocks * block_size, cfg.num_kv_heads, cfg.head_dim)
+        # +1 block "rác" ở cuối, không bao giờ đưa cho allocator: hàng đệm của CUDA Graph (khối 9)
+        # ghi K/V vào đây thay vì đè lên KV của chuỗi thật.
+        self.dummy_block = num_blocks
+        self.dummy_slot = num_blocks * block_size
+        shape = ((num_blocks + 1) * block_size, cfg.num_kv_heads, cfg.head_dim)
         self.k = [torch.zeros(shape, device=device, dtype=dtype) for _ in range(cfg.num_layers)]
         self.v = [torch.zeros(shape, device=device, dtype=dtype) for _ in range(cfg.num_layers)]
 
