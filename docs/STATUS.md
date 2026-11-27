@@ -75,4 +75,9 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 43 | Xong | ADR-0009: scheduler vLLM v1, radix cache SGLang 944feb4, mmvq/fattn llama.cpp | **Cho người làm:** đọc lại 3 file gốc theo ADR |
 | 44 | Xong (mô phỏng CPU) | `dist/comm.py` ring + tree all-reduce nhiều tiến trình shared memory; `uv run pytest tests/test_dist.py`; `uv run python -m dist.bench_allreduce` (N = 4: tree thắng ≤ 64 KB, ring thắng 512 KB–4 MB; khớp α–β kém — bus RAM chung); NCCL đọc thiết kế (docs/notes/multi-gpu.md) | Đây là CPU, không phải GPU |
 | 45 | Một phần | `dist/tp.py` Megatron TP = 2 (2 tiến trình) khớp TP = 1 và engine ≤ 2e-4 mọi logit, cùng argmax; ghi chú pipeline/expert parallel | **NOT DONE (cloud): 2 GPU thật với NCCL** — không gọi là “đã làm tensor parallel” |
-| 46–52 | Chưa bắt đầu | | |
+| 46–47 | Đang chạy (soak) | xem hàng cập nhật ở cổng tuần 52 | |
+| 48 | Xong | docs/case-study.md, docs/GIAI-THICH.md (23 mục, Hình dung → Cơ chế → Vì sao → Kiểm chứng, điểm yếu, 27 câu hỏi) | **Cho người làm:** đọc to case study cho người ngoài ngành (bài tập 1 guide khối 23) |
+| 49 | Xong | docs/articles/01–04 (roofline, GEMV, paged attention, INT4) | |
+| 50 | Một phần (phần máy) | drills/ 4 bài + khung chấm + đáp án (`uv run pytest tests/test_drills.py`), drills/system-design.md, drills/weakness-checklist.md | **NOT DONE — của người làm:** viết 4 kernel bấm giờ ≤ 45 phút, đúng lần đầu; system design trên giấy |
+| 51 | NOT DONE — của người làm | — | Sửa điểm yếu; phỏng vấn thử với người khác |
+| 52 | Chưa | | |
