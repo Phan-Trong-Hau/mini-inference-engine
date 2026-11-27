@@ -16,7 +16,12 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest", "ruff", "transformers"]
+dev = [
+    "matplotlib>=3.11.2",
+    "pytest",
+    "ruff",
+    "transformers",
+]
 
 [tool.uv]
 package = false

@@ -7,3 +7,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | Khối | Tuần | Bài | Trạng thái |
 |---|---|---|---|
 | 1 (E) | 1–2 | [Qwen2 và forward pass](khoi-01-qwen2-forward.md) | Xong |
+| 2 (C) | 3–4 | [GPU từ bên trong: toolkit, microbenchmark, roofline](khoi-02-gpu-tu-ben-trong.md) | Xong |

@@ -1,0 +1,595 @@
+{
+  "env": {
+    "commit": "97c25d8-dirty",
+    "host": "pop-os",
+    "torch": "2.15.0+cu132",
+    "torch_cuda": "13.2",
+    "gpu_procs": ""
+  },
+  "gpu_before": {
+    "name": "NVIDIA GeForce GTX 1650",
+    "temperature.gpu": "53",
+    "clocks.sm": "300",
+    "clocks.mem": "405",
+    "clocks.max.sm": "1785",
+    "power.draw": "1.18",
+    "memory.used": "2",
+    "memory.total": "4096",
+    "pstate": "P8",
+    "clocks_throttle_reasons.active": "0x0000000000000001"
+  },
+  "device": {
+    "name": "NVIDIA GeForce GTX 1650",
+    "compute_capability": "7.5",
+    "sm_count": 14,
+    "sm_clock_max_khz": 1515000,
+    "mem_clock_max_khz": 6001000,
+    "mem_bus_width_bits": 128,
+    "global_mem_bytes": 3896180736,
+    "l2_bytes": 1048576,
+    "shared_per_sm_bytes": 65536,
+    "shared_per_block_bytes": 49152,
+    "shared_per_block_optin_bytes": 65536,
+    "regs_per_sm": 65536,
+    "regs_per_block": 65536,
+    "warp_size": 32,
+    "max_threads_per_sm": 1024,
+    "max_threads_per_block": 1024,
+    "max_blocks_per_sm": 16,
+    "driver_version": 13020,
+    "runtime_version": 13020
+  },
+  "bandwidth": {
+    "sm_count": 14,
+    "rows": [
+      {
+        "bytes": 65536,
+        "read_GBps": [
+          36.9,
+          36.8,
+          36.9
+        ],
+        "copy_GBps": [
+          45.8,
+          38.7,
+          47.4
+        ]
+      },
+      {
+        "bytes": 131072,
+        "read_GBps": [
+          79.5,
+          70.9,
+          80.1
+        ],
+        "copy_GBps": [
+          88.5,
+          84.8,
+          90.8
+        ]
+      },
+      {
+        "bytes": 262144,
+        "read_GBps": [
+          134.1,
+          133.8,
+          134.3
+        ],
+        "copy_GBps": [
+          164.3,
+          156.6,
+          164.4
+        ]
+      },
+      {
+        "bytes": 524288,
+        "read_GBps": [
+          200.4,
+          198.2,
+          200.7
+        ],
+        "copy_GBps": [
+          267.5,
+          266.9,
+          268.0
+        ]
+      },
+      {
+        "bytes": 1048576,
+        "read_GBps": [
+          250.0,
+          240.3,
+          253.9
+        ],
+        "copy_GBps": [
+          319.2,
+          317.0,
+          326.0
+        ]
+      },
+      {
+        "bytes": 2097152,
+        "read_GBps": [
+          162.6,
+          160.6,
+          163.0
+        ],
+        "copy_GBps": [
+          157.4,
+          156.7,
+          157.9
+        ]
+      },
+      {
+        "bytes": 4194304,
+        "read_GBps": [
+          174.7,
+          173.5,
+          175.0
+        ],
+        "copy_GBps": [
+          164.9,
+          164.6,
+          165.3
+        ]
+      },
+      {
+        "bytes": 8388608,
+        "read_GBps": [
+          181.3,
+          180.8,
+          181.4
+        ],
+        "copy_GBps": [
+          168.5,
+          168.2,
+          168.6
+        ]
+      },
+      {
+        "bytes": 16777216,
+        "read_GBps": [
+          184.5,
+          184.4,
+          184.6
+        ],
+        "copy_GBps": [
+          169.7,
+          168.7,
+          169.9
+        ]
+      },
+      {
+        "bytes": 33554432,
+        "read_GBps": [
+          186.2,
+          186.1,
+          186.4
+        ],
+        "copy_GBps": [
+          170.5,
+          170.4,
+          170.6
+        ]
+      },
+      {
+        "bytes": 67108864,
+        "read_GBps": [
+          187.2,
+          187.1,
+          187.4
+        ],
+        "copy_GBps": [
+          170.9,
+          170.8,
+          171.0
+        ]
+      },
+      {
+        "bytes": 134217728,
+        "read_GBps": [
+          187.9,
+          187.8,
+          187.9
+        ],
+        "copy_GBps": [
+          171.1,
+          170.9,
+          171.3
+        ]
+      },
+      {
+        "bytes": 268435456,
+        "read_GBps": [
+          188.1,
+          188.0,
+          188.2
+        ],
+        "copy_GBps": [
+          171.3,
+          171.2,
+          171.3
+        ]
+      },
+      {
+        "bytes": 536870912,
+        "read_GBps": [
+          188.4,
+          188.3,
+          188.4
+        ],
+        "copy_GBps": [
+          171.1,
+          171.0,
+          171.2
+        ]
+      },
+      {
+        "bytes": 1073741824,
+        "read_GBps": [
+          188.5,
+          188.4,
+          188.5
+        ],
+        "copy_GBps": [
+          170.7,
+          170.6,
+          170.7
+        ]
+      }
+    ],
+    "reread_in_one_launch": [
+      {
+        "bytes": 65536,
+        "ldcg_L2_GBps": [
+          286.3,
+          286.2,
+          286.3
+        ],
+        "ld_L1_GBps": [
+          786.0,
+          784.1,
+          787.0
+        ]
+      },
+      {
+        "bytes": 131072,
+        "ldcg_L2_GBps": [
+          381.0,
+          380.7,
+          381.1
+        ],
+        "ld_L1_GBps": [
+          1208.3,
+          1206.0,
+          1209.4
+        ]
+      },
+      {
+        "bytes": 262144,
+        "ldcg_L2_GBps": [
+          325.6,
+          325.3,
+          325.7
+        ],
+        "ld_L1_GBps": [
+          1229.0,
+          1213.9,
+          1230.2
+        ]
+      },
+      {
+        "bytes": 524288,
+        "ldcg_L2_GBps": [
+          370.1,
+          368.8,
+          370.2
+        ],
+        "ld_L1_GBps": [
+          1416.8,
+          1412.2,
+          1417.4
+        ]
+      },
+      {
+        "bytes": 1048576,
+        "ldcg_L2_GBps": [
+          378.9,
+          377.8,
+          379.5
+        ],
+        "ld_L1_GBps": [
+          1379.4,
+          1370.7,
+          1385.1
+        ]
+      },
+      {
+        "bytes": 2097152,
+        "ldcg_L2_GBps": [
+          188.0,
+          187.7,
+          188.1
+        ],
+        "ld_L1_GBps": [
+          188.8,
+          188.6,
+          189.0
+        ]
+      },
+      {
+        "bytes": 4194304,
+        "ldcg_L2_GBps": [
+          188.0,
+          187.7,
+          188.0
+        ],
+        "ld_L1_GBps": [
+          188.6,
+          188.4,
+          188.6
+        ]
+      },
+      {
+        "bytes": 8388608,
+        "ldcg_L2_GBps": [
+          188.1,
+          187.4,
+          188.2
+        ],
+        "ld_L1_GBps": [
+          188.3,
+          188.2,
+          188.4
+        ]
+      }
+    ],
+    "note": "[median, min, max] GB/s; copy tính đọc+ghi; 7 lần lặp"
+  },
+  "latency": {
+    "stride_bytes": 128,
+    "rows": [
+      {
+        "working_set_bytes": 4096,
+        "ld_cycles": 40.0,
+        "ldcg_cycles": 205.4
+      },
+      {
+        "working_set_bytes": 8192,
+        "ld_cycles": 40.0,
+        "ldcg_cycles": 206.1
+      },
+      {
+        "working_set_bytes": 16384,
+        "ld_cycles": 40.0,
+        "ldcg_cycles": 206.9
+      },
+      {
+        "working_set_bytes": 32768,
+        "ld_cycles": 40.0,
+        "ldcg_cycles": 206.8
+      },
+      {
+        "working_set_bytes": 65536,
+        "ld_cycles": 92.2,
+        "ldcg_cycles": 206.8
+      },
+      {
+        "working_set_bytes": 131072,
+        "ld_cycles": 206.9,
+        "ldcg_cycles": 206.9
+      },
+      {
+        "working_set_bytes": 262144,
+        "ld_cycles": 206.9,
+        "ldcg_cycles": 206.9
+      },
+      {
+        "working_set_bytes": 524288,
+        "ld_cycles": 206.9,
+        "ldcg_cycles": 206.9
+      },
+      {
+        "working_set_bytes": 1048576,
+        "ld_cycles": 211.5,
+        "ldcg_cycles": 211.5
+      },
+      {
+        "working_set_bytes": 2097152,
+        "ld_cycles": 452.7,
+        "ldcg_cycles": 452.9
+      },
+      {
+        "working_set_bytes": 4194304,
+        "ld_cycles": 451.3,
+        "ldcg_cycles": 452.8
+      },
+      {
+        "working_set_bytes": 8388608,
+        "ld_cycles": 451.5,
+        "ldcg_cycles": 452.9
+      },
+      {
+        "working_set_bytes": 16777216,
+        "ld_cycles": 452.9,
+        "ldcg_cycles": 452.9
+      },
+      {
+        "working_set_bytes": 33554432,
+        "ld_cycles": 452.9,
+        "ldcg_cycles": 452.8
+      },
+      {
+        "working_set_bytes": 67108864,
+        "ld_cycles": 456.3,
+        "ldcg_cycles": 456.3
+      },
+      {
+        "working_set_bytes": 134217728,
+        "ld_cycles": 458.8,
+        "ldcg_cycles": 458.8
+      },
+      {
+        "working_set_bytes": 268435456,
+        "ld_cycles": 460.3,
+        "ldcg_cycles": 460.3
+      },
+      {
+        "working_set_bytes": 536870912,
+        "ld_cycles": 460.9,
+        "ldcg_cycles": 460.9
+      }
+    ],
+    "sm_clock_max_khz": 1515000,
+    "note": "chu kỳ SM mỗi lần nạp, trung vị 5 lần; ld = nạp thường (qua L1), ldcg = bỏ qua L1"
+  },
+  "shared_bw": {
+    "rows": [
+      {
+        "stride": 1,
+        "GBps_useful": 1545.5,
+        "ms": [
+          1.216,
+          1.216,
+          1.22
+        ],
+        "bytes_per_clk_per_sm_at_max_clock": 72.9
+      },
+      {
+        "stride": 2,
+        "GBps_useful": 798.5,
+        "ms": [
+          2.353,
+          2.352,
+          2.354
+        ],
+        "bytes_per_clk_per_sm_at_max_clock": 37.6
+      },
+      {
+        "stride": 4,
+        "GBps_useful": 399.4,
+        "ms": [
+          4.704,
+          4.704,
+          4.709
+        ],
+        "bytes_per_clk_per_sm_at_max_clock": 18.8
+      },
+      {
+        "stride": 8,
+        "GBps_useful": 199.8,
+        "ms": [
+          9.405,
+          9.402,
+          9.406
+        ],
+        "bytes_per_clk_per_sm_at_max_clock": 9.4
+      },
+      {
+        "stride": 16,
+        "GBps_useful": 99.9,
+        "ms": [
+          18.804,
+          18.803,
+          18.807
+        ],
+        "bytes_per_clk_per_sm_at_max_clock": 4.7
+      },
+      {
+        "stride": 32,
+        "GBps_useful": 49.9,
+        "ms": [
+          37.692,
+          37.685,
+          37.703
+        ],
+        "bytes_per_clk_per_sm_at_max_clock": 2.4
+      },
+      {
+        "stride": 33,
+        "GBps_useful": 1526.6,
+        "ms": [
+          1.231,
+          1.231,
+          1.232
+        ],
+        "bytes_per_clk_per_sm_at_max_clock": 72.0
+      }
+    ],
+    "note": "stride 33 lẻ nên lại không xung đột (đệm +1 là mẹo kinh điển)"
+  },
+  "flops": {
+    "fp32_GFLOPS": [
+      3156,
+      3154,
+      3170
+    ],
+    "fp16x2_GFLOPS": [
+      6390,
+      6375,
+      6393
+    ],
+    "fp32_theory_at_sm_clock_max_GFLOPS": 2715,
+    "sm_clock_max_khz": 1515000,
+    "note": "[median, min, max]"
+  },
+  "vector_add": {
+    "n": 67108864,
+    "ms_median": 4.5411,
+    "ms_min": 4.5404,
+    "ms_max": 4.5416,
+    "GBps": 177.3,
+    "correct": true
+  },
+  "gpu_after": {
+    "name": "NVIDIA GeForce GTX 1650",
+    "temperature.gpu": "73",
+    "clocks.sm": "1785",
+    "clocks.mem": "6000",
+    "clocks.max.sm": "1785",
+    "power.draw": "21.94",
+    "memory.used": "2",
+    "memory.total": "4096",
+    "pstate": "P0",
+    "clocks_throttle_reasons.active": "0x0000000000000000"
+  },
+  "ceilings": {
+    "dram_GBps": 188.5,
+    "dram_copy_GBps": 170.7,
+    "dram_theory_GBps": 192.0,
+    "dram_pct_of_theory": 98.2,
+    "l2_GBps": 381.0,
+    "shared_GBps": 1545.5,
+    "fp32_GFLOPS": 3156,
+    "fp16x2_GFLOPS": 6390,
+    "latency_cycles": {
+      "L1": 40.0,
+      "L2": 206.9,
+      "DRAM": 460.3
+    },
+    "ridge_fp32_flop_per_byte": 16.7,
+    "ridge_fp16x2_flop_per_byte": 33.9
+  },
+  "decode_qwen05b_ctx512": [
+    {
+      "batch": 1,
+      "intensity": 1.03796842556277,
+      "min_step_ms": 5.2743442334217505
+    },
+    {
+      "batch": 4,
+      "intensity": 4.074522107578355,
+      "min_step_ms": 5.3744735066313
+    },
+    {
+      "batch": 16,
+      "intensity": 15.16775533548057,
+      "min_step_ms": 5.774990599469496
+    },
+    {
+      "batch": 64,
+      "intensity": 47.49515752762919,
+      "min_step_ms": 7.377058970822281
+    }
+  ]
+}

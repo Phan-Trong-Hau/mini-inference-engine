@@ -32,4 +32,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 |---|---|---|---|
 | 1 | Xong (phần máy làm) | `uv run python -m tools.count_params` → lệch 0,000%; docs/notes/qwen2.md | **Cho người làm:** đọc “Attention Is All You Need” mục 3 + Illustrated Transformer, vẽ tay decoder block (buổi 1); tự viết lại theo bài tập guide khối 1 |
 | 2 | Xong | `uv run pytest tests/test_correctness.py` → 9 passed; logits lệch ≤1,85e-5 trên 4 prompt; `uv run python -m tools.compare_layers` | **Cho người làm:** tự giải thích từng dòng engine/model.py (bài tập 1, 3) |
-| 3–52 | Chưa bắt đầu | | |
+| 3 | Xong | ADR-0001; `build/bench/device_query`; `compute-sanitizer build/bench/vector_add 1000003` → 0 lỗi; SASS trong docs/notes/gpu-basics.md | **Cho người làm:** đọc PMPP ch. 1–5; tự trả lời “SM, warp scheduler, vì sao 32 luồng cùng lệnh” không nhìn ghi chú |
+| 4 | Xong | `make -C csrc && uv run python -m bench.roofline` → DRAM 188,5 GB/s, L2 381, fp32 3 156 GFLOP/s, fp16x2 6 390; độ trễ L1/L2/DRAM 40/207/460 chu kỳ; docs/notes/roofline.md + .png | **Cho người làm:** đọc Jia et al. (Turing T4 microbenchmark), Williams “Roofline”; bài tập guide khối 2 |
+| 5–52 | Chưa bắt đầu | | |
