@@ -21,3 +21,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 12 (C) | 24–25 | [Triton để so sánh](khoi-12-triton.md) | Xong |
 | cổng | 26 | [Cổng Q2: đo lại, % trần mọi kernel](tuan-26-cong-q2.md) | Xong (tự phỏng vấn: cho người làm) |
 | 13 (C) | 27–28 | [Kernel lượng tử hoá INT8 / INT4](khoi-13-kernel-luong-tu.md) | Xong |
+| 14 (E) | 29–30 | [Model lượng tử hoá: perplexity, AWQ, 3B trong 4 GB](khoi-14-model-luong-tu.md) | Xong |

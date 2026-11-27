@@ -103,8 +103,17 @@ class QWeight:
         self.bits, self.q, self.s, self.sz, self.group, self.shape = bits, q, s, sz, group, shape
 
     @classmethod
-    def from_float(cls, w: torch.Tensor, bits: int, group: int = GROUP) -> QWeight:
+    def from_float(cls, w: torch.Tensor, bits: int, group: int = GROUP,
+                   chunk_rows: int = 4096) -> QWeight:
+        """Lượng tử theo từng khúc `chunk_rows` hàng: phép tính trung gian fp32 của cả ma trận
+        151936×2048 (embedding 3B) cần > 1 GiB — không vừa GPU 4 GB (bẫy gặp ở khối 14)."""
         n, k = w.shape
+        if n > chunk_rows:
+            parts = [cls.from_float(w[i:i + chunk_rows], bits, group, chunk_rows)
+                     for i in range(0, n, chunk_rows)]
+            cat = lambda xs: None if xs[0] is None else torch.cat(xs)
+            return cls(bits, cat([p.q for p in parts]), cat([p.s for p in parts]),
+                       cat([p.sz for p in parts]), parts[0].group, (n, k))
         if bits == 8:
             q, s = quantize_int8(w)
             return cls(8, q.contiguous(), s.contiguous(), None, 0, (n, k))

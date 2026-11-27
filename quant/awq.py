@@ -43,11 +43,14 @@ def capture(model: Qwen2, samples: list[torch.Tensor], rows: int = 4096) -> dict
         names[id(model.w[p + "mlp.down_proj.weight"])] = p + "down"
     got: dict[str, list[torch.Tensor]] = {}
     orig = model._linear
+    per_call = rows // len(samples) + 1
+    g = torch.Generator(device="cpu").manual_seed(0)
 
     def rec(x, w, b=None):
         n = names.get(id(w))
-        if n is not None:
-            got.setdefault(n, []).append(x.detach())
+        if n is not None:  # lấy mẫu ngay và chuyển về CPU: giữ hết = 2,6 GB với 0.5B (OOM thật)
+            idx = torch.randperm(x.shape[0], generator=g)[:per_call].to(x.device)
+            got.setdefault(n, []).append(x[idx].cpu())
         return orig(x, w, b)
 
     model._linear = rec
@@ -59,13 +62,7 @@ def capture(model: Qwen2, samples: list[torch.Tensor], rows: int = 4096) -> dict
             model.forward(s, torch.arange(n, device=s.device), meta, kv.k, kv.v)
     finally:
         model._linear = orig
-    g = torch.Generator(device="cpu").manual_seed(0)
-    out = {}
-    for k, xs in got.items():
-        x = torch.cat(xs)
-        idx = torch.randperm(x.shape[0], generator=g)[:rows].to(x.device)
-        out[k] = x[idx]
-    return out
+    return {k: torch.cat(xs) for k, xs in got.items()}
 
 
 @torch.inference_mode()
@@ -108,7 +105,7 @@ def main() -> None:
         key = {"qkv": "qkv.weight", "gate_up": "gate_up.weight", "down": "mlp.down_proj.weight"}
         layer, kind = name.rsplit(".", 1)
         w = model.w[f"{layer}.{key[kind]}"]
-        alpha, s, errs = search(x, w, a.bits)
+        alpha, s, errs = search(x.cuda(), w, a.bits)
         scales[name] = s.cpu()
         report[name] = {"alpha": alpha, "err_rtn": errs[0], "err_best": min(errs)}
         print(name, report[name], flush=True)

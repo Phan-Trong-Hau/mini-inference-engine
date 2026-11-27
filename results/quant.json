@@ -1,0 +1,420 @@
+{
+ "note": "Khối 14. wikitext-2-raw-v1 test, khúc 1024 token không chồng, 40 khúc đầu (3B: thêm 4 khúc so với bf16 CPU). Tái tạo: bench/quant_eval.py, bench/quant_ref_cpu.py, quant/awq.py",
+ "models": {
+  "Qwen2.5-0.5B-Instruct": {
+   "model": "Qwen/Qwen2.5-0.5B-Instruct",
+   "ctx": 1024,
+   "chunks": 40,
+   "dataset": "wikitext-2-raw-v1 test",
+   "env": {
+    "commit": "db640bb-dirty",
+    "host": "pop-os",
+    "torch": "2.15.0+cu132",
+    "torch_cuda": "13.2",
+    "gpu_procs": "53748, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 54 MiB"
+   },
+   "variants": {
+    "fp16": {
+     "ppl": 15.7896,
+     "tokens": 40920,
+     "weights_MiB": 942.3,
+     "load_s": 0.5,
+     "decode": {
+      "B1": {
+       "B": 1,
+       "ctx": 200,
+       "step_ms": [
+        6.384,
+        6.377,
+        6.448
+       ],
+       "tok_s": 156.6,
+       "mbu": 0.823
+      },
+      "B8": {
+       "B": 8,
+       "ctx": 200,
+       "step_ms": [
+        11.01,
+        10.971,
+        11.047
+       ],
+       "tok_s": 726.6,
+       "mbu": 0.487
+      }
+     },
+     "peak_alloc_MiB": 2737.1,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "64",
+      "clocks.sm": "1725",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "49.91",
+      "memory.used": "1378",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000004"
+     },
+     "ppl_delta_pct": 0.0
+    },
+    "int8": {
+     "ppl": 15.7572,
+     "tokens": 40920,
+     "kl_vs_fp16": 0.00315,
+     "top1_agree_fp16": 0.9694,
+     "weights_MiB": 472.1,
+     "load_s": 1.2,
+     "decode": {
+      "B1": {
+       "B": 1,
+       "ctx": 200,
+       "step_ms": [
+        3.783,
+        3.758,
+        3.829
+       ],
+       "tok_s": 264.3,
+       "mbu": 0.698
+      },
+      "B8": {
+       "B": 8,
+       "ctx": 200,
+       "step_ms": [
+        14.517,
+        14.494,
+        14.568
+       ],
+       "tok_s": 551.1,
+       "mbu": 0.189
+      }
+     },
+     "peak_alloc_MiB": 3449.4,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "68",
+      "clocks.sm": "1770",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "49.54",
+      "memory.used": "1234",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000004"
+     },
+     "ppl_delta_pct": -0.21
+    },
+    "int4": {
+     "ppl": 20.8188,
+     "tokens": 40920,
+     "kl_vs_fp16": 0.29044,
+     "top1_agree_fp16": 0.7022,
+     "weights_MiB": 250.4,
+     "load_s": 1.4,
+     "decode": {
+      "B1": {
+       "B": 1,
+       "ctx": 200,
+       "step_ms": [
+        2.559,
+        2.549,
+        2.562
+       ],
+       "tok_s": 390.8,
+       "mbu": 0.55
+      },
+      "B8": {
+       "B": 8,
+       "ctx": 200,
+       "step_ms": [
+        9.401,
+        9.38,
+        9.526
+       ],
+       "tok_s": 851.0,
+       "mbu": 0.16
+      }
+     },
+     "peak_alloc_MiB": 3228.0,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "69",
+      "clocks.sm": "1785",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "50.29",
+      "memory.used": "1014",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000000"
+     },
+     "ppl_delta_pct": 31.85
+    },
+    "int4-awq": {
+     "ppl": 19.8064,
+     "tokens": 40920,
+     "kl_vs_fp16": 0.23821,
+     "top1_agree_fp16": 0.7294,
+     "weights_MiB": 250.4,
+     "load_s": 1.7,
+     "peak_alloc_MiB": 3228.0,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "62",
+      "clocks.sm": "1785",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "24.62",
+      "memory.used": "3356",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000000"
+     },
+     "ppl_delta_pct": 25.44
+    },
+    "int4-fp16head": {
+     "ppl": 19.0719,
+     "tokens": 40920,
+     "kl_vs_fp16": 0.20993,
+     "top1_agree_fp16": 0.7632,
+     "weights_MiB": 441.1,
+     "load_s": 1.4,
+     "peak_alloc_MiB": 3419.0,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "64",
+      "clocks.sm": "1785",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "20.68",
+      "memory.used": "3536",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000000"
+     },
+     "ppl_delta_pct": 20.79
+    },
+    "int4-awq-fp16head": {
+     "ppl": 18.0857,
+     "tokens": 40920,
+     "kl_vs_fp16": 0.15642,
+     "top1_agree_fp16": 0.8004,
+     "weights_MiB": 441.1,
+     "load_s": 1.1,
+     "peak_alloc_MiB": 3419.0,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "64",
+      "clocks.sm": "1785",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "31.30",
+      "memory.used": "3536",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000000"
+     },
+     "ppl_delta_pct": 14.54
+    },
+    "int4-awq-head8": {
+     "ppl": 18.1076,
+     "tokens": 40920,
+     "kl_vs_fp16": 0.15692,
+     "top1_agree_fp16": 0.7984,
+     "weights_MiB": 311.5,
+     "load_s": 1.2,
+     "decode": {
+      "B1": {
+       "B": 1,
+       "ctx": 200,
+       "step_ms": [
+        2.909,
+        2.889,
+        2.96
+       ],
+       "tok_s": 343.8,
+       "mbu": 0.601
+      },
+      "B8": {
+       "B": 8,
+       "ctx": 200,
+       "step_ms": [
+        10.735,
+        10.703,
+        10.801
+       ],
+       "tok_s": 745.2,
+       "mbu": 0.172
+      }
+     },
+     "peak_alloc_MiB": 3289.3,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "67",
+      "clocks.sm": "1770",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "50.65",
+      "memory.used": "1064",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000004"
+     },
+     "ppl_delta_pct": 14.68
+    }
+   }
+  },
+  "Qwen2.5-3B-Instruct": {
+   "model": "Qwen/Qwen2.5-3B-Instruct",
+   "ctx": 1024,
+   "chunks": 40,
+   "dataset": "wikitext-2-raw-v1 test",
+   "env": {
+    "commit": "db640bb-dirty",
+    "host": "pop-os",
+    "torch": "2.15.0+cu132",
+    "torch_cuda": "13.2",
+    "gpu_procs": "60211, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 54 MiB"
+   },
+   "variants": {
+    "int4-head8": {
+     "ppl": 10.7755,
+     "tokens": 40920,
+     "weights_MiB": 1703.2,
+     "load_s": 6.8,
+     "decode": {
+      "B1": {
+       "B": 1,
+       "ctx": 200,
+       "step_ms": [
+        12.546,
+        12.542,
+        12.705
+       ],
+       "tok_s": 79.7,
+       "mbu": 0.759
+      },
+      "B8": {
+       "B": 8,
+       "ctx": 200,
+       "step_ms": [
+        46.745,
+        46.716,
+        46.848
+       ],
+       "tok_s": 171.1,
+       "mbu": 0.21
+      }
+     },
+     "kl_ref": "int4-head8",
+     "peak_alloc_MiB": 2617.0,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "71",
+      "clocks.sm": "1770",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "33.20",
+      "memory.used": "2720",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000004"
+     },
+     "ppl_delta_pct": 0.0
+    },
+    "int4": {
+     "ppl": 11.3905,
+     "tokens": 40920,
+     "kl_vs_ref_top32": 0.03838,
+     "top1_agree_ref": 0.8719,
+     "weights_MiB": 1563.8,
+     "load_s": 6.9,
+     "decode": {
+      "B1": {
+       "B": 1,
+       "ctx": 200,
+       "step_ms": [
+        11.889,
+        11.798,
+        11.929
+       ],
+       "tok_s": 84.1,
+       "mbu": 0.735
+      },
+      "B8": {
+       "B": 8,
+       "ctx": 200,
+       "step_ms": [
+        43.552,
+        43.468,
+        43.591
+       ],
+       "tok_s": 183.7,
+       "mbu": 0.208
+      }
+     },
+     "kl_ref": "int4-head8",
+     "peak_alloc_MiB": 2443.8,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "74",
+      "clocks.sm": "1770",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "42.88",
+      "memory.used": "2604",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000004"
+     },
+     "ppl_delta_pct": 5.71
+    },
+    "bf16-cpu@4chunks": {
+     "ppl": 9.5989,
+     "tokens": 4092,
+     "seconds": 239
+    },
+    "int4@4chunks": {
+     "ppl": 11.5638,
+     "tokens": 4092,
+     "weights_MiB": 1563.8,
+     "load_s": 7.1,
+     "peak_alloc_MiB": 2443.6,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "67",
+      "clocks.sm": "1650",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "49.36",
+      "memory.used": "3188",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000004"
+     },
+     "ppl_delta_vs_bf16_cpu_pct": 20.47
+    },
+    "int4-head8@4chunks": {
+     "ppl": 10.9195,
+     "tokens": 4092,
+     "weights_MiB": 1703.2,
+     "load_s": 6.3,
+     "peak_alloc_MiB": 2616.8,
+     "gpu": {
+      "name": "NVIDIA GeForce GTX 1650",
+      "temperature.gpu": "68",
+      "clocks.sm": "1695",
+      "clocks.mem": "6000",
+      "clocks.max.sm": "1785",
+      "power.draw": "50.35",
+      "memory.used": "3306",
+      "memory.total": "4096",
+      "pstate": "P0",
+      "clocks_throttle_reasons.active": "0x0000000000000004"
+     },
+     "ppl_delta_vs_bf16_cpu_pct": 13.76
+    }
+   }
+  }
+ }
+}

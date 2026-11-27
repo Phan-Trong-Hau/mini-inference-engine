@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13 xong)
+## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13–14 xong)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -58,4 +58,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 26 (cổng) | Một phần | Đo lại toàn bộ (docs/notes/cong-q2.md): tuần tự 154,4 tok/s (TPOT 6,27 ms, MBU 83%), CB 690,0 tok/s (4,47×), HTTP 4 req/s TTFT p99 0,094 s, TPOT p99 13,7 ms; `uv run python -m tools.roofline_table`; 16/16 khớp HF; `uv run pytest` 561 passed; tag `v0.2` (local) | **Cho người làm (NOT DONE bởi máy):** buổi 3 tự phỏng vấn — câu hỏi ở guide tuần 26 mục 3. Còn mở: N4 56% < 60%; GEMM shape hẹp < cuBLAS fp32; −30% riêng của graph |
 | 27 | Xong | `quant/pack.py` (INT8 per-channel); `csrc/kernels/qgemv.cu` `q8_gemv` + `q8_gemv_dp4a`; `uv run pytest tests/test_qgemv.py`; `bench.bench_qgemv`: 3B gate_up M=1 247,5 µs (fp16 486,5), dp4a M=8 448,6 µs | INT8 x fp16 ở M ≥ 4 chậm hơn fp16 (issue-bound; bài tập 3 guide khối 13). **Cho người làm:** viết lại `deq_i4` (bài tập 1) |
 | 28 | Xong | INT4 g128 + zero, đóng gói xen kẽ, lop3 (SASS đọc); `q4_gemv_rows` R=4: 3B gate_up M=1 **140,9 µs = 90,4% trần, 3,45× fp16**, nhanh hơn fp16 ở mọi M ≤ 8; dequant khớp từng bit; 273 test | Bản đầu rơi đúng bẫy “giải nén tốn hơn byte tiết kiệm” (43% trần) — chẩn đoán ncu trong guide khối 13 mục 5 |
-| 29–52 | Chưa bắt đầu | | |
+| 29 | Xong | `bench/quant_eval.py` (wikitext-2 test, 40 khúc × 1024, ppl + KL + top-1 vs fp16); `quant/awq.py`; 0.5B: INT8 ppl **−0,2%** (≤2% đạt), INT4 RTN +31,9%, AWQ+head INT8 +14,7%; `results/quant.json` | AWQ chưa chạy cho 3B (cần calibration từng layer). **Cho người làm:** đọc bài AWQ (Lin et al. 2023) mục 3 |
+| 30 | Xong | Ngân sách VRAM tính trước (docs/notes/vram-budget.md); `Qwen2.load_quantized` (lượng tử khi nạp); **3B INT4 chạy trong 4 GB**: 1 564 MiB (tính trước 1 563), 84 tok/s, ppl 11,39; ADR-0007; `uv run pytest tests/test_quant_model.py` | 3B INT8 không vừa (đúng như tính). KV INT8 không cần (dư ~1,5 GB) |
+| 31–52 | Chưa bắt đầu | | |

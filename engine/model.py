@@ -248,7 +248,8 @@ class Qwen2:
 
     @classmethod
     def load_quantized(cls, path: Path, bits: int, group: int = 128, device: str = "cuda",
-                       quant_lm_head: bool = True, awq_scales: dict | None = None) -> Qwen2:
+                       quant_lm_head: bool = True, awq_scales: dict | None = None,
+                       head_bits: int | None = None) -> Qwen2:
         """Nạp + lượng tử KHI NẠP (khối 14): trọng số đọc về RAM, rồi từng ma trận lên GPU,
         lượng tử, bỏ bản fp16 — GPU không bao giờ giữ cả model fp16 (3B fp16 = 6,2 GB > 4 GB).
         q/k/v và gate/up gộp TRƯỚC khi lượng tử (cho đường fused khối 11).
@@ -294,12 +295,16 @@ class Qwen2:
         w["norm.weight"] = half(raw.pop("norm.weight"))
         emb = raw.pop("embed_tokens.weight")
         head = raw.pop("lm_head.weight", emb)
-        if quant_lm_head:
-            w["lm_head.weight"] = q(head)
-            w["embed_tokens.weight"] = w["lm_head.weight"] if head is emb else q(emb)
+        if quant_lm_head:  # head_bits: lm_head/embedding lượng tử với số bit riêng (vd. 8)
+            qh = lambda t: QWeight.from_float(half(t), head_bits or bits, group)
+            w["lm_head.weight"] = qh(head)
+            w["embed_tokens.weight"] = w["lm_head.weight"] if head is emb else qh(emb)
         else:
             w["embed_tokens.weight"] = half(emb)
             w["lm_head.weight"] = w["embed_tokens.weight"] if head is emb else half(head)
+        del raw
+        if dev.type == "cuda":  # trả bộ nhớ trung gian của phép lượng tử về driver (cho KV cache)
+            torch.cuda.empty_cache()
         model = cls(cfg, w)
         model.quant = f"int{bits}"
         return model
