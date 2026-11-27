@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 2 xong (v0.2), trừ phần dành cho người làm; N4 60% chưa đạt
+## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13 xong)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -56,4 +56,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 24 | Xong | `kernels_triton/softmax.py`, `rmsnorm.py`; `uv run pytest tests/test_triton.py`; `bench.bench_triton`: softmax [4096,4096] 91% vs CUDA 88%, RMSNorm ngang; PTX trong docs/notes/triton.md | **Cho người làm:** bấm giờ viết lại (bài tập 1 guide khối 12) |
 | 25 | Xong | `kernels_triton/decode_attn.py` (đúng lần đầu); lưới autotune 9 cấu hình × 4 shape; bảng so sánh; ADR-0006 (engine giữ CUDA) | Triton decode attention 3,7× chậm hơn CUDA (tl.dot trên sm_75) |
 | 26 (cổng) | Một phần | Đo lại toàn bộ (docs/notes/cong-q2.md): tuần tự 154,4 tok/s (TPOT 6,27 ms, MBU 83%), CB 690,0 tok/s (4,47×), HTTP 4 req/s TTFT p99 0,094 s, TPOT p99 13,7 ms; `uv run python -m tools.roofline_table`; 16/16 khớp HF; `uv run pytest` 561 passed; tag `v0.2` (local) | **Cho người làm (NOT DONE bởi máy):** buổi 3 tự phỏng vấn — câu hỏi ở guide tuần 26 mục 3. Còn mở: N4 56% < 60%; GEMM shape hẹp < cuBLAS fp32; −30% riêng của graph |
-| 27–52 | Chưa bắt đầu | | |
+| 27 | Xong | `quant/pack.py` (INT8 per-channel); `csrc/kernels/qgemv.cu` `q8_gemv` + `q8_gemv_dp4a`; `uv run pytest tests/test_qgemv.py`; `bench.bench_qgemv`: 3B gate_up M=1 247,5 µs (fp16 486,5), dp4a M=8 448,6 µs | INT8 x fp16 ở M ≥ 4 chậm hơn fp16 (issue-bound; bài tập 3 guide khối 13). **Cho người làm:** viết lại `deq_i4` (bài tập 1) |
+| 28 | Xong | INT4 g128 + zero, đóng gói xen kẽ, lop3 (SASS đọc); `q4_gemv_rows` R=4: 3B gate_up M=1 **140,9 µs = 90,4% trần, 3,45× fp16**, nhanh hơn fp16 ở mọi M ≤ 8; dequant khớp từng bit; 273 test | Bản đầu rơi đúng bẫy “giải nén tốn hơn byte tiết kiệm” (43% trần) — chẩn đoán ncu trong guide khối 13 mục 5 |
+| 29–52 | Chưa bắt đầu | | |

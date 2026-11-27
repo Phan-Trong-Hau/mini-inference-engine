@@ -1,0 +1,3402 @@
+{
+ "env": {
+  "commit": "0beebf4-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": ""
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "58",
+  "clocks.sm": "345",
+  "clocks.mem": "810",
+  "clocks.max.sm": "1785",
+  "power.draw": "3.85",
+  "memory.used": "2",
+  "memory.total": "4096",
+  "pstate": "P5",
+  "clocks_throttle_reasons.active": "0x0000000000000001"
+ },
+ "dram_ceiling_GBps": 188.5,
+ "rows": [
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    12.59,
+    12.15,
+    27.79
+   ],
+   "GBps_real": 127.8,
+   "pct_dram": 67.8,
+   "GBps_effective_fp16": 127.5
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    7.13,
+    7.09,
+    9.14
+   ],
+   "GBps_real": 113.4,
+   "pct_dram": 60.1,
+   "GBps_effective_fp16": 225.2
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    10.12,
+    10.01,
+    10.6
+   ],
+   "GBps_real": 79.9,
+   "pct_dram": 42.4,
+   "GBps_effective_fp16": 158.7
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    9.44,
+    9.39,
+    10.23
+   ],
+   "GBps_real": 45.6,
+   "pct_dram": 24.2,
+   "GBps_effective_fp16": 170.1
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    9.19,
+    9.18,
+    11.27
+   ],
+   "GBps_real": 46.8,
+   "pct_dram": 24.8,
+   "GBps_effective_fp16": 174.7
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    5.45,
+    5.13,
+    6.82
+   ],
+   "GBps_real": 78.9,
+   "pct_dram": 41.9,
+   "GBps_effective_fp16": 294.6
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    5.59,
+    5.01,
+    6.41
+   ],
+   "GBps_real": 76.9,
+   "pct_dram": 40.8,
+   "GBps_effective_fp16": 287.2
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    11.63,
+    11.54,
+    13.43
+   ],
+   "GBps_real": 138.7,
+   "pct_dram": 73.6,
+   "GBps_effective_fp16": 138.1
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    9.84,
+    9.79,
+    11.09
+   ],
+   "GBps_real": 82.5,
+   "pct_dram": 43.8,
+   "GBps_effective_fp16": 163.2
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    9.88,
+    9.8,
+    14.83
+   ],
+   "GBps_real": 82.2,
+   "pct_dram": 43.6,
+   "GBps_effective_fp16": 162.5
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    15.68,
+    15.59,
+    16.86
+   ],
+   "GBps_real": 27.7,
+   "pct_dram": 14.7,
+   "GBps_effective_fp16": 102.4
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    13.89,
+    13.59,
+    14.83
+   ],
+   "GBps_real": 31.2,
+   "pct_dram": 16.6,
+   "GBps_effective_fp16": 115.6
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    6.76,
+    6.43,
+    7.24
+   ],
+   "GBps_real": 64.2,
+   "pct_dram": 34.0,
+   "GBps_effective_fp16": 237.5
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    6.41,
+    6.34,
+    7.01
+   ],
+   "GBps_real": 67.7,
+   "pct_dram": 35.9,
+   "GBps_effective_fp16": 250.5
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    14.2,
+    13.93,
+    16.85
+   ],
+   "GBps_real": 114.1,
+   "pct_dram": 60.5,
+   "GBps_effective_fp16": 113.1
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    15.63,
+    15.47,
+    16.95
+   ],
+   "GBps_real": 52.4,
+   "pct_dram": 27.8,
+   "GBps_effective_fp16": 102.7
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    16.18,
+    15.12,
+    19.32
+   ],
+   "GBps_real": 50.6,
+   "pct_dram": 26.9,
+   "GBps_effective_fp16": 99.2
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    26.83,
+    26.5,
+    27.11
+   ],
+   "GBps_real": 16.4,
+   "pct_dram": 8.7,
+   "GBps_effective_fp16": 59.8
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    23.07,
+    22.7,
+    23.86
+   ],
+   "GBps_real": 19.1,
+   "pct_dram": 10.1,
+   "GBps_effective_fp16": 69.6
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    9.74,
+    9.59,
+    11.24
+   ],
+   "GBps_real": 45.3,
+   "pct_dram": 24.0,
+   "GBps_effective_fp16": 164.8
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    8.95,
+    8.78,
+    10.38
+   ],
+   "GBps_real": 49.3,
+   "pct_dram": 26.1,
+   "GBps_effective_fp16": 179.4
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    22.45,
+    22.32,
+    23.69
+   ],
+   "GBps_real": 72.8,
+   "pct_dram": 38.6,
+   "GBps_effective_fp16": 71.5
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    27.17,
+    27.03,
+    28.49
+   ],
+   "GBps_real": 30.7,
+   "pct_dram": 16.3,
+   "GBps_effective_fp16": 59.1
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    18.13,
+    18.07,
+    19.26
+   ],
+   "GBps_real": 46.0,
+   "pct_dram": 24.4,
+   "GBps_effective_fp16": 88.6
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    44.05,
+    42.63,
+    44.41
+   ],
+   "GBps_real": 10.3,
+   "pct_dram": 5.5,
+   "GBps_effective_fp16": 36.5
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    42.91,
+    41.99,
+    43.38
+   ],
+   "GBps_real": 10.6,
+   "pct_dram": 5.6,
+   "GBps_effective_fp16": 37.4
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    18.07,
+    17.86,
+    19.03
+   ],
+   "GBps_real": 25.2,
+   "pct_dram": 13.4,
+   "GBps_effective_fp16": 88.9
+  },
+  {
+   "layer": "0.5B q/o",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    19.68,
+    19.37,
+    21.21
+   ],
+   "GBps_real": 23.1,
+   "pct_dram": 12.3,
+   "GBps_effective_fp16": 81.6
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    14.02,
+    13.72,
+    15.33
+   ],
+   "GBps_real": 147.5,
+   "pct_dram": 78.3,
+   "GBps_effective_fp16": 147.2
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    8.31,
+    8.27,
+    10.38
+   ],
+   "GBps_real": 125.0,
+   "pct_dram": 66.3,
+   "GBps_effective_fp16": 248.4
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    14.07,
+    11.27,
+    15.42
+   ],
+   "GBps_real": 73.8,
+   "pct_dram": 39.2,
+   "GBps_effective_fp16": 146.7
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    9.98,
+    9.66,
+    11.71
+   ],
+   "GBps_real": 55.4,
+   "pct_dram": 29.4,
+   "GBps_effective_fp16": 206.9
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    9.93,
+    9.74,
+    13.33
+   ],
+   "GBps_real": 55.6,
+   "pct_dram": 29.5,
+   "GBps_effective_fp16": 207.9
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    6.92,
+    6.88,
+    10.36
+   ],
+   "GBps_real": 79.8,
+   "pct_dram": 42.4,
+   "GBps_effective_fp16": 298.3
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    7.18,
+    6.25,
+    18.65
+   ],
+   "GBps_real": 76.9,
+   "pct_dram": 40.8,
+   "GBps_effective_fp16": 287.5
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    14.47,
+    14.43,
+    16.57
+   ],
+   "GBps_real": 143.2,
+   "pct_dram": 76.0,
+   "GBps_effective_fp16": 142.7
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    11.07,
+    10.96,
+    14.1
+   ],
+   "GBps_real": 94.2,
+   "pct_dram": 50.0,
+   "GBps_effective_fp16": 186.5
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    14.72,
+    13.82,
+    15.65
+   ],
+   "GBps_real": 70.8,
+   "pct_dram": 37.6,
+   "GBps_effective_fp16": 140.2
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    15.16,
+    15.03,
+    17.28
+   ],
+   "GBps_real": 36.7,
+   "pct_dram": 19.5,
+   "GBps_effective_fp16": 136.2
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    14.73,
+    14.6,
+    16.47
+   ],
+   "GBps_real": 37.8,
+   "pct_dram": 20.0,
+   "GBps_effective_fp16": 140.1
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    8.75,
+    8.58,
+    10.7
+   ],
+   "GBps_real": 63.6,
+   "pct_dram": 33.7,
+   "GBps_effective_fp16": 235.9
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    8.04,
+    7.74,
+    9.56
+   ],
+   "GBps_real": 69.2,
+   "pct_dram": 36.7,
+   "GBps_effective_fp16": 256.8
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    16.5,
+    16.32,
+    18.1
+   ],
+   "GBps_real": 126.1,
+   "pct_dram": 66.9,
+   "GBps_effective_fp16": 125.1
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    17.42,
+    17.29,
+    19.63
+   ],
+   "GBps_real": 60.3,
+   "pct_dram": 32.0,
+   "GBps_effective_fp16": 118.5
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    12.11,
+    11.97,
+    13.76
+   ],
+   "GBps_real": 86.8,
+   "pct_dram": 46.0,
+   "GBps_effective_fp16": 170.5
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    26.63,
+    26.37,
+    29.89
+   ],
+   "GBps_real": 21.2,
+   "pct_dram": 11.3,
+   "GBps_effective_fp16": 77.5
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    26.52,
+    26.45,
+    31.04
+   ],
+   "GBps_real": 21.3,
+   "pct_dram": 11.3,
+   "GBps_effective_fp16": 77.8
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    12.95,
+    12.75,
+    14.91
+   ],
+   "GBps_real": 43.6,
+   "pct_dram": 23.1,
+   "GBps_effective_fp16": 159.4
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    11.67,
+    11.45,
+    16.06
+   ],
+   "GBps_real": 48.4,
+   "pct_dram": 25.7,
+   "GBps_effective_fp16": 176.9
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    23.93,
+    23.69,
+    25.81
+   ],
+   "GBps_real": 87.6,
+   "pct_dram": 46.5,
+   "GBps_effective_fp16": 86.3
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    30.74,
+    30.59,
+    32.24
+   ],
+   "GBps_real": 34.7,
+   "pct_dram": 18.4,
+   "GBps_effective_fp16": 67.2
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    18.73,
+    18.45,
+    19.78
+   ],
+   "GBps_real": 57.0,
+   "pct_dram": 30.2,
+   "GBps_effective_fp16": 110.2
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    50.04,
+    49.92,
+    51.42
+   ],
+   "GBps_real": 11.6,
+   "pct_dram": 6.2,
+   "GBps_effective_fp16": 41.3
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    49.98,
+    49.92,
+    50.53
+   ],
+   "GBps_real": 11.6,
+   "pct_dram": 6.2,
+   "GBps_effective_fp16": 41.3
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    24.64,
+    24.54,
+    24.81
+   ],
+   "GBps_real": 23.6,
+   "pct_dram": 12.5,
+   "GBps_effective_fp16": 83.8
+  },
+  {
+   "layer": "0.5B qkv",
+   "N": 1152,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    21.66,
+    21.56,
+    22.46
+   ],
+   "GBps_real": 26.8,
+   "pct_dram": 14.2,
+   "GBps_effective_fp16": 95.3
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    96.23,
+    96.22,
+    98.29
+   ],
+   "GBps_real": 181.4,
+   "pct_dram": 96.2,
+   "GBps_effective_fp16": 181.2
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    52.33,
+    52.12,
+    54.25
+   ],
+   "GBps_real": 167.3,
+   "pct_dram": 88.8,
+   "GBps_effective_fp16": 333.1
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    60.31,
+    59.31,
+    61.58
+   ],
+   "GBps_real": 145.2,
+   "pct_dram": 77.0,
+   "GBps_effective_fp16": 289.0
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    65.84,
+    65.73,
+    67.39
+   ],
+   "GBps_real": 70.7,
+   "pct_dram": 37.5,
+   "GBps_effective_fp16": 264.8
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    63.57,
+    63.48,
+    65.54
+   ],
+   "GBps_real": 73.2,
+   "pct_dram": 38.8,
+   "GBps_effective_fp16": 274.2
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    38.3,
+    38.06,
+    40.76
+   ],
+   "GBps_real": 121.5,
+   "pct_dram": 64.4,
+   "GBps_effective_fp16": 455.2
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    32.67,
+    32.59,
+    35.4
+   ],
+   "GBps_real": 142.4,
+   "pct_dram": 75.5,
+   "GBps_effective_fp16": 533.6
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    100.06,
+    98.43,
+    102.57
+   ],
+   "GBps_real": 174.6,
+   "pct_dram": 92.7,
+   "GBps_effective_fp16": 174.2
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    79.53,
+    79.39,
+    82.0
+   ],
+   "GBps_real": 110.4,
+   "pct_dram": 58.6,
+   "GBps_effective_fp16": 219.2
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    56.57,
+    56.42,
+    56.73
+   ],
+   "GBps_real": 155.2,
+   "pct_dram": 82.3,
+   "GBps_effective_fp16": 308.2
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    112.65,
+    112.56,
+    114.81
+   ],
+   "GBps_real": 41.5,
+   "pct_dram": 22.0,
+   "GBps_effective_fp16": 154.7
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    109.26,
+    109.24,
+    110.79
+   ],
+   "GBps_real": 42.8,
+   "pct_dram": 22.7,
+   "GBps_effective_fp16": 159.6
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    51.32,
+    51.3,
+    51.91
+   ],
+   "GBps_real": 91.1,
+   "pct_dram": 48.3,
+   "GBps_effective_fp16": 339.7
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    48.42,
+    48.33,
+    50.69
+   ],
+   "GBps_real": 96.5,
+   "pct_dram": 51.2,
+   "GBps_effective_fp16": 360.0
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    107.36,
+    107.18,
+    109.36
+   ],
+   "GBps_real": 163.2,
+   "pct_dram": 86.6,
+   "GBps_effective_fp16": 162.4
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    131.79,
+    131.68,
+    134.19
+   ],
+   "GBps_real": 66.9,
+   "pct_dram": 35.5,
+   "GBps_effective_fp16": 132.3
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    71.48,
+    71.26,
+    74.46
+   ],
+   "GBps_real": 123.4,
+   "pct_dram": 65.5,
+   "GBps_effective_fp16": 243.9
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    204.73,
+    204.4,
+    207.03
+   ],
+   "GBps_real": 23.0,
+   "pct_dram": 12.2,
+   "GBps_effective_fp16": 85.1
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    203.1,
+    203.01,
+    205.31
+   ],
+   "GBps_real": 23.2,
+   "pct_dram": 12.3,
+   "GBps_effective_fp16": 85.8
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    84.79,
+    84.62,
+    86.73
+   ],
+   "GBps_real": 55.6,
+   "pct_dram": 29.5,
+   "GBps_effective_fp16": 205.6
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    79.74,
+    79.55,
+    82.1
+   ],
+   "GBps_real": 59.1,
+   "pct_dram": 31.4,
+   "GBps_effective_fp16": 218.6
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    184.9,
+    179.28,
+    185.25
+   ],
+   "GBps_real": 95.2,
+   "pct_dram": 50.5,
+   "GBps_effective_fp16": 94.3
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    245.23,
+    244.94,
+    247.39
+   ],
+   "GBps_real": 36.3,
+   "pct_dram": 19.3,
+   "GBps_effective_fp16": 71.1
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    124.42,
+    124.35,
+    125.41
+   ],
+   "GBps_real": 71.6,
+   "pct_dram": 38.0,
+   "GBps_effective_fp16": 140.1
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    397.56,
+    397.24,
+    399.63
+   ],
+   "GBps_real": 12.1,
+   "pct_dram": 6.4,
+   "GBps_effective_fp16": 43.8
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    398.04,
+    397.64,
+    400.18
+   ],
+   "GBps_real": 12.1,
+   "pct_dram": 6.4,
+   "GBps_effective_fp16": 43.8
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    173.26,
+    173.14,
+    175.21
+   ],
+   "GBps_real": 27.7,
+   "pct_dram": 14.7,
+   "GBps_effective_fp16": 100.6
+  },
+  {
+   "layer": "0.5B gate_up",
+   "N": 9728,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    151.59,
+    150.41,
+    153.06
+   ],
+   "GBps_real": 31.7,
+   "pct_dram": 16.8,
+   "GBps_effective_fp16": 115.0
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    49.29,
+    49.26,
+    51.51
+   ],
+   "GBps_real": 177.1,
+   "pct_dram": 93.9,
+   "GBps_effective_fp16": 176.8
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    26.99,
+    26.76,
+    28.43
+   ],
+   "GBps_real": 162.0,
+   "pct_dram": 85.9,
+   "GBps_effective_fp16": 322.9
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    35.1,
+    34.91,
+    36.1
+   ],
+   "GBps_real": 124.5,
+   "pct_dram": 66.1,
+   "GBps_effective_fp16": 248.3
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    32.12,
+    32.04,
+    32.52
+   ],
+   "GBps_real": 72.4,
+   "pct_dram": 38.4,
+   "GBps_effective_fp16": 271.4
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    30.82,
+    30.72,
+    33.68
+   ],
+   "GBps_real": 75.5,
+   "pct_dram": 40.1,
+   "GBps_effective_fp16": 282.8
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    18.64,
+    18.62,
+    18.89
+   ],
+   "GBps_real": 124.8,
+   "pct_dram": 66.2,
+   "GBps_effective_fp16": 467.6
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    18.16,
+    18.09,
+    19.02
+   ],
+   "GBps_real": 128.1,
+   "pct_dram": 68.0,
+   "GBps_effective_fp16": 480.0
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    50.28,
+    50.13,
+    51.03
+   ],
+   "GBps_real": 173.8,
+   "pct_dram": 92.2,
+   "GBps_effective_fp16": 173.4
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    36.85,
+    36.62,
+    39.12
+   ],
+   "GBps_real": 118.9,
+   "pct_dram": 63.1,
+   "GBps_effective_fp16": 236.5
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    35.65,
+    35.61,
+    36.48
+   ],
+   "GBps_real": 122.9,
+   "pct_dram": 65.2,
+   "GBps_effective_fp16": 244.5
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    53.86,
+    53.55,
+    55.65
+   ],
+   "GBps_real": 43.4,
+   "pct_dram": 23.0,
+   "GBps_effective_fp16": 161.8
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    52.99,
+    52.86,
+    55.46
+   ],
+   "GBps_real": 44.1,
+   "pct_dram": 23.4,
+   "GBps_effective_fp16": 164.5
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    22.85,
+    22.74,
+    23.34
+   ],
+   "GBps_real": 102.3,
+   "pct_dram": 54.3,
+   "GBps_effective_fp16": 381.5
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    23.13,
+    22.98,
+    24.36
+   ],
+   "GBps_real": 101.1,
+   "pct_dram": 53.6,
+   "GBps_effective_fp16": 376.8
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    53.3,
+    53.25,
+    54.2
+   ],
+   "GBps_real": 164.4,
+   "pct_dram": 87.2,
+   "GBps_effective_fp16": 163.5
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    60.42,
+    60.22,
+    61.44
+   ],
+   "GBps_real": 72.9,
+   "pct_dram": 38.7,
+   "GBps_effective_fp16": 144.3
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    36.35,
+    36.22,
+    39.39
+   ],
+   "GBps_real": 121.2,
+   "pct_dram": 64.3,
+   "GBps_effective_fp16": 239.8
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    96.79,
+    96.45,
+    98.81
+   ],
+   "GBps_real": 24.4,
+   "pct_dram": 12.9,
+   "GBps_effective_fp16": 90.1
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    97.9,
+    97.37,
+    100.24
+   ],
+   "GBps_real": 24.1,
+   "pct_dram": 12.8,
+   "GBps_effective_fp16": 89.0
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    34.5,
+    34.41,
+    35.14
+   ],
+   "GBps_real": 68.4,
+   "pct_dram": 36.3,
+   "GBps_effective_fp16": 252.6
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    33.51,
+    32.54,
+    34.21
+   ],
+   "GBps_real": 70.5,
+   "pct_dram": 37.4,
+   "GBps_effective_fp16": 260.1
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    91.56,
+    90.7,
+    92.7
+   ],
+   "GBps_real": 96.2,
+   "pct_dram": 51.0,
+   "GBps_effective_fp16": 95.2
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    111.87,
+    111.71,
+    114.02
+   ],
+   "GBps_real": 39.8,
+   "pct_dram": 21.1,
+   "GBps_effective_fp16": 77.9
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    49.73,
+    49.03,
+    52.6
+   ],
+   "GBps_real": 89.5,
+   "pct_dram": 47.5,
+   "GBps_effective_fp16": 175.3
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    191.16,
+    189.85,
+    192.31
+   ],
+   "GBps_real": 12.6,
+   "pct_dram": 6.7,
+   "GBps_effective_fp16": 45.6
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    192.03,
+    190.45,
+    192.72
+   ],
+   "GBps_real": 12.5,
+   "pct_dram": 6.7,
+   "GBps_effective_fp16": 45.4
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    61.07,
+    60.77,
+    63.7
+   ],
+   "GBps_real": 39.4,
+   "pct_dram": 20.9,
+   "GBps_effective_fp16": 142.7
+  },
+  {
+   "layer": "0.5B down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    67.61,
+    66.94,
+    70.13
+   ],
+   "GBps_real": 35.6,
+   "pct_dram": 18.9,
+   "GBps_effective_fp16": 128.9
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    1461.96,
+    1460.53,
+    1462.21
+   ],
+   "GBps_real": 186.4,
+   "pct_dram": 98.9,
+   "GBps_effective_fp16": 186.2
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    782.73,
+    776.45,
+    791.58
+   ],
+   "GBps_real": 174.7,
+   "pct_dram": 92.7,
+   "GBps_effective_fp16": 347.8
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    802.28,
+    792.24,
+    805.98
+   ],
+   "GBps_real": 170.4,
+   "pct_dram": 90.4,
+   "GBps_effective_fp16": 339.4
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    971.06,
+    961.35,
+    980.88
+   ],
+   "GBps_real": 74.8,
+   "pct_dram": 39.7,
+   "GBps_effective_fp16": 280.4
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    944.9,
+    932.56,
+    946.11
+   ],
+   "GBps_real": 76.9,
+   "pct_dram": 40.8,
+   "GBps_effective_fp16": 288.1
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    548.25,
+    547.15,
+    557.88
+   ],
+   "GBps_real": 132.5,
+   "pct_dram": 70.3,
+   "GBps_effective_fp16": 496.6
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    475.83,
+    468.79,
+    480.57
+   ],
+   "GBps_real": 152.6,
+   "pct_dram": 81.0,
+   "GBps_effective_fp16": 572.2
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    1480.89,
+    1480.4,
+    1482.05
+   ],
+   "GBps_real": 184.3,
+   "pct_dram": 97.8,
+   "GBps_effective_fp16": 183.9
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    1222.53,
+    1212.83,
+    1226.49
+   ],
+   "GBps_real": 112.1,
+   "pct_dram": 59.5,
+   "GBps_effective_fp16": 222.7
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    766.97,
+    766.43,
+    771.8
+   ],
+   "GBps_real": 178.7,
+   "pct_dram": 94.8,
+   "GBps_effective_fp16": 355.0
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    1708.03,
+    1707.62,
+    1709.73
+   ],
+   "GBps_real": 42.7,
+   "pct_dram": 22.7,
+   "GBps_effective_fp16": 159.4
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    1677.67,
+    1663.99,
+    1700.66
+   ],
+   "GBps_real": 43.5,
+   "pct_dram": 23.1,
+   "GBps_effective_fp16": 162.3
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    768.61,
+    767.54,
+    776.19
+   ],
+   "GBps_real": 94.9,
+   "pct_dram": 50.3,
+   "GBps_effective_fp16": 354.2
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    713.83,
+    695.09,
+    716.69
+   ],
+   "GBps_real": 102.2,
+   "pct_dram": 54.2,
+   "GBps_effective_fp16": 381.4
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    1735.32,
+    1697.8,
+    1751.76
+   ],
+   "GBps_real": 157.6,
+   "pct_dram": 83.6,
+   "GBps_effective_fp16": 156.9
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    2087.53,
+    2053.24,
+    2106.76
+   ],
+   "GBps_real": 65.9,
+   "pct_dram": 35.0,
+   "GBps_effective_fp16": 130.4
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    1067.56,
+    1057.78,
+    1073.52
+   ],
+   "GBps_real": 128.9,
+   "pct_dram": 68.4,
+   "GBps_effective_fp16": 255.0
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    3186.03,
+    3169.3,
+    3199.06
+   ],
+   "GBps_real": 23.1,
+   "pct_dram": 12.2,
+   "GBps_effective_fp16": 85.5
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    3119.81,
+    3119.36,
+    3120.63
+   ],
+   "GBps_real": 23.6,
+   "pct_dram": 12.5,
+   "GBps_effective_fp16": 87.3
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    1320.96,
+    1296.3,
+    1333.09
+   ],
+   "GBps_real": 55.7,
+   "pct_dram": 29.5,
+   "GBps_effective_fp16": 206.1
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    1215.99,
+    1192.56,
+    1227.86
+   ],
+   "GBps_real": 60.5,
+   "pct_dram": 32.1,
+   "GBps_effective_fp16": 223.9
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    2868.51,
+    2837.2,
+    2900.28
+   ],
+   "GBps_real": 95.8,
+   "pct_dram": 50.8,
+   "GBps_effective_fp16": 94.9
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    3792.12,
+    3791.96,
+    3855.36
+   ],
+   "GBps_real": 36.6,
+   "pct_dram": 19.4,
+   "GBps_effective_fp16": 71.8
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    1917.06,
+    1894.4,
+    1925.05
+   ],
+   "GBps_real": 72.4,
+   "pct_dram": 38.4,
+   "GBps_effective_fp16": 142.0
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    6157.1,
+    6154.65,
+    6239.93
+   ],
+   "GBps_real": 12.1,
+   "pct_dram": 6.4,
+   "GBps_effective_fp16": 44.2
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    6155.16,
+    6154.43,
+    6155.67
+   ],
+   "GBps_real": 12.1,
+   "pct_dram": 6.4,
+   "GBps_effective_fp16": 44.2
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    2689.71,
+    2657.74,
+    2702.85
+   ],
+   "GBps_real": 27.8,
+   "pct_dram": 14.7,
+   "GBps_effective_fp16": 101.2
+  },
+  {
+   "layer": "0.5B lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    2328.98,
+    2327.64,
+    2336.44
+   ],
+   "GBps_real": 32.1,
+   "pct_dram": 17.0,
+   "GBps_effective_fp16": 116.9
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    59.45,
+    58.62,
+    62.31
+   ],
+   "GBps_real": 176.5,
+   "pct_dram": 93.7,
+   "GBps_effective_fp16": 176.4
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    31.6,
+    31.45,
+    34.42
+   ],
+   "GBps_real": 166.4,
+   "pct_dram": 88.3,
+   "GBps_effective_fp16": 331.8
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    36.45,
+    35.78,
+    39.04
+   ],
+   "GBps_real": 144.2,
+   "pct_dram": 76.5,
+   "GBps_effective_fp16": 287.7
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    37.98,
+    37.64,
+    40.82
+   ],
+   "GBps_real": 73.6,
+   "pct_dram": 39.0,
+   "GBps_effective_fp16": 276.1
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    37.52,
+    36.79,
+    39.09
+   ],
+   "GBps_real": 74.5,
+   "pct_dram": 39.5,
+   "GBps_effective_fp16": 279.5
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    22.27,
+    22.01,
+    24.5
+   ],
+   "GBps_real": 125.5,
+   "pct_dram": 66.6,
+   "GBps_effective_fp16": 470.8
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    20.34,
+    20.14,
+    22.57
+   ],
+   "GBps_real": 137.4,
+   "pct_dram": 72.9,
+   "GBps_effective_fp16": 515.5
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    59.86,
+    59.09,
+    62.56
+   ],
+   "GBps_real": 175.5,
+   "pct_dram": 93.1,
+   "GBps_effective_fp16": 175.2
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    43.71,
+    43.52,
+    46.08
+   ],
+   "GBps_real": 120.5,
+   "pct_dram": 63.9,
+   "GBps_effective_fp16": 239.9
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    37.52,
+    36.96,
+    40.32
+   ],
+   "GBps_real": 140.4,
+   "pct_dram": 74.5,
+   "GBps_effective_fp16": 279.5
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    64.51,
+    63.96,
+    66.46
+   ],
+   "GBps_real": 43.5,
+   "pct_dram": 23.1,
+   "GBps_effective_fp16": 162.5
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    62.98,
+    62.67,
+    66.04
+   ],
+   "GBps_real": 44.5,
+   "pct_dram": 23.6,
+   "GBps_effective_fp16": 166.5
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    28.59,
+    28.25,
+    30.53
+   ],
+   "GBps_real": 98.1,
+   "pct_dram": 52.0,
+   "GBps_effective_fp16": 366.8
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    27.54,
+    27.4,
+    29.88
+   ],
+   "GBps_real": 101.8,
+   "pct_dram": 54.0,
+   "GBps_effective_fp16": 380.7
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    62.67,
+    62.46,
+    64.75
+   ],
+   "GBps_real": 167.9,
+   "pct_dram": 89.1,
+   "GBps_effective_fp16": 167.3
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    74.44,
+    73.22,
+    75.75
+   ],
+   "GBps_real": 71.0,
+   "pct_dram": 37.7,
+   "GBps_effective_fp16": 140.9
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    37.9,
+    37.79,
+    43.06
+   ],
+   "GBps_real": 139.4,
+   "pct_dram": 74.0,
+   "GBps_effective_fp16": 276.7
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    119.83,
+    117.5,
+    120.71
+   ],
+   "GBps_real": 23.6,
+   "pct_dram": 12.5,
+   "GBps_effective_fp16": 87.5
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    118.7,
+    117.03,
+    120.93
+   ],
+   "GBps_real": 23.8,
+   "pct_dram": 12.6,
+   "GBps_effective_fp16": 88.3
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    44.95,
+    43.62,
+    47.05
+   ],
+   "GBps_real": 62.8,
+   "pct_dram": 33.3,
+   "GBps_effective_fp16": 233.3
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    42.57,
+    42.28,
+    45.16
+   ],
+   "GBps_real": 66.3,
+   "pct_dram": 35.2,
+   "GBps_effective_fp16": 246.3
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    97.28,
+    96.95,
+    99.23
+   ],
+   "GBps_real": 108.5,
+   "pct_dram": 57.6,
+   "GBps_effective_fp16": 107.8
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    135.07,
+    134.18,
+    139.17
+   ],
+   "GBps_real": 39.4,
+   "pct_dram": 20.9,
+   "GBps_effective_fp16": 77.6
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    56.28,
+    56.11,
+    58.88
+   ],
+   "GBps_real": 94.6,
+   "pct_dram": 50.2,
+   "GBps_effective_fp16": 186.3
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    228.86,
+    226.84,
+    232.44
+   ],
+   "GBps_real": 12.5,
+   "pct_dram": 6.6,
+   "GBps_effective_fp16": 45.8
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    229.27,
+    228.56,
+    229.48
+   ],
+   "GBps_real": 12.5,
+   "pct_dram": 6.6,
+   "GBps_effective_fp16": 45.7
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    84.89,
+    83.98,
+    86.69
+   ],
+   "GBps_real": 33.7,
+   "pct_dram": 17.9,
+   "GBps_effective_fp16": 123.5
+  },
+  {
+   "layer": "3B qkv",
+   "N": 2560,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    77.87,
+    77.64,
+    81.0
+   ],
+   "GBps_real": 36.7,
+   "pct_dram": 19.5,
+   "GBps_effective_fp16": 134.7
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    486.53,
+    486.12,
+    486.83
+   ],
+   "GBps_real": 185.4,
+   "pct_dram": 98.4,
+   "GBps_effective_fp16": 185.3
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    247.54,
+    245.56,
+    247.96
+   ],
+   "GBps_real": 182.5,
+   "pct_dram": 96.8,
+   "GBps_effective_fp16": 364.3
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    251.8,
+    249.88,
+    252.23
+   ],
+   "GBps_real": 179.4,
+   "pct_dram": 95.2,
+   "GBps_effective_fp16": 358.1
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    293.67,
+    292.04,
+    294.09
+   ],
+   "GBps_real": 81.7,
+   "pct_dram": 43.4,
+   "GBps_effective_fp16": 307.1
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    286.12,
+    285.18,
+    290.43
+   ],
+   "GBps_real": 83.9,
+   "pct_dram": 44.5,
+   "GBps_effective_fp16": 315.2
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    157.7,
+    153.63,
+    160.56
+   ],
+   "GBps_real": 152.2,
+   "pct_dram": 80.7,
+   "GBps_effective_fp16": 571.8
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    140.85,
+    139.32,
+    142.05
+   ],
+   "GBps_real": 170.4,
+   "pct_dram": 90.4,
+   "GBps_effective_fp16": 640.2
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    488.85,
+    488.76,
+    489.43
+   ],
+   "GBps_real": 184.7,
+   "pct_dram": 98.0,
+   "GBps_effective_fp16": 184.5
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    361.68,
+    360.73,
+    365.6
+   ],
+   "GBps_real": 125.1,
+   "pct_dram": 66.3,
+   "GBps_effective_fp16": 249.3
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    254.31,
+    253.87,
+    254.83
+   ],
+   "GBps_real": 177.9,
+   "pct_dram": 94.4,
+   "GBps_effective_fp16": 354.6
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    532.99,
+    526.8,
+    534.66
+   ],
+   "GBps_real": 45.1,
+   "pct_dram": 23.9,
+   "GBps_effective_fp16": 169.2
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    518.53,
+    518.13,
+    520.19
+   ],
+   "GBps_real": 46.4,
+   "pct_dram": 24.6,
+   "GBps_effective_fp16": 173.9
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    216.16,
+    214.38,
+    217.46
+   ],
+   "GBps_real": 111.3,
+   "pct_dram": 59.0,
+   "GBps_effective_fp16": 417.2
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    201.87,
+    199.37,
+    202.8
+   ],
+   "GBps_real": 119.1,
+   "pct_dram": 63.2,
+   "GBps_effective_fp16": 446.7
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    508.31,
+    501.45,
+    510.73
+   ],
+   "GBps_real": 177.8,
+   "pct_dram": 94.3,
+   "GBps_effective_fp16": 177.4
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    612.04,
+    611.62,
+    621.9
+   ],
+   "GBps_real": 74.1,
+   "pct_dram": 39.3,
+   "GBps_effective_fp16": 147.3
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    266.61,
+    266.1,
+    267.53
+   ],
+   "GBps_real": 170.0,
+   "pct_dram": 90.2,
+   "GBps_effective_fp16": 338.2
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    981.87,
+    981.7,
+    982.5
+   ],
+   "GBps_real": 24.6,
+   "pct_dram": 13.0,
+   "GBps_effective_fp16": 91.8
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    974.0,
+    973.82,
+    976.27
+   ],
+   "GBps_real": 24.8,
+   "pct_dram": 13.2,
+   "GBps_effective_fp16": 92.6
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    353.22,
+    348.55,
+    354.53
+   ],
+   "GBps_real": 68.4,
+   "pct_dram": 36.3,
+   "GBps_effective_fp16": 255.3
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    337.31,
+    335.59,
+    340.27
+   ],
+   "GBps_real": 71.6,
+   "pct_dram": 38.0,
+   "GBps_effective_fp16": 267.3
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    818.61,
+    812.81,
+    829.9
+   ],
+   "GBps_real": 110.6,
+   "pct_dram": 58.7,
+   "GBps_effective_fp16": 110.2
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    1123.52,
+    1116.29,
+    1128.76
+   ],
+   "GBps_real": 40.5,
+   "pct_dram": 21.5,
+   "GBps_effective_fp16": 80.3
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    448.63,
+    447.43,
+    452.07
+   ],
+   "GBps_real": 101.5,
+   "pct_dram": 53.8,
+   "GBps_effective_fp16": 201.0
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    1921.08,
+    1920.92,
+    1922.35
+   ],
+   "GBps_real": 12.7,
+   "pct_dram": 6.7,
+   "GBps_effective_fp16": 46.9
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    1921.73,
+    1921.43,
+    1922.88
+   ],
+   "GBps_real": 12.7,
+   "pct_dram": 6.7,
+   "GBps_effective_fp16": 46.9
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    677.7,
+    667.97,
+    679.97
+   ],
+   "GBps_real": 35.9,
+   "pct_dram": 19.1,
+   "GBps_effective_fp16": 133.1
+  },
+  {
+   "layer": "3B gate_up",
+   "N": 22016,
+   "K": 2048,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    628.74,
+    621.87,
+    630.37
+   ],
+   "GBps_real": 38.7,
+   "pct_dram": 20.5,
+   "GBps_effective_fp16": 143.4
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 1,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    247.3,
+    245.46,
+    248.12
+   ],
+   "GBps_real": 182.4,
+   "pct_dram": 96.8,
+   "GBps_effective_fp16": 182.3
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 1,
+   "variant": "int8_fp16x",
+   "us": [
+    127.29,
+    125.03,
+    127.79
+   ],
+   "GBps_real": 177.3,
+   "pct_dram": 94.1,
+   "GBps_effective_fp16": 354.2
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 1,
+   "variant": "int8_dp4a",
+   "us": [
+    140.52,
+    139.79,
+    142.36
+   ],
+   "GBps_real": 160.7,
+   "pct_dram": 85.2,
+   "GBps_effective_fp16": 320.9
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 1,
+   "variant": "int4_fp32",
+   "us": [
+    145.77,
+    143.58,
+    148.37
+   ],
+   "GBps_real": 82.3,
+   "pct_dram": 43.7,
+   "GBps_effective_fp16": 309.3
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 1,
+   "variant": "int4_hfma2",
+   "us": [
+    142.82,
+    140.91,
+    144.91
+   ],
+   "GBps_real": 84.0,
+   "pct_dram": 44.6,
+   "GBps_effective_fp16": 315.7
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 1,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    82.14,
+    81.51,
+    83.97
+   ],
+   "GBps_real": 146.1,
+   "pct_dram": 77.5,
+   "GBps_effective_fp16": 548.9
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 1,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    86.75,
+    86.24,
+    89.19
+   ],
+   "GBps_real": 138.4,
+   "pct_dram": 73.4,
+   "GBps_effective_fp16": 519.8
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 2,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    247.16,
+    246.15,
+    247.95
+   ],
+   "GBps_real": 182.6,
+   "pct_dram": 96.9,
+   "GBps_effective_fp16": 182.4
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 2,
+   "variant": "int8_fp16x",
+   "us": [
+    176.23,
+    173.88,
+    177.06
+   ],
+   "GBps_real": 128.2,
+   "pct_dram": 68.0,
+   "GBps_effective_fp16": 255.9
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 2,
+   "variant": "int8_dp4a",
+   "us": [
+    143.15,
+    141.83,
+    144.91
+   ],
+   "GBps_real": 157.9,
+   "pct_dram": 83.8,
+   "GBps_effective_fp16": 315.0
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 2,
+   "variant": "int4_fp32",
+   "us": [
+    260.61,
+    259.08,
+    261.84
+   ],
+   "GBps_real": 46.2,
+   "pct_dram": 24.5,
+   "GBps_effective_fp16": 173.0
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 2,
+   "variant": "int4_hfma2",
+   "us": [
+    252.59,
+    250.57,
+    253.75
+   ],
+   "GBps_real": 47.6,
+   "pct_dram": 25.3,
+   "GBps_effective_fp16": 178.5
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 2,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    105.22,
+    103.87,
+    108.6
+   ],
+   "GBps_real": 114.3,
+   "pct_dram": 60.6,
+   "GBps_effective_fp16": 428.5
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 2,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    97.89,
+    97.66,
+    101.07
+   ],
+   "GBps_real": 122.9,
+   "pct_dram": 65.2,
+   "GBps_effective_fp16": 460.6
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 4,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    254.25,
+    252.9,
+    254.68
+   ],
+   "GBps_real": 177.8,
+   "pct_dram": 94.3,
+   "GBps_effective_fp16": 177.3
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 4,
+   "variant": "int8_fp16x",
+   "us": [
+    307.42,
+    304.65,
+    308.43
+   ],
+   "GBps_real": 73.7,
+   "pct_dram": 39.1,
+   "GBps_effective_fp16": 146.7
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 4,
+   "variant": "int8_dp4a",
+   "us": [
+    154.32,
+    152.68,
+    155.85
+   ],
+   "GBps_real": 146.8,
+   "pct_dram": 77.9,
+   "GBps_effective_fp16": 292.2
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 4,
+   "variant": "int4_fp32",
+   "us": [
+    496.23,
+    494.91,
+    499.93
+   ],
+   "GBps_real": 24.3,
+   "pct_dram": 12.9,
+   "GBps_effective_fp16": 90.9
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 4,
+   "variant": "int4_hfma2",
+   "us": [
+    484.97,
+    483.94,
+    504.63
+   ],
+   "GBps_real": 24.9,
+   "pct_dram": 13.2,
+   "GBps_effective_fp16": 93.0
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 4,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    170.53,
+    169.15,
+    170.92
+   ],
+   "GBps_real": 70.8,
+   "pct_dram": 37.6,
+   "GBps_effective_fp16": 264.4
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 4,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    157.54,
+    156.26,
+    159.5
+   ],
+   "GBps_real": 76.7,
+   "pct_dram": 40.7,
+   "GBps_effective_fp16": 286.2
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 8,
+   "variant": "fp16_gemv_v3",
+   "us": [
+    481.01,
+    469.87,
+    487.1
+   ],
+   "GBps_real": 94.2,
+   "pct_dram": 50.0,
+   "GBps_effective_fp16": 93.7
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 8,
+   "variant": "int8_fp16x",
+   "us": [
+    561.92,
+    558.41,
+    563.88
+   ],
+   "GBps_real": 40.5,
+   "pct_dram": 21.5,
+   "GBps_effective_fp16": 80.2
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 8,
+   "variant": "int8_dp4a",
+   "us": [
+    210.45,
+    209.6,
+    211.19
+   ],
+   "GBps_real": 108.1,
+   "pct_dram": 57.4,
+   "GBps_effective_fp16": 214.2
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 8,
+   "variant": "int4_fp32",
+   "us": [
+    957.4,
+    950.36,
+    967.44
+   ],
+   "GBps_real": 12.7,
+   "pct_dram": 6.8,
+   "GBps_effective_fp16": 47.1
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 8,
+   "variant": "int4_hfma2",
+   "us": [
+    942.08,
+    941.47,
+    944.38
+   ],
+   "GBps_real": 12.9,
+   "pct_dram": 6.9,
+   "GBps_effective_fp16": 47.9
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 8,
+   "variant": "int4_rows4_fp32",
+   "us": [
+    304.33,
+    303.91,
+    305.16
+   ],
+   "GBps_real": 40.0,
+   "pct_dram": 21.2,
+   "GBps_effective_fp16": 148.2
+  },
+  {
+   "layer": "3B down",
+   "N": 2048,
+   "K": 11008,
+   "M": 8,
+   "variant": "int4_rows4_hfma2",
+   "us": [
+    296.94,
+    293.96,
+    297.79
+   ],
+   "GBps_real": 41.0,
+   "pct_dram": 21.8,
+   "GBps_effective_fp16": 151.8
+  }
+ ],
+ "dequant_int4_3B_gate_up_us": [
+  680.35,
+  680.04,
+  680.99
+ ],
+ "dequant_int4_GBps_rw": 167.8,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "82",
+  "clocks.sm": "1605",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "48.12",
+  "memory.used": "1274",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}

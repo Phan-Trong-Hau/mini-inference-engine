@@ -19,6 +19,13 @@ torch::Tensor rope_kv_write(torch::Tensor qkv, torch::Tensor cos, torch::Tensor 
                             torch::Tensor slots, torch::Tensor kc, torch::Tensor vc, int64_t H);
 torch::Tensor add_rmsnorm(torch::Tensor x, torch::Tensor d, torch::Tensor w, double eps);
 torch::Tensor silu_mul(torch::Tensor gu);
+torch::Tensor qgemv_int4(torch::Tensor x, torch::Tensor Wq, torch::Tensor sz,
+                         c10::optional<torch::Tensor> b, int64_t G, int64_t version,
+                         int64_t split_k);
+torch::Tensor qgemv_int8(torch::Tensor x, torch::Tensor Wq, torch::Tensor scale,
+                         c10::optional<torch::Tensor> b, int64_t version, int64_t split_k);
+torch::Tensor dequant_int4(torch::Tensor Wq, torch::Tensor sz, int64_t G);
+torch::Tensor dequant_int8(torch::Tensor Wq, torch::Tensor scale);
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("rmsnorm", &rmsnorm, "RMSNorm (fp16/fp32, tích luỹ fp32)");
@@ -32,4 +39,8 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("rope_kv_write", &rope_kv_write, "RoPE q,k + ghi k,v vào pool (gộp)");
   m.def("add_rmsnorm", &add_rmsnorm, "x += d tại chỗ; trả RMSNorm(x)·w (gộp)");
   m.def("silu_mul", &silu_mul, "silu(g)·u từ [T, 2I] (gộp)");
+  m.def("qgemv_int4", &qgemv_int4, "GEMV INT4 group-wise (khối 13); version 0 fp32, 1 HFMA2, 2/3 R=4 hàng/warp");
+  m.def("qgemv_int8", &qgemv_int8, "GEMV INT8 per-channel (khối 13); version 0 fp16 x / 1 dp4a");
+  m.def("dequant_int4", &dequant_int4, "Giải nén INT4 → fp16 cả ma trận");
+  m.def("dequant_int8", &dequant_int8, "Giải nén INT8 → fp16 cả ma trận");
 }

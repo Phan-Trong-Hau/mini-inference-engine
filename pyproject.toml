@@ -20,6 +20,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
+    "datasets>=5.2.0",
     "matplotlib>=3.11.2",
     "openai>=3.60.0",
     "pytest",

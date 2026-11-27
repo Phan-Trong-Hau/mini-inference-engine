@@ -20,7 +20,8 @@ CSRC = ROOT / "csrc"
 SOURCES = [CSRC / "ext.cpp", CSRC / "kernels/rmsnorm.cu", CSRC / "kernels/softmax.cu",
            CSRC / "kernels/reduce_op.cu", CSRC / "kernels/gemv.cu",
            CSRC / "kernels/gemm.cu", CSRC / "kernels/attn_decode.cu",
-           CSRC / "kernels/attn_prefill.cu", CSRC / "kernels/fused.cu"]
+           CSRC / "kernels/attn_prefill.cu", CSRC / "kernels/fused.cu",
+           CSRC / "kernels/qgemv.cu"]
 
 
 @cache
@@ -102,3 +103,21 @@ def add_rmsnorm(x, d, w, eps: float) -> torch.Tensor:
 def silu_mul(gu) -> torch.Tensor:
     """[T, 2I] (gate|up) → silu(gate)·up [T, I] (khối 11)."""
     return _ext().silu_mul(gu)
+
+
+def qgemv_int4(x, wq, sz, b=None, group: int = 128, version: int = 0, split_k: int = 0):
+    """y = x·Ŵᵀ + b, Ŵ INT4 group-wise (quant/pack.py), x [M ≤ 8, K] fp16 (khối 13)."""
+    return _ext().qgemv_int4(x, wq, sz, b, group, version, split_k)
+
+
+def qgemv_int8(x, wq, scale, b=None, version: int = 0, split_k: int = 0):
+    """y = x·Ŵᵀ + b, Ŵ INT8 per-channel; version 1 = dp4a (x lượng tử int8 per-token)."""
+    return _ext().qgemv_int8(x, wq, scale, b, version, split_k)
+
+
+def dequant_int4(wq, sz, group: int = 128):
+    return _ext().dequant_int4(wq, sz, group)
+
+
+def dequant_int8(wq, scale):
+    return _ext().dequant_int8(wq, scale)

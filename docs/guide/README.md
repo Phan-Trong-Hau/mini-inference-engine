@@ -20,3 +20,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 11 (E) | 22–23 | [Attention tự viết vào engine, fusion](khoi-11-attention-vao-engine-fusion.md) | Xong |
 | 12 (C) | 24–25 | [Triton để so sánh](khoi-12-triton.md) | Xong |
 | cổng | 26 | [Cổng Q2: đo lại, % trần mọi kernel](tuan-26-cong-q2.md) | Xong (tự phỏng vấn: cho người làm) |
+| 13 (C) | 27–28 | [Kernel lượng tử hoá INT8 / INT4](khoi-13-kernel-luong-tu.md) | Xong |

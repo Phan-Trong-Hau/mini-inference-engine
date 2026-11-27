@@ -29,9 +29,7 @@ def weight_bytes(eng) -> int:
     tensor → đếm một lần; embedding chỉ tra B hàng nhưng lm_head đọc trọn 272 MB)."""
     # đếm theo STORAGE: sau khi gộp (khối 11), q/k/v là view vào qkv — data_ptr khác nhau nhưng
     # cùng vùng nhớ (lỗi đã gặp: MBU 101%)
-    st = {t.untyped_storage().data_ptr(): t.untyped_storage().nbytes()
-          for t in eng.model.w.values()}
-    return sum(st.values())
+    return eng.model.weight_nbytes()  # khối 14: hiểu cả QWeight
 
 
 def med(xs):

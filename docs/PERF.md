@@ -23,7 +23,12 @@ Trần đo được (khối 2): DRAM 188,5 GB/s, fp32 3 156 GFLOP/s, fp16x2 6 39
 | 2026-11-27 | bb3c320+khối 10 | Decode attention paged: bản đầu → nạp V sớm → lưới 4 đợt → p float4 | B=32 ctx=4096: 857 µs (41,6%) | **637 µs (56,0%)**; engine Q1 54 122 µs | che độ trễ V; đuôi đợt; stall short_scoreboard | như trên |
 | 2026-11-27 | bb3c320+khối 10 | **Âm:** `__launch_bounds__(128, 5)` | 637 µs | 734 µs | spill 48 byte | như trên |
 | 2026-11-27 | c332487+khối 12 | **So sánh (không vào engine):** Triton vs CUDA | softmax [4096,4096] CUDA 404 µs; decode attn B=32 ctx=4096 CUDA 639 µs | Triton 391 µs; 2 372 µs (3,7× chậm) | Triton ngang ở kernel băng thông lớn, thua ở shape nhỏ (launch Python) và attention (tl.dot sm_75) | `uv run python -m bench.bench_triton` |
-Kết quả đầy đủ: `results/triton.json`, `results/attn.json`, `results/reduce.json`, `results/gemm.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
+| 2026-11-27 | khối 13 | GEMV INT8 per-channel (x fp16) vs fp16 | 3B gate_up M=1: fp16 486,5 µs | **247,5 µs (1,97×)**, 96,8% trần DRAM (byte thật) | đọc nửa số byte; giải nén bằng PRMT + HSUB2 | `uv run python -m bench.bench_qgemv` |
+| 2026-11-27 | khối 13 | GEMV INT4 g128, warp/hàng (bản đầu) | fp16 486,5 µs | 293,7 µs (43% trần); M=8: 1 921 vs fp16 819 (**âm**) | nạp x (64 B mỗi 16 B trọng số × M) nghẽn LSU: ncu mio/lg_throttle | như trên |
+| 2026-11-27 | khối 13 | **Âm:** nạp trước đoạn W kế (software pipelining) INT4 | 281,9 µs | 281,9 µs | không phải độ trễ DRAM; đã gỡ | như trên |
+| 2026-11-27 | khối 13 | INT4: R = 4 hàng/warp (tái dùng x) + HFMA2 | 293,7 µs; M=8 1 921 | **140,9 µs (90,4% trần, 3,45× fp16)**; M=8 **628,7 (1,3× fp16)**; 0.5B lm_head M=1 1 462 → 475,8 | nạp x một lần cho 4 hàng | như trên |
+| 2026-11-27 | khối 13 | INT8 dp4a (W8A8) | M=8 x fp16 1 123,5 µs | **448,6 µs** | không đổi kiểu, 4 MAC/lệnh; đổi số học (activation int8) | như trên |
+Kết quả đầy đủ: `results/qgemv.json`, `results/triton.json`, `results/attn.json`, `results/reduce.json`, `results/gemm.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
 
 ## Engine
 
