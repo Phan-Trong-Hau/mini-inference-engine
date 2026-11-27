@@ -29,3 +29,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | cổng | 39 | [Cổng Q3: đo lại, bài học](tuan-39-cong-q3.md) | Xong (tự phỏng vấn: cho người làm) |
 | 19 (C) | 40–41 | [Tensor Core: fragment, ldmatrix, vì sao GTX 1650 không dùng được](khoi-19-tensor-core.md) | Một phần (phần cloud NOT DONE) |
 | 20 (E) | 42–43 | [So sánh công bằng với llama.cpp/Ollama/vLLM, đọc mã của họ](khoi-20-so-sanh-cong-bang.md) | Xong (thua về VRAM, độ phủ) |
+| 21 (C) | 44–45 | [Nhiều GPU: ring/tree all-reduce, tensor parallel MÔ PHỎNG](khoi-21-nhieu-gpu.md) | Một phần (2 GPU thật NOT DONE) |
