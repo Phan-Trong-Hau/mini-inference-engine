@@ -51,11 +51,13 @@ def main():
     ap.add_argument("--max-tokens", type=int, default=128)
     ap.add_argument("--repeats", type=int, default=5)
     ap.add_argument("--no-custom-kernels", action="store_true")
+    ap.add_argument("--no-gemv", action="store_true", help="linear qua cuBLAS thay vì GEMV tự viết")
     ap.add_argument("--modes", default="sequential,continuous")
     ap.add_argument("--out", default="results/throughput.json")
     a = ap.parse_args()
     eng = LLMEngine(EngineConfig(model=a.model, max_batch=a.n,
-                                 use_custom_kernels=not a.no_custom_kernels))
+                                 use_custom_kernels=not a.no_custom_kernels,
+                                 use_custom_gemv=not a.no_gemv))
     tk = eng.tokenizer
     prompts = [tk.encode_chat([{"role": "user", "content":
                f"Write a detailed explanation of {TOPICS[i % len(TOPICS)]} (#{i})."}])
@@ -65,6 +67,7 @@ def main():
     while time.perf_counter() - t < 1.5:  # khởi động: xung GPU lên P0
         eng.generate(prompts[:2], SamplingParams(max_tokens=8))
     res = {"config": vars(a), "custom_rmsnorm": eng.model.custom_rmsnorm,
+           "custom_gemv": eng.model.custom_gemv,
            "num_blocks": eng.kv.allocator.num_blocks, "env": env_info(),
            "gpu_before": gpu_snapshot()}
     for mode in a.modes.split(","):

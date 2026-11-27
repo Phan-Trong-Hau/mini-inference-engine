@@ -79,15 +79,32 @@ class Qwen2:
         d = cfg.head_dim
         self.inv_freq = 1.0 / (cfg.rope_theta ** (torch.arange(0, d, 2, dtype=torch.float32) / d))
         self.custom_rmsnorm = False  # bật bằng use_custom_kernels(): RMSNorm CUDA tự viết (khối 4)
+        self.custom_gemv = False  # GEMV fp16 tự viết cho M nhỏ (khối 6, cắm ở tuần cổng 13)
 
-    def use_custom_kernels(self, rmsnorm: bool = True) -> None:
-        """Bật kernel CUDA tự viết (chỉ khi model ở GPU và extension biên dịch được)."""
-        if rmsnorm and self.device.type == "cuda":
+    # GEMV dùng khi số hàng M ≤ GEMV_MAX_M; M > 8 chia thành từng nhóm 8 (mỗi nhóm đọc W một
+    # lần). Trên GTX 1650, kể cả đọc W 8 lần (M = 64) vẫn nhanh hơn cuBLAS fp16 (HMMA chậm).
+    GEMV_MAX_M = 64
+
+    def use_custom_kernels(self, rmsnorm: bool = True, gemv: bool = True) -> None:
+        """Bật kernel CUDA tự viết (chỉ khi model ở GPU fp16 và extension biên dịch được)."""
+        ok = self.device.type == "cuda"
+        if ok:
             from engine import ops
 
-            self.custom_rmsnorm = ops.available()
-        else:
-            self.custom_rmsnorm = False
+            ok = ops.available()
+        self.custom_rmsnorm = ok and rmsnorm
+        self.custom_gemv = ok and gemv and self.dtype == torch.float16
+
+    def _linear(self, x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None
+                ) -> torch.Tensor:
+        m = x.shape[0]
+        if self.custom_gemv and m <= self.GEMV_MAX_M:
+            from engine import ops
+
+            if m <= 8:
+                return ops.gemv(x, w, b)
+            return torch.cat([ops.gemv(x[i:i + 8], w, b) for i in range(0, m, 8)])
+        return F.linear(x, w, b)
 
     def _norm(self, x: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
         if self.custom_rmsnorm:
@@ -141,24 +158,24 @@ class Qwen2:
         for i in range(c.num_layers):
             p = f"layers.{i}."
             h = self._norm(x, w[p + "input_layernorm.weight"])
-            q = F.linear(h, w[p + "self_attn.q_proj.weight"], w[p + "self_attn.q_proj.bias"])
-            k = F.linear(h, w[p + "self_attn.k_proj.weight"], w[p + "self_attn.k_proj.bias"])
-            v = F.linear(h, w[p + "self_attn.v_proj.weight"], w[p + "self_attn.v_proj.bias"])
+            q = self._linear(h, w[p + "self_attn.q_proj.weight"], w[p + "self_attn.q_proj.bias"])
+            k = self._linear(h, w[p + "self_attn.k_proj.weight"], w[p + "self_attn.k_proj.bias"])
+            v = self._linear(h, w[p + "self_attn.v_proj.weight"], w[p + "self_attn.v_proj.bias"])
             q = rope(q.view(-1, nh, hd), cos, sin)
             k = rope(k.view(-1, nkv, hd), cos, sin)
             v = v.view(-1, nkv, hd)
             k_cache[i][meta.slot_mapping] = k
             v_cache[i][meta.slot_mapping] = v
             a = self._attention(q, k_cache[i], v_cache[i], meta)
-            x = x + F.linear(a, w[p + "self_attn.o_proj.weight"])
+            x = x + self._linear(a, w[p + "self_attn.o_proj.weight"])
             h = self._norm(x, w[p + "post_attention_layernorm.weight"])
-            g = F.linear(h, w[p + "mlp.gate_proj.weight"])
-            u = F.linear(h, w[p + "mlp.up_proj.weight"])
-            x = x + F.linear(F.silu(g) * u, w[p + "mlp.down_proj.weight"])
+            g = self._linear(h, w[p + "mlp.gate_proj.weight"])
+            u = self._linear(h, w[p + "mlp.up_proj.weight"])
+            x = x + self._linear(F.silu(g) * u, w[p + "mlp.down_proj.weight"])
             if trace is not None:
                 trace.append(x.clone())
         x = self._norm(x[meta.last_index], w["norm.weight"])
-        return F.linear(x, w["lm_head.weight"]).float()
+        return self._linear(x, w["lm_head.weight"]).float()
 
     def _attention(self, q, kc, vc, meta: AttnMeta) -> torch.Tensor:
         """Attention tham chiếu: gom K/V theo slot thành tensor đệm rồi dùng SDPA."""

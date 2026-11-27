@@ -94,7 +94,7 @@ Cách đo chi tiết: [BENCHMARK.md](BENCHMARK.md).
 | max_batched_tokens | 2048 | Ngân sách token prefill mỗi bước; chặn prefill dài làm khựng decode |
 | max_model_len | 4096 | Prompt + output tối đa |
 | max_queue | 256 | Vượt → 429 |
-| preemption | recompute | Xem ADR-004 |
+| preemption | recompute | Xem [ADR-0003](adr/0003-preemption-recompute.md) |
 
 ## 8. Ngoài phạm vi
 

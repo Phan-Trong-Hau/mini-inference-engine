@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): đang làm Quý 1
+## Hiện tại (2026-11-27): Quý 1 xong (v0.1), trừ phần dành cho người làm
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -42,4 +42,5 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 10 | Một phần | Lỗi #3 sửa + test (`-k "lone or never or clamped or defensive"`); `bench.throughput` → CB **1,02×** tuần tự; loadgen continuous TTFT p99 0,76 s | **NOT DONE: N1 ≥3×** — chặn bởi cuBLAS fp16 M≥2 (HMMA không Tensor Core). Kế hoạch: GEMV dày khối 6 → đo lại ở cổng tuần 13. **Cho người làm:** đọc Orca |
 | 11 | Xong | `uv run pytest tests/test_gemv.py` (113 passed, khớp F.linear); bảng v0/col-major/v1/v2 trong docs/notes/gemv.md | **Cho người làm:** viết lại GEMV warp/hàng không nhìn (bài tập 1 guide khối 6) |
 | 12 | Xong | `uv run python -m bench.bench_gemv` → batch 1: gate/up 93,7%, down 94,4%, lm_head 99,1%, q/o 77%; nhanh hơn cuBLAS mọi shape; M=8 nhanh hơn cuBLAS 20×; ncu M=1 vs M=8 | k/v 128×896 chỉ 28% (chặn bởi độ trễ; split-K không giúp — ghi âm). M=8 chỉ 52–55% trần (issue-bound) |
-| 13–52 | Chưa bắt đầu | | |
+| 13 (cổng) | Một phần | GEMV vào decode: `uv run python -m bench.throughput` → tuần tự 86,1 tok/s, CB 297,6 (**3,46×**, N1 đạt); `uv run pytest tests/test_engine_gpu.py`; `tools.gpu_agreement --custom-kernels` 15/16; `tools.profile_step` → docs/notes/giai-thich-tung-ms.md; ADR-0002, 0003; tag `v0.1` (local) | **Cho người làm (NOT DONE bởi máy):** buổi 3 “tự phỏng vấn: giải thích từng ms” — câu hỏi ở docs/notes/giai-thich-tung-ms.md mục 5. Còn nghẽn: prefill M>64 qua cuBLAS (ITL p99 1 s ở 4 req/s) |
+| 14–52 | Chưa bắt đầu | | |

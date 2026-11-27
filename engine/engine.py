@@ -84,7 +84,8 @@ class EngineConfig:
     max_batch: int = 32
     max_batched_tokens: int = 2048  # ngân sách token prefill mỗi bước
     max_model_len: int = 4096  # bị kẹp xuống dung lượng KV (num_blocks × block_size)
-    use_custom_kernels: bool = True  # kernel CUDA tự viết khi chạy GPU (khối 4: RMSNorm)
+    use_custom_kernels: bool = True  # kernel CUDA tự viết khi chạy GPU (RMSNorm khối 4)
+    use_custom_gemv: bool = True  # GEMV tự viết cho linear khi M ≤ 64 (khối 6, cổng tuần 13)
 
 
 class LLMEngine:
@@ -103,7 +104,7 @@ class LLMEngine:
         # chạm trần; bất biến: chuỗi đứng một mình luôn vừa pool.
         self.max_model_len = min(ec.max_model_len, n * ec.block_size, self.cfg.max_position)
         if ec.use_custom_kernels:
-            self.model.use_custom_kernels()
+            self.model.use_custom_kernels(rmsnorm=True, gemv=ec.use_custom_gemv)
         self.waiting: deque[Sequence] = deque()
         self.running: list[Sequence] = []
         self._ids = itertools.count()

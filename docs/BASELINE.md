@@ -63,3 +63,40 @@ Commit khi đo: `ec15b6a-dirty` (code khối 3 chưa commit; code đo trùng com
 
 - Mục tiêu “continuous batching ≥3× tuần tự” (khối 5) **không đạt được nếu decode batch vẫn đi qua cuBLAS fp16**. Khối 5 sẽ đo cả đường fp16 cuBLAS và đường thay thế (linear fp32 cho batch > 1, hoặc GEMV dày tự viết của khối 6), ghi trung thực.
 - p99 TPOT ≤ 100 ms (0.5B) đạt ở batch 1 (20 ms); ở batch fp16 qua cuBLAS thì không (216 ms).
+
+---
+
+# Đo lại ở cổng Q1 (v0.1, tuần 13) — 2026-11-27
+
+Thay đổi so với mốc trên: RMSNorm CUDA (khối 4), paged KV + scheduler đã sửa (khối 5), GEMV tự viết cho linear M ≤ 64 (khối 6, ADR-0002). Cùng máy, Ollama không chạy.
+
+## Offline (`bench.throughput`, 16 prompt × 128 token, 5 lần)
+
+| Cấu hình | Tuần tự tok/s | TPOT | Continuous (16) tok/s | TPOT | Tăng tốc |
+|---|---|---|---|---|---|
+| Khối 5: RMSNorm CUDA, linear cuBLAS | 69,1 | 13,4 ms | 70,3 | 218 ms | 1,02× |
+| **v0.1: + GEMV tự viết** | **86,1** [85,6; 86,2] | **11,4 ms** | **297,6** [297,5; 297,9] | **43,7 ms** | **3,46×** |
+
+`results/throughput.json`, `results/throughput_gemv.json`. GPU 52 → 67 °C, 1785 MHz, không throttle.
+
+## Open-loop (`bench.loadgen --tag=-gate`, seed 0, 5 lần)
+
+| | 1 req/s tuần tự | 1 req/s continuous | 4 req/s tuần tự | 4 req/s continuous |
+|---|---|---|---|---|
+| Throughput (tok/s) | 53,2 | 57,8 | 69,9 | **153,7** |
+| Goodput (TTFT ≤1 s, TPOT ≤100 ms) | 15,8 tok/s (31%) | **57,8 (100%)** | 1,9 (3%) | 45,2 (25%) |
+| TTFT p50 / p99 | 1,62 / 2,41 s | **0,29 / 0,60 s** | 11,0 / 25,9 s | 0,92 / 1,94 s |
+| TPOT p50 / p99 | 12 / 12 ms | 15 / 24 ms | 12 / 12 ms | 93 / 190 ms |
+| ITL p99 | 19 ms | 26 ms | 17 ms | **1 031 ms** |
+| E2E p50 / p99 | 2,59 / 3,83 s | 1,54 / 2,08 s | 12,3 / 26,9 s | 8,3 / 12,1 s |
+
+(1 req/s: tải nhẹ, throughput bị giới hạn bởi tốc độ đến, không phải engine.) ITL p99 1 s ở 4 req/s: bước có prefill nhiều prompt (M > 64) đi qua cuBLAS fp16 → ~0,9 s (docs/notes/giai-thich-tung-ms.md mục 4).
+
+## So với mốc đầu (khối 3)
+
+| | Khối 3 | v0.1 | |
+|---|---|---|---|
+| TPOT batch 1 | 19 ms | 11,4 ms (offline) / 14,6 ms (ngữ cảnh ~100) | trần 5,27 ms; MBU 28% → 36–46% |
+| Throughput 1 req/s | 45,2 (tuần tự) | 57,8 (continuous) | |
+| TTFT p99 1 req/s | 5,89 s | 0,60 s | |
+| Độ khớp GPU fp16 vs HF fp32 | 16/16 | 15/16 trọn 32 token (1 lệch từ token 12) | `results/gpu_agreement_custom.json` |

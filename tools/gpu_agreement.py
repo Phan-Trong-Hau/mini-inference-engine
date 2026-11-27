@@ -43,11 +43,14 @@ def main() -> None:
     ap.add_argument("--n", type=int, default=16)
     ap.add_argument("--tokens", type=int, default=32)
     ap.add_argument("--out", default="results/gpu_agreement.json")
+    ap.add_argument("--custom-kernels", action="store_true", help="RMSNorm + GEMV tự viết")
     a = ap.parse_args()
     path = model_dir(a.model)
     tok = ChatTokenizer(path)
     hf = transformers.AutoModelForCausalLM.from_pretrained(path, dtype=torch.float32).eval()
     gpu = Qwen2.load(path, "cuda", torch.float16)
+    if a.custom_kernels:
+        gpu.use_custom_kernels()
     rows = []
     for q in QUESTIONS[: a.n]:
         ids = tok.encode_chat([{"role": "user", "content": q}])
@@ -63,7 +66,7 @@ def main() -> None:
                      "full": got == ref,
                      "logits_maxabs": float((lg.cpu() - ref_logits).abs().max())})
         print(rows[-1], flush=True)
-    res = {"env": env_info(), "n": len(rows), "tokens": a.tokens,
+    res = {"env": env_info(), "custom_kernels": a.custom_kernels, "n": len(rows), "tokens": a.tokens,
            "full_match_frac": sum(r["full"] for r in rows) / len(rows),
            "prefix_match_mean": sum(r["prefix_match"] for r in rows) / len(rows),
            "prefix_match_min": min(r["prefix_match"] for r in rows),

@@ -12,3 +12,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 4 (C) | 7–8 | [Reduction, warp shuffle, softmax, RMSNorm, PyTorch extension](khoi-04-reduction-softmax-rmsnorm.md) | Xong |
 | 5 (E) | 9–10 | [Paged KV, continuous batching, preemption, lỗi #3](khoi-05-paged-kv-continuous-batching.md) | Một phần (≥3× chưa đạt, có giải thích) |
 | 6 (C) | 11–12 | [GEMV fp16: coalescing, vector load, split-K, GEMV dày](khoi-06-gemv.md) | Xong |
+| cổng | 13 | [Cổng Q1: GEMV vào decode, giải thích từng ms](tuan-13-cong-q1.md) | Xong (tự phỏng vấn: cho người làm) |

@@ -1,0 +1,109 @@
+{
+ "env": {
+  "commit": "3287458-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "72678, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3166 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "58",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "28.94",
+  "memory.used": "3170",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "prompt_len": 38,
+ "batch1": {
+  "prefill": {
+   "wall_ms": 42.4,
+   "gpu_kernel_ms": 36.613,
+   "host_overhead_ms": 5.787,
+   "n_kernels": 2014,
+   "by_group_ms": {
+    "gemv (linear tự viết)": 33.221,
+    "elementwise (rope, silu, mul, add, cast)": 1.701,
+    "attention (SDPA)": 0.815,
+    "gom/ghi KV (index, scatter)": 0.55,
+    "khác": 0.186,
+    "rmsnorm (tự viết)": 0.096,
+    "softmax/sampling": 0.044
+   }
+  },
+  "decode_wall_no_profiler_ms": [
+   14.627,
+   14.073,
+   15.536
+  ],
+  "decode": {
+   "wall_ms": 20.835,
+   "gpu_kernel_ms": 8.81,
+   "host_overhead_ms": 12.025,
+   "n_kernels": 1174,
+   "by_group_ms": {
+    "gemv (linear tự viết)": 5.688,
+    "attention (SDPA)": 1.458,
+    "elementwise (rope, silu, mul, add, cast)": 0.822,
+    "gom/ghi KV (index, scatter)": 0.507,
+    "khác": 0.2,
+    "rmsnorm (tự viết)": 0.093,
+    "softmax/sampling": 0.042
+   }
+  }
+ },
+ "batch8": {
+  "prefill": {
+   "wall_ms": 956.698,
+   "gpu_kernel_ms": 935.454,
+   "host_overhead_ms": 21.245,
+   "n_kernels": 1243,
+   "by_group_ms": {
+    "cuBLAS gemm": 920.483,
+    "elementwise (rope, silu, mul, add, cast)": 5.587,
+    "attention (SDPA)": 5.106,
+    "gemv (linear tự viết)": 2.198,
+    "gom/ghi KV (index, scatter)": 1.148,
+    "softmax/sampling": 0.455,
+    "rmsnorm (tự viết)": 0.278,
+    "khác": 0.198
+   }
+  },
+  "decode_wall_no_profiler_ms": [
+   23.807,
+   22.858,
+   28.921
+  ],
+  "decode": {
+   "wall_ms": 29.727,
+   "gpu_kernel_ms": 20.612,
+   "host_overhead_ms": 9.115,
+   "n_kernels": 1195,
+   "by_group_ms": {
+    "attention (SDPA)": 9.958,
+    "gemv (linear tự viết)": 8.547,
+    "elementwise (rope, silu, mul, add, cast)": 0.974,
+    "gom/ghi KV (index, scatter)": 0.735,
+    "khác": 0.189,
+    "softmax/sampling": 0.115,
+    "rmsnorm (tự viết)": 0.095
+   }
+  }
+ },
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "57",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "18.07",
+  "memory.used": "3218",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}
