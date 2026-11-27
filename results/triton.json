@@ -1,0 +1,958 @@
+{
+ "env": {
+  "commit": "c332487",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": ""
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "45",
+  "clocks.sm": "300",
+  "clocks.mem": "405",
+  "clocks.max.sm": "1785",
+  "power.draw": "1.07",
+  "memory.used": "2",
+  "memory.total": "4096",
+  "pstate": "P8",
+  "clocks_throttle_reasons.active": "0x0000000000000001"
+ },
+ "rows": [
+  {
+   "kind": "softmax",
+   "shape": [
+    1,
+    896
+   ],
+   "variant": "cuda",
+   "us": [
+    5.42,
+    4.16,
+    5.8
+   ],
+   "GBps": 0.7,
+   "pct_dram": 0.4
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    1,
+    896
+   ],
+   "variant": "triton",
+   "us": [
+    24.45,
+    23.74,
+    24.91
+   ],
+   "GBps": 0.1,
+   "pct_dram": 0.1
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    1,
+    896
+   ],
+   "variant": "torch",
+   "us": [
+    5.58,
+    5.12,
+    6.26
+   ],
+   "GBps": 0.6,
+   "pct_dram": 0.3
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    1,
+    896
+   ],
+   "variant": "cuda",
+   "us": [
+    4.49,
+    4.45,
+    4.63
+   ],
+   "GBps": 0.8,
+   "pct_dram": 0.4
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    1,
+    896
+   ],
+   "variant": "triton",
+   "us": [
+    24.43,
+    22.65,
+    27.2
+   ],
+   "GBps": 0.1,
+   "pct_dram": 0.1
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    4096,
+    896
+   ],
+   "variant": "cuda",
+   "us": [
+    89.5,
+    88.46,
+    89.62
+   ],
+   "GBps": 164.0,
+   "pct_dram": 87.0
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    4096,
+    896
+   ],
+   "variant": "triton",
+   "us": [
+    86.99,
+    86.81,
+    87.38
+   ],
+   "GBps": 168.8,
+   "pct_dram": 89.5
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    4096,
+    896
+   ],
+   "variant": "torch",
+   "us": [
+    98.65,
+    98.57,
+    98.71
+   ],
+   "GBps": 148.8,
+   "pct_dram": 78.9
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    4096,
+    896
+   ],
+   "variant": "cuda",
+   "us": [
+    86.96,
+    86.87,
+    86.98
+   ],
+   "GBps": 168.8,
+   "pct_dram": 89.6
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    4096,
+    896
+   ],
+   "variant": "triton",
+   "us": [
+    87.67,
+    87.23,
+    87.84
+   ],
+   "GBps": 167.4,
+   "pct_dram": 88.8
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    4096,
+    4096
+   ],
+   "variant": "cuda",
+   "us": [
+    403.81,
+    400.83,
+    407.52
+   ],
+   "GBps": 166.2,
+   "pct_dram": 88.2
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    4096,
+    4096
+   ],
+   "variant": "triton",
+   "us": [
+    390.69,
+    389.75,
+    391.97
+   ],
+   "GBps": 171.8,
+   "pct_dram": 91.1
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    4096,
+    4096
+   ],
+   "variant": "torch",
+   "us": [
+    899.72,
+    892.28,
+    900.84
+   ],
+   "GBps": 74.6,
+   "pct_dram": 39.6
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    4096,
+    4096
+   ],
+   "variant": "cuda",
+   "us": [
+    388.55,
+    388.47,
+    389.15
+   ],
+   "GBps": 172.7,
+   "pct_dram": 91.6
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    4096,
+    4096
+   ],
+   "variant": "triton",
+   "us": [
+    391.87,
+    390.14,
+    392.72
+   ],
+   "GBps": 171.3,
+   "pct_dram": 90.9
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    64,
+    151936
+   ],
+   "variant": "cuda",
+   "us": [
+    442.81,
+    441.95,
+    445.13
+   ],
+   "GBps": 87.8,
+   "pct_dram": 46.6
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    64,
+    151936
+   ],
+   "variant": "triton",
+   "us": [
+    3127.55,
+    3119.52,
+    3137.24
+   ],
+   "GBps": 12.4,
+   "pct_dram": 6.6
+  },
+  {
+   "kind": "softmax",
+   "shape": [
+    64,
+    151936
+   ],
+   "variant": "torch",
+   "us": [
+    456.73,
+    456.23,
+    456.87
+   ],
+   "GBps": 85.2,
+   "pct_dram": 45.2
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    64,
+    151936
+   ],
+   "variant": "cuda",
+   "us": [
+    355.47,
+    354.96,
+    356.3
+   ],
+   "GBps": 109.4,
+   "pct_dram": 58.0
+  },
+  {
+   "kind": "rmsnorm",
+   "shape": [
+    64,
+    151936
+   ],
+   "variant": "triton",
+   "us": [
+    2249.12,
+    2244.64,
+    2250.86
+   ],
+   "GBps": 17.3,
+   "pct_dram": 9.2
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "cuda",
+   "us": [
+    31.05,
+    31.03,
+    31.18
+   ],
+   "GBps": 67.7,
+   "pct_dram": 35.9
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn16_w2",
+   "us": [
+    167.83,
+    167.72,
+    168.2
+   ],
+   "GBps": 12.5,
+   "pct_dram": 6.6
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn16_w4",
+   "us": [
+    160.21,
+    159.88,
+    160.78
+   ],
+   "GBps": 13.1,
+   "pct_dram": 7.0
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn16_w8",
+   "us": [
+    260.09,
+    259.97,
+    260.23
+   ],
+   "GBps": 8.1,
+   "pct_dram": 4.3
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn32_w2",
+   "us": [
+    123.43,
+    121.41,
+    128.74
+   ],
+   "GBps": 17.0,
+   "pct_dram": 9.0
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn32_w4",
+   "us": [
+    162.37,
+    162.32,
+    179.22
+   ],
+   "GBps": 12.9,
+   "pct_dram": 6.9
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn32_w8",
+   "us": [
+    194.56,
+    194.54,
+    194.82
+   ],
+   "GBps": 10.8,
+   "pct_dram": 5.7
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn64_w2",
+   "us": [
+    201.23,
+    198.12,
+    207.07
+   ],
+   "GBps": 10.4,
+   "pct_dram": 5.5
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn64_w4",
+   "us": [
+    157.41,
+    155.95,
+    158.12
+   ],
+   "GBps": 13.3,
+   "pct_dram": 7.1
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    1,
+    4096
+   ],
+   "variant": "triton_bn64_w8",
+   "us": [
+    268.73,
+    267.47,
+    269.42
+   ],
+   "GBps": 7.8,
+   "pct_dram": 4.1
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "cuda",
+   "us": [
+    55.84,
+    55.77,
+    55.92
+   ],
+   "GBps": 75.6,
+   "pct_dram": 40.1
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn16_w2",
+   "us": [
+    295.01,
+    294.14,
+    295.73
+   ],
+   "GBps": 14.3,
+   "pct_dram": 7.6
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn16_w4",
+   "us": [
+    282.98,
+    282.38,
+    284.2
+   ],
+   "GBps": 14.9,
+   "pct_dram": 7.9
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn16_w8",
+   "us": [
+    481.2,
+    480.29,
+    481.6
+   ],
+   "GBps": 8.8,
+   "pct_dram": 4.7
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn32_w2",
+   "us": [
+    280.13,
+    276.91,
+    286.26
+   ],
+   "GBps": 15.1,
+   "pct_dram": 8.0
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn32_w4",
+   "us": [
+    367.09,
+    367.06,
+    367.29
+   ],
+   "GBps": 11.5,
+   "pct_dram": 6.1
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn32_w8",
+   "us": [
+    389.72,
+    389.22,
+    390.86
+   ],
+   "GBps": 10.8,
+   "pct_dram": 5.7
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn64_w2",
+   "us": [
+    309.22,
+    308.16,
+    311.18
+   ],
+   "GBps": 13.7,
+   "pct_dram": 7.2
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn64_w4",
+   "us": [
+    248.71,
+    248.57,
+    248.91
+   ],
+   "GBps": 17.0,
+   "pct_dram": 9.0
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    8,
+    1024
+   ],
+   "variant": "triton_bn64_w8",
+   "us": [
+    423.2,
+    422.4,
+    424.83
+   ],
+   "GBps": 10.0,
+   "pct_dram": 5.3
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "cuda",
+   "us": [
+    181.03,
+    178.69,
+    181.34
+   ],
+   "GBps": 93.3,
+   "pct_dram": 49.5
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn16_w2",
+   "us": [
+    1012.6,
+    1006.1,
+    1014.46
+   ],
+   "GBps": 16.7,
+   "pct_dram": 8.8
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn16_w4",
+   "us": [
+    970.22,
+    969.27,
+    979.36
+   ],
+   "GBps": 17.4,
+   "pct_dram": 9.2
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn16_w8",
+   "us": [
+    1732.27,
+    1730.74,
+    1742.17
+   ],
+   "GBps": 9.8,
+   "pct_dram": 5.2
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn32_w2",
+   "us": [
+    623.57,
+    620.56,
+    630.32
+   ],
+   "GBps": 27.1,
+   "pct_dram": 14.4
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn32_w4",
+   "us": [
+    980.62,
+    979.59,
+    981.43
+   ],
+   "GBps": 17.2,
+   "pct_dram": 9.1
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn32_w8",
+   "us": [
+    1065.92,
+    1064.9,
+    1067.21
+   ],
+   "GBps": 15.8,
+   "pct_dram": 8.4
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn64_w2",
+   "us": [
+    779.82,
+    754.51,
+    807.02
+   ],
+   "GBps": 21.7,
+   "pct_dram": 11.5
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn64_w4",
+   "us": [
+    649.88,
+    648.85,
+    650.39
+   ],
+   "GBps": 26.0,
+   "pct_dram": 13.8
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    1024
+   ],
+   "variant": "triton_bn64_w8",
+   "us": [
+    1173.63,
+    1171.02,
+    1176.04
+   ],
+   "GBps": 14.4,
+   "pct_dram": 7.6
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "cuda",
+   "us": [
+    639.01,
+    634.54,
+    640.17
+   ],
+   "GBps": 105.2,
+   "pct_dram": 55.8
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn16_w2",
+   "us": [
+    3903.49,
+    3900.45,
+    3939.32
+   ],
+   "GBps": 17.2,
+   "pct_dram": 9.1
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn16_w4",
+   "us": [
+    3781.01,
+    3745.02,
+    3798.73
+   ],
+   "GBps": 17.8,
+   "pct_dram": 9.4
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn16_w8",
+   "us": [
+    6791.54,
+    6748.16,
+    6815.72
+   ],
+   "GBps": 9.9,
+   "pct_dram": 5.3
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn32_w2",
+   "us": [
+    2372.1,
+    2364.9,
+    2376.47
+   ],
+   "GBps": 28.3,
+   "pct_dram": 15.0
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn32_w4",
+   "us": [
+    3813.54,
+    3807.13,
+    3827.87
+   ],
+   "GBps": 17.6,
+   "pct_dram": 9.4
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn32_w8",
+   "us": [
+    4134.66,
+    4130.27,
+    4148.12
+   ],
+   "GBps": 16.3,
+   "pct_dram": 8.6
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn64_w2",
+   "us": [
+    2784.03,
+    2759.45,
+    2788.35
+   ],
+   "GBps": 24.1,
+   "pct_dram": 12.8
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn64_w4",
+   "us": [
+    2437.89,
+    2424.83,
+    2456.0
+   ],
+   "GBps": 27.6,
+   "pct_dram": 14.6
+  },
+  {
+   "kind": "decode_attn",
+   "shape": [
+    32,
+    4096
+   ],
+   "variant": "triton_bn64_w8",
+   "us": [
+    4534.68,
+    4527.44,
+    4542.73
+   ],
+   "GBps": 14.8,
+   "pct_dram": 7.9
+  }
+ ],
+ "ptx": {
+  "softmax": {
+   "ptx_lines": 514,
+   "ld_global_v4": 1,
+   "ld_global_v2": 0,
+   "n_regs": 24,
+   "n_spills": 0
+  },
+  "rmsnorm": {
+   "ptx_lines": 444,
+   "ld_global_v4": 2,
+   "ld_global_v2": 0,
+   "n_regs": 27,
+   "n_spills": 0
+  },
+  "decode": {
+   "ptx_lines": 1681,
+   "ld_global_v4": 6,
+   "ld_global_v2": 0,
+   "n_regs": 127,
+   "n_spills": 0
+  }
+ },
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "56",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "28.93",
+  "memory.used": "170",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}

@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7–11; N4 60% chưa đạt)
+## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7–12 xong; N4 60% chưa đạt)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -53,4 +53,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 21 | Một phần | `csrc/kernels/attn_decode.cu` split-K + GQA; B=32 ctx=4096: 637 µs = **56,0%** trần DRAM, 85× bản engine Q1; split tự tắt ở ctx ≤ 256 | **NOT DONE: N4 ≥ 60% (đạt 56,0%)**; 4 bước tối ưu + 1 âm trong docs/notes/attention.md |
 | 22 | Xong | Attention tự viết vào engine (`AttnMeta.build_paged`, graph dùng block table); `tools.gpu_agreement --custom-kernels --engine` 16/16; TPOT tuần tự 9,24 → 6,31 ms; MBU B=1 **83%** | Batch trộn: một lời gọi (bản hai lời gọi chưa đo) |
 | 23 | Xong | `csrc/kernels/fused.cu` (17 test); kernel/bước B=1 788 → **237**, 7,54 → 6,33 ms; CB 687,4 tok/s (4,48×); loadgen 4 req/s TTFT p99 0,117 s, TPOT p99 12,4 ms | Phần riêng của CUDA Graph giờ chỉ −4% (xem guide khối 11 mục 3) |
-| 24–52 | Chưa bắt đầu | | |
+| 24 | Xong | `kernels_triton/softmax.py`, `rmsnorm.py`; `uv run pytest tests/test_triton.py`; `bench.bench_triton`: softmax [4096,4096] 91% vs CUDA 88%, RMSNorm ngang; PTX trong docs/notes/triton.md | **Cho người làm:** bấm giờ viết lại (bài tập 1 guide khối 12) |
+| 25 | Xong | `kernels_triton/decode_attn.py` (đúng lần đầu); lưới autotune 9 cấu hình × 4 shape; bảng so sánh; ADR-0006 (engine giữ CUDA) | Triton decode attention 3,7× chậm hơn CUDA (tl.dot trên sm_75) |
+| 26–52 | Chưa bắt đầu | | |

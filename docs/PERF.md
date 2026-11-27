@@ -22,7 +22,8 @@ Trần đo được (khối 2): DRAM 188,5 GB/s, fp32 3 156 GFLOP/s, fp16x2 6 39
 | 2026-11-27 | bb3c320+khối 10 | Prefill attention tự viết (online softmax, paged) vs SDPA | n=4096: SDPA causal 53,9 ms; engine Q1 (gom+mask) 105,5 ms, +57,8 MiB | **30,6 ms**, +7,8 MiB (31% trần FFMA) | không ma trận n×n; K tile dùng cho 32 query | `uv run python -m bench.bench_attn` |
 | 2026-11-27 | bb3c320+khối 10 | Decode attention paged: bản đầu → nạp V sớm → lưới 4 đợt → p float4 | B=32 ctx=4096: 857 µs (41,6%) | **637 µs (56,0%)**; engine Q1 54 122 µs | che độ trễ V; đuôi đợt; stall short_scoreboard | như trên |
 | 2026-11-27 | bb3c320+khối 10 | **Âm:** `__launch_bounds__(128, 5)` | 637 µs | 734 µs | spill 48 byte | như trên |
-Kết quả đầy đủ: `results/attn.json`, `results/reduce.json`, `results/gemm.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
+| 2026-11-27 | c332487+khối 12 | **So sánh (không vào engine):** Triton vs CUDA | softmax [4096,4096] CUDA 404 µs; decode attn B=32 ctx=4096 CUDA 639 µs | Triton 391 µs; 2 372 µs (3,7× chậm) | Triton ngang ở kernel băng thông lớn, thua ở shape nhỏ (launch Python) và attention (tl.dot sm_75) | `uv run python -m bench.bench_triton` |
+Kết quả đầy đủ: `results/triton.json`, `results/attn.json`, `results/reduce.json`, `results/gemm.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
 
 ## Engine
 

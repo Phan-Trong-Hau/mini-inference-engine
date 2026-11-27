@@ -18,3 +18,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 9 (E) | 18–19 | [GEMM vào prefill, Nsight Systems, CUDA Graphs](khoi-09-gemm-prefill-cuda-graphs.md) | Một phần (−30% decode chưa đạt: −18%) |
 | 10 (C) | 20–21 | [Attention: prefill kiểu FlashAttention, decode paged + split-K](khoi-10-attention.md) | Một phần (decode 56% < 60%) |
 | 11 (E) | 22–23 | [Attention tự viết vào engine, fusion](khoi-11-attention-vao-engine-fusion.md) | Xong |
+| 12 (C) | 24–25 | [Triton để so sánh](khoi-12-triton.md) | Xong |
