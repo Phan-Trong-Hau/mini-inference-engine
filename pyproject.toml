@@ -33,6 +33,10 @@ package = false
 [tool.ruff]
 line-length = 100
 
+[tool.ruff.lint.per-file-ignores]
+# bench: closure trong vòng lặp được gọi ngay trong cùng vòng (đo thời gian), không giữ lại
+"bench/*" = ["B023"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

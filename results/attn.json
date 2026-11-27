@@ -1,0 +1,602 @@
+{
+ "env": {
+  "commit": "bb3c320-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": ""
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "44",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "13.48",
+  "memory.used": "2",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "rows": [
+  {
+   "kind": "prefill",
+   "n": 128,
+   "variant": "ours",
+   "us": [
+    54.85,
+    54.45,
+    55.29
+   ],
+   "GFLOPs": 539.5,
+   "extra_mem_MiB": 0.22
+  },
+  {
+   "kind": "prefill",
+   "n": 128,
+   "variant": "sdpa_causal",
+   "us": [
+    108.96,
+    108.85,
+    109.03
+   ],
+   "GFLOPs": 271.6,
+   "extra_mem_MiB": 0.22
+  },
+  {
+   "kind": "prefill",
+   "n": 128,
+   "variant": "sdpa_engine",
+   "us": [
+    127.84,
+    127.76,
+    128.06
+   ],
+   "GFLOPs": 231.5,
+   "extra_mem_MiB": 0.33
+  },
+  {
+   "kind": "prefill",
+   "n": 256,
+   "variant": "ours",
+   "us": [
+    168.24,
+    166.9,
+    168.78
+   ],
+   "GFLOPs": 700.8,
+   "extra_mem_MiB": 0.44
+  },
+  {
+   "kind": "prefill",
+   "n": 256,
+   "variant": "sdpa_causal",
+   "us": [
+    373.55,
+    367.78,
+    381.46
+   ],
+   "GFLOPs": 315.6,
+   "extra_mem_MiB": 0.44
+  },
+  {
+   "kind": "prefill",
+   "n": 256,
+   "variant": "sdpa_engine",
+   "us": [
+    449.92,
+    449.46,
+    451.25
+   ],
+   "GFLOPs": 262.0,
+   "extra_mem_MiB": 0.75
+  },
+  {
+   "kind": "prefill",
+   "n": 512,
+   "variant": "ours",
+   "us": [
+    565.47,
+    562.96,
+    567.36
+   ],
+   "GFLOPs": 832.4,
+   "extra_mem_MiB": 0.88
+  },
+  {
+   "kind": "prefill",
+   "n": 512,
+   "variant": "sdpa_causal",
+   "us": [
+    1095.56,
+    1083.2,
+    1118.51
+   ],
+   "GFLOPs": 429.6,
+   "extra_mem_MiB": 0.88
+  },
+  {
+   "kind": "prefill",
+   "n": 512,
+   "variant": "sdpa_engine",
+   "us": [
+    1701.17,
+    1690.22,
+    1712.21
+   ],
+   "GFLOPs": 276.7,
+   "extra_mem_MiB": 1.88
+  },
+  {
+   "kind": "prefill",
+   "n": 1024,
+   "variant": "ours",
+   "us": [
+    2054.12,
+    2050.76,
+    2059.22
+   ],
+   "GFLOPs": 915.7,
+   "extra_mem_MiB": 1.75
+  },
+  {
+   "kind": "prefill",
+   "n": 1024,
+   "variant": "sdpa_causal",
+   "us": [
+    3794.14,
+    3787.68,
+    3837.05
+   ],
+   "GFLOPs": 495.7,
+   "extra_mem_MiB": 1.75
+  },
+  {
+   "kind": "prefill",
+   "n": 1024,
+   "variant": "sdpa_engine",
+   "us": [
+    6658.93,
+    6643.99,
+    6669.06
+   ],
+   "GFLOPs": 282.5,
+   "extra_mem_MiB": 5.25
+  },
+  {
+   "kind": "prefill",
+   "n": 2048,
+   "variant": "ours",
+   "us": [
+    7798.85,
+    7784.42,
+    7826.23
+   ],
+   "GFLOPs": 964.2,
+   "extra_mem_MiB": 3.5
+  },
+  {
+   "kind": "prefill",
+   "n": 2048,
+   "variant": "sdpa_causal",
+   "us": [
+    14057.72,
+    14030.49,
+    14210.56
+   ],
+   "GFLOPs": 534.9,
+   "extra_mem_MiB": 3.5
+  },
+  {
+   "kind": "prefill",
+   "n": 2048,
+   "variant": "sdpa_engine",
+   "us": [
+    26413.38,
+    26398.15,
+    26419.35
+   ],
+   "GFLOPs": 284.7,
+   "extra_mem_MiB": 17.0
+  },
+  {
+   "kind": "prefill",
+   "n": 4096,
+   "variant": "ours",
+   "us": [
+    30605.26,
+    30482.15,
+    30695.73
+   ],
+   "GFLOPs": 982.6,
+   "extra_mem_MiB": 7.75
+  },
+  {
+   "kind": "prefill",
+   "n": 4096,
+   "variant": "sdpa_causal",
+   "us": [
+    53947.64,
+    53736.19,
+    54145.15
+   ],
+   "GFLOPs": 557.4,
+   "extra_mem_MiB": 7.75
+  },
+  {
+   "kind": "prefill",
+   "n": 4096,
+   "variant": "sdpa_engine",
+   "us": [
+    105271.01,
+    105256.23,
+    105278.26
+   ],
+   "GFLOPs": 285.7,
+   "extra_mem_MiB": 57.75
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 256,
+   "variant": "ours",
+   "us": [
+    14.08,
+    14.08,
+    14.08
+   ],
+   "GBps": 9.6,
+   "pct_dram": 5.1
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 256,
+   "variant": "ours_s1",
+   "us": [
+    14.07,
+    14.07,
+    14.14
+   ],
+   "GBps": 9.6,
+   "pct_dram": 5.1
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 256,
+   "variant": "sdpa_engine",
+   "us": [
+    131.91,
+    131.84,
+    132.28
+   ],
+   "GBps": 1.0,
+   "pct_dram": 0.5
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 1024,
+   "variant": "ours",
+   "us": [
+    16.62,
+    16.61,
+    16.62
+   ],
+   "GBps": 31.8,
+   "pct_dram": 16.8
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 1024,
+   "variant": "ours_s1",
+   "us": [
+    49.04,
+    49.02,
+    49.08
+   ],
+   "GBps": 10.8,
+   "pct_dram": 5.7
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 1024,
+   "variant": "sdpa_engine",
+   "us": [
+    487.42,
+    487.21,
+    487.61
+   ],
+   "GBps": 1.1,
+   "pct_dram": 0.6
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 4096,
+   "variant": "ours",
+   "us": [
+    30.73,
+    30.72,
+    30.74
+   ],
+   "GBps": 68.4,
+   "pct_dram": 36.3
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 4096,
+   "variant": "ours_s1",
+   "us": [
+    191.14,
+    191.11,
+    191.18
+   ],
+   "GBps": 11.0,
+   "pct_dram": 5.8
+  },
+  {
+   "kind": "decode",
+   "B": 1,
+   "ctx": 4096,
+   "variant": "sdpa_engine",
+   "us": [
+    1905.68,
+    1905.19,
+    1906.26
+   ],
+   "GBps": 1.1,
+   "pct_dram": 0.6
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 256,
+   "variant": "ours",
+   "us": [
+    19.9,
+    19.9,
+    19.92
+   ],
+   "GBps": 54.1,
+   "pct_dram": 28.7
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 256,
+   "variant": "ours_s1",
+   "us": [
+    19.88,
+    19.87,
+    19.9
+   ],
+   "GBps": 54.2,
+   "pct_dram": 28.7
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 256,
+   "variant": "sdpa_engine",
+   "us": [
+    872.62,
+    872.15,
+    873.04
+   ],
+   "GBps": 1.2,
+   "pct_dram": 0.7
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 1024,
+   "variant": "ours",
+   "us": [
+    56.67,
+    56.03,
+    56.77
+   ],
+   "GBps": 74.5,
+   "pct_dram": 39.5
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 1024,
+   "variant": "ours_s1",
+   "us": [
+    65.96,
+    65.91,
+    65.99
+   ],
+   "GBps": 64.0,
+   "pct_dram": 34.0
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 1024,
+   "variant": "sdpa_engine",
+   "us": [
+    3414.52,
+    3412.61,
+    3417.05
+   ],
+   "GBps": 1.2,
+   "pct_dram": 0.7
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 4096,
+   "variant": "ours",
+   "us": [
+    183.56,
+    182.06,
+    184.24
+   ],
+   "GBps": 91.6,
+   "pct_dram": 48.6
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 4096,
+   "variant": "ours_s1",
+   "us": [
+    247.18,
+    247.0,
+    247.68
+   ],
+   "GBps": 68.0,
+   "pct_dram": 36.1
+  },
+  {
+   "kind": "decode",
+   "B": 8,
+   "ctx": 4096,
+   "variant": "sdpa_engine",
+   "us": [
+    13607.61,
+    13592.57,
+    13740.06
+   ],
+   "GBps": 1.2,
+   "pct_dram": 0.7
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 256,
+   "variant": "ours",
+   "us": [
+    54.71,
+    53.73,
+    54.97
+   ],
+   "GBps": 78.8,
+   "pct_dram": 41.8
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 256,
+   "variant": "ours_s1",
+   "us": [
+    54.47,
+    53.8,
+    54.5
+   ],
+   "GBps": 79.1,
+   "pct_dram": 42.0
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 256,
+   "variant": "sdpa_engine",
+   "us": [
+    3415.24,
+    3413.88,
+    3415.65
+   ],
+   "GBps": 1.3,
+   "pct_dram": 0.7
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 1024,
+   "variant": "ours",
+   "us": [
+    182.35,
+    179.02,
+    182.59
+   ],
+   "GBps": 92.6,
+   "pct_dram": 49.1
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 1024,
+   "variant": "ours_s1",
+   "us": [
+    186.27,
+    183.8,
+    186.58
+   ],
+   "GBps": 90.7,
+   "pct_dram": 48.1
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 1024,
+   "variant": "sdpa_engine",
+   "us": [
+    13565.93,
+    13555.17,
+    13634.2
+   ],
+   "GBps": 1.2,
+   "pct_dram": 0.7
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 4096,
+   "variant": "ours",
+   "us": [
+    636.99,
+    633.64,
+    638.02
+   ],
+   "GBps": 105.5,
+   "pct_dram": 56.0
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 4096,
+   "variant": "ours_s1",
+   "us": [
+    713.11,
+    708.75,
+    716.12
+   ],
+   "GBps": 94.3,
+   "pct_dram": 50.0
+  },
+  {
+   "kind": "decode",
+   "B": 32,
+   "ctx": 4096,
+   "variant": "sdpa_engine",
+   "us": [
+    54109.39,
+    54099.88,
+    54234.36
+   ],
+   "GBps": 1.2,
+   "pct_dram": 0.7
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "52",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "23.91",
+  "memory.used": "66",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}

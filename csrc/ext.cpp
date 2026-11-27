@@ -9,6 +9,12 @@ torch::Tensor gemv(torch::Tensor x, torch::Tensor W, c10::optional<torch::Tensor
 torch::Tensor gemv_colmajor(torch::Tensor x, torch::Tensor Wt, c10::optional<torch::Tensor> b);
 torch::Tensor gemm(torch::Tensor x, torch::Tensor W, c10::optional<torch::Tensor> b,
                    int64_t version, int64_t tile);
+torch::Tensor attn_decode(torch::Tensor q, torch::Tensor kc, torch::Tensor vc,
+                          torch::Tensor block_tables, torch::Tensor ctx_lens, int64_t block_size,
+                          int64_t max_ctx, double scale, int64_t splits);
+torch::Tensor attn_prefill(torch::Tensor q, torch::Tensor kc, torch::Tensor vc,
+                           torch::Tensor cu_q, torch::Tensor ctx_lens, torch::Tensor block_tables,
+                           int64_t block_size, int64_t max_n, double scale);
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("rmsnorm", &rmsnorm, "RMSNorm (fp16/fp32, tích luỹ fp32)");
@@ -17,4 +23,6 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("gemv", &gemv, "y = x·Wᵀ + b, fp16, M ≤ 8; version 0..3; split_k 0 = tự chọn");
   m.def("gemv_colmajor", &gemv_colmajor, "GEMV với W chuyển vị [K, N] (đo coalescing)");
   m.def("gemm", &gemm, "Y = X·Wᵀ + b, fp16, version 0..5; tile 0 tự chọn / 1 64² / 2 128²");
+  m.def("attn_decode", &attn_decode, "Paged decode attention, split-K (flash-decoding)");
+  m.def("attn_prefill", &attn_prefill, "Prefill attention kiểu FlashAttention trên pool paged");
 }

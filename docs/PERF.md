@@ -19,7 +19,10 @@ Trần đo được (khối 2): DRAM 188,5 GB/s, fp32 3 156 GFLOP/s, fp16x2 6 39
 | 2026-11-27 | cbb1edb+khối 8 | v2 → v3 (8×8, nạp 16 B, ghi shared chuyển vị) | 1 412 | **2 271 (72%)**; cuBLAS fp32 1 506, fp16 311 | 0 xung đột ghi (v2: 2,31 M), FMA bận 81% | như trên |
 | 2026-11-27 | cbb1edb+khối 8 | **Âm:** v3 → v4 double buffering | 2 271 | 2 268 | đủ warp che độ trễ nạp; FMA đã là nút thắt | như trên |
 | 2026-11-27 | cbb1edb+khối 8 | v4 → v5 HFMA2 (tích fp16 từng đoạn 8, cộng fp32) | 2 268 | **3 079 (98% trần FFMA)** | 2 phép/lệnh; sai số trung bình 2,7× (3,9e-4) | như trên |
-Kết quả đầy đủ: `results/reduce.json`, `results/gemm.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
+| 2026-11-27 | bb3c320+khối 10 | Prefill attention tự viết (online softmax, paged) vs SDPA | n=4096: SDPA causal 53,9 ms; engine Q1 (gom+mask) 105,5 ms, +57,8 MiB | **30,6 ms**, +7,8 MiB (31% trần FFMA) | không ma trận n×n; K tile dùng cho 32 query | `uv run python -m bench.bench_attn` |
+| 2026-11-27 | bb3c320+khối 10 | Decode attention paged: bản đầu → nạp V sớm → lưới 4 đợt → p float4 | B=32 ctx=4096: 857 µs (41,6%) | **637 µs (56,0%)**; engine Q1 54 122 µs | che độ trễ V; đuôi đợt; stall short_scoreboard | như trên |
+| 2026-11-27 | bb3c320+khối 10 | **Âm:** `__launch_bounds__(128, 5)` | 637 µs | 734 µs | spill 48 byte | như trên |
+Kết quả đầy đủ: `results/attn.json`, `results/reduce.json`, `results/gemm.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
 
 ## Engine
 

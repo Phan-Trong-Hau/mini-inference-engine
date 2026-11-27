@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CSRC = ROOT / "csrc"
 SOURCES = [CSRC / "ext.cpp", CSRC / "kernels/rmsnorm.cu", CSRC / "kernels/softmax.cu",
            CSRC / "kernels/reduce_op.cu", CSRC / "kernels/gemv.cu",
-           CSRC / "kernels/gemm.cu"]
+           CSRC / "kernels/gemm.cu", CSRC / "kernels/attn_decode.cu",
+           CSRC / "kernels/attn_prefill.cu"]
 
 
 @cache
@@ -72,3 +73,17 @@ def gemm(x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None, versio
          tile: int = 0) -> torch.Tensor:
     """y = x·wᵀ + b, x [M, K] fp16, w [N, K] fp16; tích luỹ fp32 (v5: HFMA2 từng đoạn). Khối 8."""
     return _ext().gemm(x, w, b, version, tile)
+
+
+def attn_decode(q, k_cache, v_cache, block_tables, ctx_lens, block_size: int, max_ctx: int,
+                scale: float, splits: int = 0) -> torch.Tensor:
+    """Paged decode attention (khối 10): q [B, H, D] → [B, H, D]. splits 0 = tự chọn theo max_ctx."""
+    return _ext().attn_decode(q, k_cache, v_cache, block_tables, ctx_lens, block_size, max_ctx,
+                              scale, splits)
+
+
+def attn_prefill(q, k_cache, v_cache, cu_q, ctx_lens, block_tables, block_size: int, max_n: int,
+                 scale: float) -> torch.Tensor:
+    """Prefill attention kiểu FlashAttention trên pool KV phân trang (khối 10): q [T, H, D]."""
+    return _ext().attn_prefill(q, k_cache, v_cache, cu_q, ctx_lens, block_tables, block_size,
+                               max_n, scale)

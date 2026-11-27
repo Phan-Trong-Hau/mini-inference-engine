@@ -31,7 +31,7 @@ Engine này giải ba việc đó, đo từng bước, và giải thích đượ
 | N1 | Thông lượng: continuous batching ≥3× tuần tự | bench/throughput | 10 |
 | N2 | Trễ: p99 TPOT ≤100 ms (0.5B, tải danh nghĩa) | Open-loop | 10, 34 |
 | N3 | Bộ nhớ: lãng phí KV ≤10% | Đếm slot dùng/cấp | 9 |
-| N4 | Kernel: decode attention ≥60% băng thông đỉnh đo được | Roofline | 21 |
+| N4 | Kernel: decode attention ≥60% băng thông đỉnh đo được (khối 10: 56,0%, chưa đạt) | Roofline | 21 |
 | N5 | Không rò VRAM khi chạy dài | Soak 8 giờ, bộ nhớ phẳng | 47 |
 
 ## 4. Model và phần cứng
