@@ -1,0 +1,5 @@
+{"what": "vLLM 0.34.0 TPOT (ms) theo số request đồng thời, chat stream 64 token, temperature 0, Qwen2.5-0.5B fp16, GTX 1650",
+ "how": "start vllm serve như bench/compare_engines.py; N luồng httpx đồng thời; TPOT = (t_cuối − t_đầu)/(n−1) mỗi request",
+ "tpot_ms": {"1": [7.1], "2": [183.1, 180.2], "4": [183.2, 183.2, 185.3, 183.2], "8": [183.5, 190.2, 192.3, 190.2, 183.5, 183.5, 183.5, 183.5]},
+ "llama_bench": {"build": "4c73444", "f16": {"pp512_fa0": 467.16, "tg128_fa0": 87.15, "pp512_fa1": 472.70, "tg128_fa1": 89.07},
+                 "q8_0": {"pp512": 1354.99, "tg128": 208.24}, "q4_0": {"pp512": 1365.34, "tg128": 248.35}}}

@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 0.5,
+  "n": 16,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-cmp-ours"
+ },
+ "env": {
+  "commit": "c2c59be-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "203071, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3400 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "46",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "12.98",
+  "memory.used": "3404",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 16,
+  "duration_s": 42.61639308299709,
+  "output_tokens": 1277,
+  "throughput_tok_s": 29.964994867420913,
+  "goodput_tok_s": 29.964994867420913,
+  "goodput_req_frac": 1.0,
+  "ttft": {
+   "p50": 0.05159753150110191,
+   "p90": 0.08787694049897254,
+   "p99": 0.10906649515054595,
+   "mean": 0.05782973781265355
+  },
+  "tpot": {
+   "p50": 0.006674239653971629,
+   "p90": 0.007907526532730101,
+   "p99": 0.008910032674052023,
+   "mean": 0.007067490722941566
+  },
+  "itl": {
+   "p50": 0.006645804998697713,
+   "p90": 0.007008923999819672,
+   "p99": 0.0222700771999371,
+   "mean": 0.006966292661375769
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 0.5780907384996681,
+   "p90": 0.8728833234999911,
+   "p99": 0.8831019762001233,
+   "mean": 0.6068606781873314
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "54",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "49.87",
+  "memory.used": "3436",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "tokens_received": 1277,
+ "tokens_requested_completed": 1277
+}

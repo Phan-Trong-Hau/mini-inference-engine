@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8100",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 0.5,
+  "n": 16,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-cmp-vllm"
+ },
+ "env": {
+  "commit": "c2c59be-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "209561, VLLM::EngineCore, 2328 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "59",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "13.90",
+  "memory.used": "2332",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 16,
+  "duration_s": 54.76036558499982,
+  "output_tokens": 1277,
+  "throughput_tok_s": 23.31978587721118,
+  "goodput_tok_s": 0.6208870163078937,
+  "goodput_req_frac": 0.0625,
+  "ttft": {
+   "p50": 0.5401154390001466,
+   "p90": 0.6639476910004305,
+   "p99": 0.7234269376511292,
+   "mean": 0.5201070971882018
+  },
+  "tpot": {
+   "p50": 0.18978786325834032,
+   "p90": 0.19354782606666654,
+   "p99": 0.1958112598540373,
+   "mean": 0.17809118162789503
+  },
+  "itl": {
+   "p50": 0.18648514400047134,
+   "p90": 0.18897517000004882,
+   "p99": 0.3253923472002498,
+   "mean": 0.18428686051308385
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 15.073168462000467,
+   "p90": 22.621003460501015,
+   "p99": 24.26232449815161,
+   "mean": 15.044215291375622
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "62",
+  "clocks.sm": "1725",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "41.34",
+  "memory.used": "2332",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "tokens_received": 1277,
+ "tokens_requested_completed": 1277
+}

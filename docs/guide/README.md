@@ -28,3 +28,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 18 (E) | 37–38 | [Speculative decoding, structured output JSON](khoi-18-speculative-structured.md) | Một phần (1,21× / 1,29× decode < 1,3×; JSON 100%) |
 | cổng | 39 | [Cổng Q3: đo lại, bài học](tuan-39-cong-q3.md) | Xong (tự phỏng vấn: cho người làm) |
 | 19 (C) | 40–41 | [Tensor Core: fragment, ldmatrix, vì sao GTX 1650 không dùng được](khoi-19-tensor-core.md) | Một phần (phần cloud NOT DONE) |
+| 20 (E) | 42–43 | [So sánh công bằng với llama.cpp/Ollama/vLLM, đọc mã của họ](khoi-20-so-sanh-cong-bang.md) | Xong (thua về VRAM, độ phủ) |

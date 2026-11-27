@@ -58,7 +58,7 @@ async def one(c: httpx.AsyncClient, url: str, model: str, i: int, off: float, te
         recs.append({"id": i, "arrival": off, "prompt_len": len(text), "output_len": len(times),
                      "queue": 0.0, "ttft": times[0] - sent,
                      "token_times": [x - t0 for x in times], "e2e": times[-1] - sent,
-                     "finish_reason": "length", "preemptions": 0})
+                     "finish_reason": "length", "preemptions": 0, "max_tokens": mt})
 
 
 async def run(a) -> dict:
@@ -93,9 +93,15 @@ def main() -> None:
     name = f"http-r{a.rate:g}-n{a.n}-s{a.seed}{a.tag}"
     raw = Path("results/raw")
     raw.mkdir(parents=True, exist_ok=True)
-    (raw / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in res.pop("records")))
+    res_records = res.pop("records")
+    res["tokens_received"] = sum(r["output_len"] for r in res_records)
+    res["tokens_requested_completed"] = sum(r["max_tokens"] for r in res_records)
+    (raw / f"{name}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in res_records))
     Path(f"results/{name}.json").write_text(json.dumps(res, indent=1, ensure_ascii=False))
     s = res["summary"]
+    toks = sum(r["output_len"] for r in res_records)
+    want = sum(r["max_tokens"] for r in res_records)
+    print(f"token nhận / yêu cầu: {toks}/{want} (engine khác có thể dừng sớm ở EOS)")
     print(f"{s['throughput_tok_s']:.1f} tok/s, TTFT p50/p99 {s['ttft']['p50']:.3f}/"
           f"{s['ttft']['p99']:.3f} s, TPOT p50/p99 {s['tpot']['p50'] * 1e3:.1f}/"
           f"{s['tpot']['p99'] * 1e3:.1f} ms, 429: {res['rejected_429']}")

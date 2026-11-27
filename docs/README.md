@@ -47,6 +47,7 @@ Mở [docs/guide/README.md](guide/README.md) rồi đọc **lần lượt từ k
 | 20 | [Khối 18: Speculative decoding, structured output](guide/khoi-18-speculative-structured.md) | [notes/vram-budget](notes/vram-budget.md) |
 | 21 | [Tuần 39: Cổng quý 3](guide/tuan-39-cong-q3.md) | [notes/cong-q3](notes/cong-q3.md) (tự phỏng vấn), [ADR-0008](adr/0008-thuat-toan-phuc-vu-q3.md) |
 | 22 | [Khối 19: Tensor Core](guide/khoi-19-tensor-core.md) | [notes/tensor-core](notes/tensor-core.md) |
+| 23 | [Khối 20: So sánh công bằng](guide/khoi-20-so-sanh-cong-bang.md) | [notes/so-sanh-engine](notes/so-sanh-engine.md), [ADR-0009](adr/0009-doc-ma-vllm-sglang-llamacpp.md) |
 | … | Các khối tiếp theo được thêm vào [docs/guide/README.md](guide/README.md) khi làm xong | |
 
 **Mẹo:** khối 2 (roofline) là chìa khoá cho mọi khối sau. Hầu hết câu “vì sao nhanh, vì sao chậm” đều được trả lời bằng cách đặt con số lên roofline. Đọc khối 2 thật kỹ.

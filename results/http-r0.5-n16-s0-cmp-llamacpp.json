@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8200",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 0.5,
+  "n": 16,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-cmp-llamacpp"
+ },
+ "env": {
+  "commit": "c2c59be-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "203768, /home/ryanphan/scratch-q4/llama.cpp/build/bin/llama-server, 1476 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "54",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "17.02",
+  "memory.used": "1480",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 16,
+  "duration_s": 42.9880291949994,
+  "output_tokens": 1277,
+  "throughput_tok_s": 29.705944280612602,
+  "goodput_tok_s": 29.705944280612602,
+  "goodput_req_frac": 1.0,
+  "ttft": {
+   "p50": 0.18403861899969343,
+   "p90": 0.40570009799921536,
+   "p99": 0.44050705444897176,
+   "mean": 0.24768527524952333
+  },
+  "tpot": {
+   "p50": 0.014838457367266092,
+   "p90": 0.028313751442557225,
+   "p99": 0.03268816507336428,
+   "mean": 0.017630209722393264
+  },
+  "itl": {
+   "p50": 0.012646481998672243,
+   "p90": 0.02277094099918031,
+   "p99": 0.024558803399850154,
+   "mean": 0.016874800952425308
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 1.7236957350014563,
+   "p90": 2.1603626830001303,
+   "p99": 2.2955919150504998,
+   "mean": 1.5776305253125429
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "61",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "48.29",
+  "memory.used": "1480",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "tokens_received": 1277,
+ "tokens_requested_completed": 1277
+}

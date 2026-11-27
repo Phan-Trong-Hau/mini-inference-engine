@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:11500",
+  "model": "mie-qwen05-f16",
+  "rate": 4.0,
+  "n": 64,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-cmp-ollama-np16"
+ },
+ "env": {
+  "commit": "c2c59be-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "207825, /usr/local/lib/ollama/llama-server, 1870 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "63",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "18.68",
+  "memory.used": "1874",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 64,
+  "duration_s": 38.7181928209975,
+  "output_tokens": 5052,
+  "throughput_tok_s": 130.48129656661607,
+  "goodput_tok_s": 0.0,
+  "goodput_req_frac": 0.0,
+  "ttft": {
+   "p50": 11.303718546998425,
+   "p90": 15.062212647300111,
+   "p99": 15.782568766059084,
+   "mean": 9.72058966098433
+  },
+  "tpot": {
+   "p50": 0.08267045128633461,
+   "p90": 0.13530895846874957,
+   "p99": 0.16436434351943707,
+   "mean": 0.09456254195813393
+  },
+  "itl": {
+   "p50": 0.05209077399922535,
+   "p90": 0.09330385620087328,
+   "p99": 1.7071503987187315,
+   "mean": 0.09553326550040388
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 17.206368899500376,
+   "p90": 21.4709463425992,
+   "p99": 22.701757568099712,
+   "mean": 17.166213540922058
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "70",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "49.22",
+  "memory.used": "1874",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "tokens_received": 5052,
+ "tokens_requested_completed": 5052
+}

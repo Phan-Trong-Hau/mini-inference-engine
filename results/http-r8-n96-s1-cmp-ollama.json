@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:11500",
+  "model": "mie-qwen05-f16",
+  "rate": 8.0,
+  "n": 96,
+  "seed": 1,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-cmp-ollama"
+ },
+ "env": {
+  "commit": "c2c59be-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "205451, /usr/local/lib/ollama/llama-server, 1110 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "63",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "14.42",
+  "memory.used": "1114",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 96,
+  "duration_s": 101.0771127859989,
+  "output_tokens": 7719,
+  "throughput_tok_s": 76.3674365762971,
+  "goodput_tok_s": 0.7914749224127177,
+  "goodput_req_frac": 0.010416666666666666,
+  "ttft": {
+   "p50": 43.62060778799787,
+   "p90": 79.56284232650069,
+   "p99": 87.12465124174905,
+   "mean": 43.70198578572911
+  },
+  "tpot": {
+   "p50": 0.012343693791086175,
+   "p90": 0.012605360753763895,
+   "p99": 0.012886767328813439,
+   "mean": 0.012400470635974698
+  },
+  "itl": {
+   "p50": 0.012304003001190722,
+   "p90": 0.012852745601412608,
+   "p99": 0.015317444361207879,
+   "mean": 0.012399899933233795
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 44.97983810799997,
+   "p90": 80.31633855550172,
+   "p99": 88.26097578470072,
+   "mean": 44.68661533980245
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "75",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "43.35",
+  "memory.used": "1114",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "tokens_received": 7719,
+ "tokens_requested_completed": 7719
+}

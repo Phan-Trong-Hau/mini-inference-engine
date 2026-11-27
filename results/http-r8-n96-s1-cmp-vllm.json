@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8100",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 8.0,
+  "n": 96,
+  "seed": 1,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-cmp-vllm"
+ },
+ "env": {
+  "commit": "c2c59be-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "209561, VLLM::EngineCore, 2630 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "57",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "17.20",
+  "memory.used": "2634",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 96,
+  "duration_s": 48.52393702699919,
+  "output_tokens": 7719,
+  "throughput_tok_s": 159.07612763789288,
+  "goodput_tok_s": 0.0,
+  "goodput_req_frac": 0.0,
+  "ttft": {
+   "p50": 1.7157252350007184,
+   "p90": 2.7334639095006423,
+   "p99": 3.2309487185017134,
+   "mean": 1.799810609000133
+  },
+  "tpot": {
+   "p50": 0.3773585421756209,
+   "p90": 0.4711801662744075,
+   "p99": 0.5115889186098138,
+   "mean": 0.38586976321965843
+  },
+  "itl": {
+   "p50": 0.3807184690012946,
+   "p90": 0.3975336134019017,
+   "p99": 1.2049294767803076,
+   "mean": 0.36786080428059525
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 31.51295250449948,
+   "p90": 39.80198211100105,
+   "p99": 42.93439565120079,
+   "mean": 31.01025759890615
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "59",
+  "clocks.sm": "1740",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "32.02",
+  "memory.used": "2870",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "tokens_received": 7719,
+ "tokens_requested_completed": 7719
+}

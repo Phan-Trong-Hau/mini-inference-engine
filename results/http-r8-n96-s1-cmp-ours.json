@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 8.0,
+  "n": 96,
+  "seed": 1,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-cmp-ours"
+ },
+ "env": {
+  "commit": "c2c59be-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "203071, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3438 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "53",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "13.53",
+  "memory.used": "3442",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 96,
+  "duration_s": 15.869083552999655,
+  "output_tokens": 7719,
+  "throughput_tok_s": 486.41750320489774,
+  "goodput_tok_s": 486.41750320489774,
+  "goodput_req_frac": 1.0,
+  "ttft": {
+   "p50": 0.09331842950086866,
+   "p90": 0.529328117499972,
+   "p99": 0.8648943142979988,
+   "mean": 0.17860253226028058
+  },
+  "tpot": {
+   "p50": 0.04009051569949412,
+   "p90": 0.0527693895552009,
+   "p99": 0.05456346520437298,
+   "mean": 0.04047203854377728
+  },
+  "itl": {
+   "p50": 0.04204618999938248,
+   "p90": 0.06766882600059035,
+   "p99": 0.10921865498108672,
+   "mean": 0.040234485147976964
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 3.4649508024995157,
+   "p90": 5.07317478999903,
+   "p99": 6.214609330252824,
+   "mean": 3.3734721185418266
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "62",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "47.56",
+  "memory.used": "3580",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "tokens_received": 7719,
+ "tokens_requested_completed": 7719
+}
