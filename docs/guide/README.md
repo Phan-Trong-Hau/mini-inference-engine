@@ -1,0 +1,9 @@
+# Hướng dẫn theo khối
+
+Mỗi khối có một bài hướng dẫn viết ngay sau khi làm xong: đã xây gì, cơ chế chính xác (có trỏ `file:dòng`), vì sao không làm đơn giản hơn, số đo thật kèm lệnh tái tạo, bẫy đã gặp, bài tập tự làm lại, câu hỏi phỏng vấn.
+
+Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (công thức, code) → **Vì sao không làm đơn giản hơn** → **Kiểm chứng** (lệnh và số đo).
+
+| Khối | Tuần | Bài | Trạng thái |
+|---|---|---|---|
+| 1 (E) | 1–2 | [Qwen2 và forward pass](khoi-01-qwen2-forward.md) | Xong |

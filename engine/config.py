@@ -30,7 +30,7 @@ class ModelConfig:
         return self.hidden_size // self.num_heads
 
     @classmethod
-    def from_dir(cls, path: Path) -> "ModelConfig":
+    def from_dir(cls, path: Path) -> ModelConfig:
         c = json.loads((path / "config.json").read_text())
         if c.get("model_type") != "qwen2":
             raise ValueError(f"chỉ hỗ trợ qwen2, nhận {c.get('model_type')}")

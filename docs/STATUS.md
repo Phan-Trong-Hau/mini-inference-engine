@@ -2,7 +2,11 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-26): chưa bắt đầu chính thức
+## Hiện tại (2026-11-27): đang làm Quý 1
+
+Hướng dẫn từng khối: [guide/README.md](guide/README.md).
+
+## Bản nháp ban đầu (2026-11-26)
 
 Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi chốt kế hoạch (engine/, tests/, bench/throughput.py). Bản nháp là tài liệu tham khảo, chưa tính là xong khối nào.
 
@@ -26,4 +30,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 
 | Tuần | Trạng thái | Bằng chứng | Còn thiếu |
 |---|---|---|---|
-| 1–52 | Chưa bắt đầu | | |
+| 1 | Xong (phần máy làm) | `uv run python -m tools.count_params` → lệch 0,000%; docs/notes/qwen2.md | **Cho người làm:** đọc “Attention Is All You Need” mục 3 + Illustrated Transformer, vẽ tay decoder block (buổi 1); tự viết lại theo bài tập guide khối 1 |
+| 2 | Xong | `uv run pytest tests/test_correctness.py` → 9 passed; logits lệch ≤1,85e-5 trên 4 prompt; `uv run python -m tools.compare_layers` | **Cho người làm:** tự giải thích từng dòng engine/model.py (bài tập 1, 3) |
+| 3–52 | Chưa bắt đầu | | |

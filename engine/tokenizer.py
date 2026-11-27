@@ -16,6 +16,10 @@ class ChatTokenizer:
     def encode(self, text: str) -> list[int]:
         return self.tok.encode(text, add_special_tokens=False).ids
 
+    def encode_chat(self, messages: list[dict]) -> list[int]:
+        # TODO khối 3: lỗi bảo mật #1, nội dung chứa <|im_start|> thành token đặc biệt thật
+        return self.encode(self.render_chat(messages))
+
     def decode(self, ids: list[int]) -> str:
         return self.tok.decode(ids, skip_special_tokens=True)
 

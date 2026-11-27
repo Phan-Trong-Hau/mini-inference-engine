@@ -30,7 +30,7 @@ class AttnMeta:
 
     @classmethod
     def build(cls, seqs: list[tuple[int, int, list[int]]], block_size: int,
-              device: torch.device) -> "AttnMeta":
+              device: torch.device) -> AttnMeta:
         """seqs: (n_new, ctx_len, block_table) theo thứ tự trong batch phẳng.
 
         ctx_len đã tính cả n_new token mới; token mới nằm ở vị trí ctx_len-n_new..ctx_len-1.
@@ -54,7 +54,7 @@ class AttnMeta:
             mask[i, 0, n:, 0] = True  # hàng đệm: tránh softmax toàn -inf → NaN
             off += n
             last.append(off - 1)
-        t = lambda x: torch.tensor(x, dtype=torch.long, device=device)  # noqa: E731
+        t = lambda x: torch.tensor(x, dtype=torch.long, device=device)
         return cls(t(slot_mapping), t(q_index), t(kv_slots), mask.to(device),
                    q_valid.to(device), t(last))
 
@@ -81,7 +81,7 @@ class Qwen2:
 
     @classmethod
     def load(cls, path: Path, device: str | torch.device = "cuda",
-             dtype: torch.dtype = torch.float16) -> "Qwen2":
+             dtype: torch.dtype = torch.float16) -> Qwen2:
         cfg = ModelConfig.from_dir(path)
         raw: dict[str, torch.Tensor] = {}
         for f in sorted(path.glob("*.safetensors")):
@@ -106,15 +106,21 @@ class Qwen2:
 
     @torch.inference_mode()
     def forward(self, input_ids: torch.Tensor, positions: torch.Tensor, meta: AttnMeta,
-                k_cache: list[torch.Tensor], v_cache: list[torch.Tensor]) -> torch.Tensor:
+                k_cache: list[torch.Tensor], v_cache: list[torch.Tensor],
+                trace: list[torch.Tensor] | None = None) -> torch.Tensor:
         """Trả logits fp32 của token cuối mỗi chuỗi: [B, vocab].
 
         k_cache[l], v_cache[l]: [num_slots, kv_heads, head_dim].
+        trace: nếu truyền list, nhận hidden state [T, hidden] sau embedding và sau từng layer
+        (num_layers + 1 phần tử, cùng quy ước với `output_hidden_states` của HF trừ phần tử
+        cuối: HF áp final norm vào phần tử cuối, ta thì không). Dùng để khoanh lỗi từng layer.
         """
         c, w = self.cfg, self.w
         hd, nh, nkv = c.head_dim, c.num_heads, c.num_kv_heads
         x = F.embedding(input_ids, w["embed_tokens.weight"])
         cos, sin = self._cos_sin(positions)
+        if trace is not None:
+            trace.append(x.clone())
         for i in range(c.num_layers):
             p = f"layers.{i}."
             h = rms_norm(x, w[p + "input_layernorm.weight"], c.rms_norm_eps)
@@ -132,6 +138,8 @@ class Qwen2:
             g = F.linear(h, w[p + "mlp.gate_proj.weight"])
             u = F.linear(h, w[p + "mlp.up_proj.weight"])
             x = x + F.linear(F.silu(g) * u, w[p + "mlp.down_proj.weight"])
+            if trace is not None:
+                trace.append(x.clone())
         x = rms_norm(x[meta.last_index], w["norm.weight"], c.rms_norm_eps)
         return F.linear(x, w["lm_head.weight"]).float()
 

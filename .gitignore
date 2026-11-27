@@ -4,3 +4,5 @@ __pycache__/
 .env.*
 results/raw/
 *.nsys-rep
+*.ncu-rep
+.scratch/
