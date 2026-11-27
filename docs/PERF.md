@@ -67,4 +67,4 @@ Kết quả đầy đủ: `results/qgemv.json`, `results/triton.json`, `results/
 | 2026-11-27 | khối 18 | **Âm:** k ≥ 4 | — | 0,64–1,05× | kiểm 5+ hàng + nháp thêm bước đắt hơn token thêm | như trên |
 | 2026-11-27 | khối 18 | Structured output JSON (mask GPU) | 6,99 ms/token | schema mới 7,62 (+9%), cache 6,98 | mask tính lười, cache theo schema | `uv run python -m bench.bench_grammar` |
 | 2026-11-27 | cổng Q3 | Đo lại toàn bộ đường fp16 | Q2: tuần tự 154,4, CB 690,0, HTTP 4 req/s TTFT p99 0,094 s | 150,6, 687,8 (4,57×), 0,108 s; 16/16 HF | không hồi quy (throttle công suất 0x4, 77 °C) | docs/notes/cong-q3.md |
-
+| 2026-11-27 | khối 19 | **Âm (bằng chứng):** Tensor Core trên TU117 — chuỗi `mma.sync` m16n8k8 / GEMM WMMA / GEMM mma+ldmatrix 1024³ | HFMA2 6 104 GFLOP/s | **581–686; GEMM 554–570** (đúng số, 0 sai) | GTX 16xx không có Tensor Core: HMMA chạy đường chậm ≈ 296 chu kỳ/lệnh/SMSP | `build/bench/tensor_core` |

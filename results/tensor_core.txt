@@ -1,0 +1,8 @@
+GPU: NVIDIA GeForce GTX 1650, sm_75, 14 SM
+TPUT mma.sync m16n8k8 f16 acc        686.5 GFLOP/s
+TPUT mma.sync m16n8k8 f32 acc        581.2 GFLOP/s
+TPUT HFMA2 (đối chứng)         6104.3 GFLOP/s
+GEMM WMMA 16x16x16 (naive)        3.765 ms    570.4 GFLOP/s  max|err| 4.20e-05  sai 0/1048576
+GEMM mma.sync+ldmatrix 64x64      3.875 ms    554.2 GFLOP/s  max|err| 4.20e-05  sai 0/1048576
+GEMM FFMA cùng tile              2.042 ms   1051.8 GFLOP/s  max|err| 0.00e+00  sai 0/1048576
+KIEM DUNG: OK
