@@ -66,4 +66,5 @@ Kết quả đầy đủ: `results/qgemv.json`, `results/triton.json`, `results/
 | 2026-11-27 | khối 18 | Speculative 1.5B INT8 ← 0.5B INT4 (k = 2, greedy) | đích một mình 95,2 tok/s (decode 104,4) | **114,8 (1,21×); decode 134,3 (1,29×)**; 8/8 prompt trùng từng token | nhận 0,61, nháp c = 0,27; NOT DONE ≥ 1,3× | `uv run python -m bench.bench_spec` |
 | 2026-11-27 | khối 18 | **Âm:** k ≥ 4 | — | 0,64–1,05× | kiểm 5+ hàng + nháp thêm bước đắt hơn token thêm | như trên |
 | 2026-11-27 | khối 18 | Structured output JSON (mask GPU) | 6,99 ms/token | schema mới 7,62 (+9%), cache 6,98 | mask tính lười, cache theo schema | `uv run python -m bench.bench_grammar` |
+| 2026-11-27 | cổng Q3 | Đo lại toàn bộ đường fp16 | Q2: tuần tự 154,4, CB 690,0, HTTP 4 req/s TTFT p99 0,094 s | 150,6, 687,8 (4,57×), 0,108 s; 16/16 HF | không hồi quy (throttle công suất 0x4, 77 °C) | docs/notes/cong-q3.md |
 

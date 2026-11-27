@@ -55,7 +55,7 @@ Kế hoạch 52 tuần gồm 24 khối 2 tuần, luân phiên giữa **học và
 |---|---|---|
 | v0.1: Nền móng | Forward Qwen2, roofline, reduction/softmax/RMSNorm, KV phân trang, continuous batching, GEMV | Xong |
 | v0.2: Kernel trên đường nóng | Server OpenAI, Grafana/Jaeger, GEMM, CUDA Graphs, attention, fusion, so với Triton | Xong |
-| v0.3: Lượng tử hoá và thuật toán phục vụ | INT8/INT4, sampling trên GPU, prefix cache, chunked prefill, speculative decoding, JSON | Đang làm |
+| v0.3: Lượng tử hoá và thuật toán phục vụ | INT8/INT4, sampling trên GPU, prefix cache, chunked prefill, speculative decoding, JSON | Xong (tag v0.3; speculative 1,21× < mục tiêu 1,3×) |
 | v1.0: Mở rộng và so sánh | Tensor Core, nhiều GPU, so với llama.cpp/Ollama/vLLM, cắm vào AIP-01 Gateway | Chưa làm |
 
 ## Chạy thử

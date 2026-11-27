@@ -26,3 +26,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 16 (E) | 33–34 | [Prefix cache radix tree, chunked prefill, chính sách lập lịch](khoi-16-prefix-cache-chunked-scheduler.md) | Xong |
 | 17 (C) | 35–36 | [Allocator, chi phí host, C++ cho đầu vào graph](khoi-17-allocator-host-overhead.md) | Xong (lợi ích nhỏ: GPU đã bận 98%) |
 | 18 (E) | 37–38 | [Speculative decoding, structured output JSON](khoi-18-speculative-structured.md) | Một phần (1,21× / 1,29× decode < 1,3×; JSON 100%) |
+| cổng | 39 | [Cổng Q3: đo lại, bài học](tuan-39-cong-q3.md) | Xong (tự phỏng vấn: cho người làm) |

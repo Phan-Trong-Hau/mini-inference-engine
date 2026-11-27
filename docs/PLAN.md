@@ -40,6 +40,7 @@ Giả định: 1 người, 12–15 giờ/tuần, 4 buổi × ~3 giờ, 52 tuần
 | Attention | Paged decode attention ≥60% băng thông đỉnh; prefill không tạo ma trận n×n |
 | Engine | Token khớp HF; continuous batching ≥3× tuần tự; p99 TPOT ≤100 ms (0.5B) |
 | CUDA Graphs | Giảm ≥30% thời gian bước decode ở batch 1 |
+| Speculative (Q3) | ≥ 1,3× cho 1.5B — **chưa đạt ở cổng Q3 (1,21×; decode 1,29×)**: không hạ mục tiêu; ghi chú hiệu chỉnh: trên máy 4 GB cặp duy nhất vừa là 1.5B INT8 / 0.5B INT4, nháp đắt (c = 0,27) |
 | Lượng tử hoá | INT8 perplexity tăng ≤2%; Qwen 3B INT4 chạy trong 4 GB (đạt khối 14: −0,2%; 3B INT4 1 564 MiB, 84 tok/s) |
 | Phục vụ | 429 khi quá tải, không OOM; soak 8 giờ bộ nhớ phẳng |
 | Phỏng vấn | Viết lại không nhìn tài liệu: reduction, softmax, GEMV, GEMM tiled trong 45 phút mỗi bài |

@@ -1,0 +1,89 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 4.0,
+  "n": 64,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-q3gate"
+ },
+ "env": {
+  "commit": "34c9453-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "160406, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3374 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "63",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "14.52",
+  "memory.used": "3378",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 64,
+  "duration_s": 17.4179226640008,
+  "output_tokens": 5052,
+  "throughput_tok_s": 290.04606906663025,
+  "goodput_tok_s": 290.04606906663025,
+  "goodput_req_frac": 1.0,
+  "ttft": {
+   "p50": 0.05372506300045643,
+   "p90": 0.07444159940168903,
+   "p99": 0.10847263184889011,
+   "mean": 0.056102271125212155
+  },
+  "tpot": {
+   "p50": 0.00972037903161264,
+   "p90": 0.012759892378459769,
+   "p99": 0.01450140049803106,
+   "mean": 0.009868615755898959
+  },
+  "itl": {
+   "p50": 0.007367673999397084,
+   "p90": 0.011663758601571317,
+   "p99": 0.05013052867885564,
+   "mean": 0.00985338125761407
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 0.830527844498647,
+   "p90": 1.259773528399819,
+   "p99": 1.5712314105287077,
+   "mean": 0.8240501728905087
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "74",
+  "clocks.sm": "1755",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "39.58",
+  "memory.used": "3442",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}

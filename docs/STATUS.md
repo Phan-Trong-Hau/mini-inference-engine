@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13–18 xong, cổng tuần 39 đang làm)
+## Hiện tại (2026-11-27): Quý 3 xong (v0.3), trừ phần dành cho người làm; speculative ≥ 1,3× chưa đạt
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -68,4 +68,5 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 36 | Xong (lợi ích nhỏ) | `bench.host_overhead`: GPU bận 97–98% (host lộ ra 0,13–0,76 ms); py-spy 71,6% chờ GPU; `csrc/host/decode_inputs.cpp`: CPU `run` B=32 0,86 → 0,34 ms, GPU bận 98,2 → 99,6%, B=1 wall −1%; `uv run pytest tests/test_host.py` | Chồng chuẩn bị bước kế: không làm — trần lợi ích ≤ 2% (bẫy “tối ưu CPU khi GPU là cổ chai”) |
 | 37 | Một phần | `engine/speculative.py`; `uv run pytest tests/test_speculative.py` (chi-square 4 trường hợp, greedy trùng từng token); `bench.bench_spec`: k = 2 **1,21×** (decode 1,29×), nhận 0,61; VRAM tính trước (docs/notes/vram-budget.md), đỉnh 2 188 MiB | **NOT DONE: ≥ 1,3×** — nháp đắt (c = 0,27), α ≈ 0,7; phân tích guide khối 18 mục 3. **Cho người làm:** đọc Leviathan et al. 2023 mục 2–3 |
 | 38 | Xong | `engine/grammar.py` + mask GPU trong engine; `uv run pytest tests/test_grammar.py` (30/30 JSON hợp lệ trên GPU, mask = vét cạn, giới hạn schema); chi phí +9% lần đầu, ≈ 0 khi cache | Chưa có `response_format` qua HTTP (bài tập 5 guide khối 18) |
-| 39–52 | Chưa bắt đầu | | |
+| 39 (cổng) | Một phần | Đo lại (docs/notes/cong-q3.md): tuần tự 150,6 tok/s, CB 4,57×, HTTP 4 req/s TTFT p99 0,108 s, TPOT p99 14,5 ms, 16/16 khớp HF; ADR-0008; `uv run pytest` xanh; tag `v0.3` (local) | **Cho người làm (NOT DONE bởi máy):** buổi 3 tự phỏng vấn — câu hỏi ở notes/cong-q3.md mục 3. Còn mở: speculative < 1,3×; N4 56% < 60%; chồng bước kế; `response_format` qua HTTP |
+| 40–52 | Chưa bắt đầu | | |
