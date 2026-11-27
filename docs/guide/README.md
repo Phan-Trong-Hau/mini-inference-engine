@@ -9,3 +9,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 1 (E) | 1–2 | [Qwen2 và forward pass](khoi-01-qwen2-forward.md) | Xong |
 | 2 (C) | 3–4 | [GPU từ bên trong: toolkit, microbenchmark, roofline](khoi-02-gpu-tu-ben-trong.md) | Xong |
 | 3 (E) | 5–6 | [KV cache, sampling, tokenizer an toàn, bộ tải open-loop, BASELINE](khoi-03-kv-cache-sampling-do-dac.md) | Xong |
+| 4 (C) | 7–8 | [Reduction, warp shuffle, softmax, RMSNorm, PyTorch extension](khoi-04-reduction-softmax-rmsnorm.md) | Xong |

@@ -8,6 +8,18 @@
 #include <vector>
 
 // Mọi lời gọi CUDA runtime trả cudaError_t; bỏ qua lỗi là cách nhanh nhất để đo sai mà không biết.
+// Trong PyTorch extension: ném ngoại lệ (Python nhận RuntimeError) thay vì exit() cả tiến trình.
+#ifdef TORCH_EXTENSION_NAME
+#include <stdexcept>
+#include <string>
+#define CUDA_CHECK(call)                                                              \
+  do {                                                                                \
+    cudaError_t err_ = (call);                                                        \
+    if (err_ != cudaSuccess)                                                          \
+      throw std::runtime_error(std::string("CUDA lỗi: ") + cudaGetErrorString(err_) + \
+                               " (" #call ")");                                       \
+  } while (0)
+#else
 #define CUDA_CHECK(call)                                                              \
   do {                                                                                \
     cudaError_t err_ = (call);                                                        \
@@ -17,6 +29,7 @@
       std::exit(1);                                                                   \
     }                                                                                 \
   } while (0)
+#endif
 
 // Kernel launch không trả lỗi trực tiếp: phải hỏi cudaGetLastError ngay sau <<<>>>.
 #define CUDA_CHECK_LAUNCH() CUDA_CHECK(cudaGetLastError())

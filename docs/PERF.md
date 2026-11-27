@@ -1,0 +1,20 @@
+# PERF: mọi tối ưu, có trước/sau và lệnh tái tạo
+
+Trần đo được (khối 2): DRAM 188,5 GB/s, fp32 3 156 GFLOP/s, fp16x2 6 390 GFLOP/s. Cách đo: [BENCHMARK.md](BENCHMARK.md). Kết quả âm cũng ghi.
+
+## Kernel (microbenchmark)
+
+| Ngày | Commit | Thay đổi | Trước | Sau | Vì sao | Lệnh |
+|---|---|---|---|---|---|---|
+| 2026-11-27 | 26e7a6e+khối 4 | Reduction v2 (cây shared) → v3 (shuffle, nhiều phần tử/luồng) | 43,4 GB/s (23%) | 134,3 GB/s (71%) | ít lệnh 11×, không `__syncthreads` mỗi phần tử | `build/bench/reduce` |
+| 2026-11-27 | 26e7a6e+khối 4 | Reduction v3 → v4 (`float4`) | 134,3 GB/s | **188,0 GB/s (99,7%)** | 16 B/lệnh nạp → đủ byte đang bay | `build/bench/reduce` |
+| 2026-11-27 | 26e7a6e+khối 4 | RMSNorm: PyTorch nhiều kernel → kernel CUDA một lượt, fp16 vào, tích luỹ fp32 | [4096,896]: 837 µs (9,3%) | 87 µs (**89,5%**) | 1 kernel thay ~6; đọc x hai lần nhưng lần hai trúng cache | `uv run python -m bench.bench_kernels` |
+| 2026-11-27 | 26e7a6e+khối 4 | Softmax 3 lượt (CUDA) so với torch.softmax | [4096,4096]: 957 µs (37%) | 426 µs (**83,6%**) | một block một hàng, vector 16 B | như trên |
+| 2026-11-27 | 26e7a6e+khối 4 | **Âm:** softmax online (1 lượt max+tổng) so với 3 lượt | 3 lượt [4096,4096]: 426 µs | online 584 µs (61%) | hàng 8 KB nằm trong L1/L2 nên đọc lại gần như miễn phí; online tốn 2 `expf` + nhánh mỗi phần tử → thành compute-bound. Giữ cả hai; mặc định 3 lượt cho hàng ngắn | như trên |
+
+Kết quả đầy đủ: `results/reduce.json`, `results/kernels_block4.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
+
+## Engine
+
+| Ngày | Commit | Thay đổi | Trước | Sau | Vì sao | Lệnh |
+|---|---|---|---|---|---|---|

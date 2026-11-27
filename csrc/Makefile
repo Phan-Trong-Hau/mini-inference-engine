@@ -6,7 +6,11 @@ BIN = ../build/bench
 SRCS = $(wildcard bench/*.cu)
 BINS = $(patsubst bench/%.cu,$(BIN)/%,$(SRCS))
 
-all: $(BINS)
+all: $(BINS) $(BIN)/reduce
+
+$(BIN)/reduce: kernels/reduce.cu common.cuh
+	@mkdir -p $(BIN)
+	$(NVCC) $(FLAGS) -DREDUCE_MAIN -o $@ $<
 
 $(BIN)/%: bench/%.cu common.cuh
 	@mkdir -p $(BIN)

@@ -1,0 +1,56 @@
+"""Kernel CUDA C++ tự viết (csrc/), nạp bằng torch.utils.cpp_extension.load (JIT).
+
+Lần đầu `import` sẽ biên dịch (~1–2 phút) vào build/ext/; các lần sau dùng lại nếu nguồn không đổi.
+Biên dịch cho sm_75 (GTX 1650), CUDA Toolkit 13.2 (ADR-0001).
+
+    from engine import ops
+    y = ops.rmsnorm(x, w, 1e-6)
+"""
+
+from __future__ import annotations
+
+import os
+from functools import cache
+from pathlib import Path
+
+import torch
+
+ROOT = Path(__file__).resolve().parent.parent
+CSRC = ROOT / "csrc"
+SOURCES = [CSRC / "ext.cpp", CSRC / "kernels/rmsnorm.cu", CSRC / "kernels/softmax.cu",
+           CSRC / "kernels/reduce_op.cu"]
+
+
+@cache
+def _ext():
+    os.environ.setdefault("CUDA_HOME", "/usr/local/cuda-13.2")
+    os.environ.setdefault("TORCH_CUDA_ARCH_LIST", "7.5")
+    from torch.utils.cpp_extension import load
+
+    build = ROOT / "build/ext"
+    build.mkdir(parents=True, exist_ok=True)
+    return load(name="mie_ops", sources=[str(s) for s in SOURCES], build_directory=str(build),
+                extra_cuda_cflags=["-O3", "-lineinfo", "--use_fast_math"],
+                extra_cflags=["-O3"], verbose=False)
+
+
+def available() -> bool:
+    if not torch.cuda.is_available():
+        return False
+    try:
+        _ext()
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def rmsnorm(x: torch.Tensor, w: torch.Tensor, eps: float) -> torch.Tensor:
+    return _ext().rmsnorm(x, w, eps)
+
+
+def softmax(x: torch.Tensor, online: bool = True) -> torch.Tensor:
+    return _ext().softmax(x, online)
+
+
+def reduce_sum(x: torch.Tensor, version: int = 4) -> torch.Tensor:
+    return _ext().reduce_sum(x, version)

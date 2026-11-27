@@ -13,6 +13,7 @@ dependencies = [
   "uvicorn",
   "httpx",
   "prometheus-client",
+  "ninja>=1.13.2",
 ]
 
 [dependency-groups]

@@ -1,0 +1,394 @@
+{
+ "env": {
+  "commit": "26e7a6e-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": ""
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "71",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "19.97",
+  "memory.used": "2",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000001"
+ },
+ "dram_ceiling_GBps": 188.5,
+ "rows": [
+  {
+   "kernel": "reduce_v0",
+   "shape": [
+    67108864
+   ],
+   "us": [
+    117936.13,
+    117929.99,
+    117955.26
+   ],
+   "GBps": 2.3,
+   "pct_dram": 1.2
+  },
+  {
+   "kernel": "reduce_v1",
+   "shape": [
+    67108864
+   ],
+   "us": [
+    9529.73,
+    9483.15,
+    9576.47
+   ],
+   "GBps": 28.2,
+   "pct_dram": 14.9
+  },
+  {
+   "kernel": "reduce_v2",
+   "shape": [
+    67108864
+   ],
+   "us": [
+    6191.71,
+    6189.88,
+    6193.34
+   ],
+   "GBps": 43.4,
+   "pct_dram": 23.0
+  },
+  {
+   "kernel": "reduce_v3",
+   "shape": [
+    67108864
+   ],
+   "us": [
+    2004.84,
+    1994.75,
+    2012.84
+   ],
+   "GBps": 133.9,
+   "pct_dram": 71.0
+  },
+  {
+   "kernel": "reduce_v4",
+   "shape": [
+    67108864
+   ],
+   "us": [
+    1433.83,
+    1429.07,
+    1435.4
+   ],
+   "GBps": 187.2,
+   "pct_dram": 99.3
+  },
+  {
+   "kernel": "torch.sum",
+   "shape": [
+    67108864
+   ],
+   "us": [
+    1438.13,
+    1435.1,
+    1439.73
+   ],
+   "GBps": 186.7,
+   "pct_dram": 99.0
+  },
+  {
+   "kernel": "rmsnorm_cuda",
+   "shape": [
+    1,
+    896
+   ],
+   "us": [
+    4.63,
+    4.32,
+    5.12
+   ],
+   "GBps": 1.2,
+   "pct_dram": 0.6
+  },
+  {
+   "kernel": "rmsnorm_torch_ref",
+   "shape": [
+    1,
+    896
+   ],
+   "us": [
+    58.22,
+    54.86,
+    66.35
+   ],
+   "GBps": 0.1,
+   "pct_dram": 0.0
+  },
+  {
+   "kernel": "rmsnorm_cuda",
+   "shape": [
+    32,
+    896
+   ],
+   "us": [
+    4.81,
+    4.73,
+    5.57
+   ],
+   "GBps": 24.2,
+   "pct_dram": 12.9
+  },
+  {
+   "kernel": "rmsnorm_torch_ref",
+   "shape": [
+    32,
+    896
+   ],
+   "us": [
+    58.37,
+    55.01,
+    76.77
+   ],
+   "GBps": 2.0,
+   "pct_dram": 1.1
+  },
+  {
+   "kernel": "rmsnorm_cuda",
+   "shape": [
+    4096,
+    896
+   ],
+   "us": [
+    86.99,
+    86.73,
+    87.54
+   ],
+   "GBps": 168.8,
+   "pct_dram": 89.5
+  },
+  {
+   "kernel": "rmsnorm_torch_ref",
+   "shape": [
+    4096,
+    896
+   ],
+   "us": [
+    836.59,
+    832.63,
+    838.96
+   ],
+   "GBps": 17.5,
+   "pct_dram": 9.3
+  },
+  {
+   "kernel": "rmsnorm_cuda",
+   "shape": [
+    16384,
+    4096
+   ],
+   "us": [
+    1538.22,
+    1537.01,
+    1538.92
+   ],
+   "GBps": 174.5,
+   "pct_dram": 92.6
+  },
+  {
+   "kernel": "rmsnorm_torch_ref",
+   "shape": [
+    16384,
+    4096
+   ],
+   "us": [
+    14873.95,
+    14870.32,
+    14878.0
+   ],
+   "GBps": 18.0,
+   "pct_dram": 9.6
+  },
+  {
+   "kernel": "softmax_cuda_3pass",
+   "shape": [
+    1,
+    151936
+   ],
+   "us": [
+    25.47,
+    25.4,
+    25.71
+   ],
+   "GBps": 23.9,
+   "pct_dram": 12.7
+  },
+  {
+   "kernel": "softmax_cuda_online",
+   "shape": [
+    1,
+    151936
+   ],
+   "us": [
+    30.41,
+    30.38,
+    30.69
+   ],
+   "GBps": 20.0,
+   "pct_dram": 10.6
+  },
+  {
+   "kernel": "torch.softmax",
+   "shape": [
+    1,
+    151936
+   ],
+   "us": [
+    45.76,
+    45.69,
+    46.64
+   ],
+   "GBps": 13.3,
+   "pct_dram": 7.0
+  },
+  {
+   "kernel": "softmax_cuda_3pass",
+   "shape": [
+    8,
+    151936
+   ],
+   "us": [
+    58.88,
+    58.86,
+    59.09
+   ],
+   "GBps": 82.6,
+   "pct_dram": 43.8
+  },
+  {
+   "kernel": "softmax_cuda_online",
+   "shape": [
+    8,
+    151936
+   ],
+   "us": [
+    50.22,
+    50.15,
+    50.69
+   ],
+   "GBps": 96.8,
+   "pct_dram": 51.4
+  },
+  {
+   "kernel": "torch.softmax",
+   "shape": [
+    8,
+    151936
+   ],
+   "us": [
+    68.92,
+    68.74,
+    69.22
+   ],
+   "GBps": 70.5,
+   "pct_dram": 37.4
+  },
+  {
+   "kernel": "softmax_cuda_3pass",
+   "shape": [
+    4096,
+    4096
+   ],
+   "us": [
+    426.08,
+    425.06,
+    427.95
+   ],
+   "GBps": 157.5,
+   "pct_dram": 83.6
+  },
+  {
+   "kernel": "softmax_cuda_online",
+   "shape": [
+    4096,
+    4096
+   ],
+   "us": [
+    584.46,
+    582.18,
+    585.83
+   ],
+   "GBps": 114.8,
+   "pct_dram": 60.9
+  },
+  {
+   "kernel": "torch.softmax",
+   "shape": [
+    4096,
+    4096
+   ],
+   "us": [
+    956.91,
+    951.0,
+    963.07
+   ],
+   "GBps": 70.1,
+   "pct_dram": 37.2
+  },
+  {
+   "kernel": "softmax_cuda_3pass",
+   "shape": [
+    7168,
+    512
+   ],
+   "us": [
+    86.9,
+    86.82,
+    87.14
+   ],
+   "GBps": 168.9,
+   "pct_dram": 89.6
+  },
+  {
+   "kernel": "softmax_cuda_online",
+   "shape": [
+    7168,
+    512
+   ],
+   "us": [
+    118.7,
+    117.39,
+    120.74
+   ],
+   "GBps": 123.7,
+   "pct_dram": 65.6
+  },
+  {
+   "kernel": "torch.softmax",
+   "shape": [
+    7168,
+    512
+   ],
+   "us": [
+    95.03,
+    94.52,
+    95.49
+   ],
+   "GBps": 154.5,
+   "pct_dram": 81.9
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "82",
+  "clocks.sm": "1365",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "48.31",
+  "memory.used": "962",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}
