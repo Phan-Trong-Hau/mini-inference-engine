@@ -1,0 +1,500 @@
+{
+ "title": "Mini Inference Engine",
+ "uid": "mie",
+ "schemaVersion": 39,
+ "refresh": "5s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "panels": [
+  {
+   "type": "row",
+   "title": "Tải",
+   "id": 1,
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Request/s theo mã HTTP",
+   "id": 2,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 1,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (code) (rate(mie_requests_total[30s]))",
+     "legendFormat": "{{code}}"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Hàng đợi và batch",
+   "id": 3,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 1,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "mie_queue_waiting",
+     "legendFormat": "mie_queue_waiting"
+    },
+    {
+     "refId": "B",
+     "expr": "mie_batch_running",
+     "legendFormat": "mie_batch_running"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "KV block đang dùng / tổng",
+   "id": 4,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 1,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "mie_kv_blocks_used",
+     "legendFormat": "mie_kv_blocks_used"
+    },
+    {
+     "refId": "B",
+     "expr": "mie_kv_blocks_total",
+     "legendFormat": "mie_kv_blocks_total"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Token đầu ra/s",
+   "id": 5,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 9,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "rate(mie_output_tokens_total[30s])",
+     "legendFormat": "rate(mie_output_tokens_total[30s])"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Preempt/s và 429/s",
+   "id": 6,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 9,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "rate(mie_preemptions_total[1m])",
+     "legendFormat": "rate(mie_preemptions_total[1m])"
+    },
+    {
+     "refId": "B",
+     "expr": "sum(rate(mie_rejected_total[1m]))",
+     "legendFormat": "sum(rate(mie_rejected_total[1m]))"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Batch trung bình mỗi bước",
+   "id": 7,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 9,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "rate(mie_step_batch_size_sum[30s]) / rate(mie_step_batch_size_count[30s])",
+     "legendFormat": "rate(mie_step_batch_size_sum[30s]) / rate(mie_step_batch_size_count[30s])"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "title": "Độ trễ",
+   "id": 8,
+   "gridPos": {
+    "x": 0,
+    "y": 17,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "TTFT p50 / p99",
+   "id": 9,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(mie_ttft_seconds_bucket[1m])))",
+     "legendFormat": "p0.5"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(mie_ttft_seconds_bucket[1m])))",
+     "legendFormat": "p0.99"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "TPOT p50 / p99",
+   "id": 10,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 18,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(mie_tpot_seconds_bucket[1m])))",
+     "legendFormat": "p0.5"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(mie_tpot_seconds_bucket[1m])))",
+     "legendFormat": "p0.99"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Queue time p50 / p99",
+   "id": 11,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 18,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(mie_queue_seconds_bucket[1m])))",
+     "legendFormat": "p0.5"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(mie_queue_seconds_bucket[1m])))",
+     "legendFormat": "p0.99"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Thời gian một bước p50 / p99",
+   "id": 12,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 26,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "histogram_quantile(0.5, sum by (le) (rate(mie_step_seconds_bucket[1m])))",
+     "legendFormat": "p0.5"
+    },
+    {
+     "refId": "B",
+     "expr": "histogram_quantile(0.99, sum by (le) (rate(mie_step_seconds_bucket[1m])))",
+     "legendFormat": "p0.99"
+    }
+   ]
+  },
+  {
+   "type": "row",
+   "title": "GPU",
+   "id": 13,
+   "gridPos": {
+    "x": 0,
+    "y": 34,
+    "w": 24,
+    "h": 1
+   }
+  },
+  {
+   "type": "timeseries",
+   "title": "Nhiệt độ (°C)",
+   "id": 14,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "celsius"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "mie_gpu_temperature_celsius",
+     "legendFormat": "mie_gpu_temperature_celsius"
+    },
+    {
+     "refId": "B",
+     "expr": "nvidia_smi_temperature_gpu",
+     "legendFormat": "nvidia_smi_temperature_gpu"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Xung SM / bộ nhớ (MHz)",
+   "id": 15,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 8,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "mie_gpu_sm_clock_mhz",
+     "legendFormat": "mie_gpu_sm_clock_mhz"
+    },
+    {
+     "refId": "B",
+     "expr": "mie_gpu_mem_clock_mhz",
+     "legendFormat": "mie_gpu_mem_clock_mhz"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "Công suất (W)",
+   "id": 16,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 16,
+    "y": 35,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "watt"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "mie_gpu_power_watts",
+     "legendFormat": "mie_gpu_power_watts"
+    },
+    {
+     "refId": "B",
+     "expr": "nvidia_smi_power_draw_watts",
+     "legendFormat": "nvidia_smi_power_draw_watts"
+    }
+   ]
+  },
+  {
+   "type": "timeseries",
+   "title": "VRAM (MiB) và GPU bận %",
+   "id": 17,
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prom"
+   },
+   "gridPos": {
+    "x": 0,
+    "y": 43,
+    "w": 8,
+    "h": 8
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "mie_gpu_memory_used_mib",
+     "legendFormat": "mie_gpu_memory_used_mib"
+    },
+    {
+     "refId": "B",
+     "expr": "mie_gpu_utilization_percent",
+     "legendFormat": "mie_gpu_utilization_percent"
+    }
+   ]
+  }
+ ],
+ "links": [
+  {
+   "title": "Jaeger (trace từng request)",
+   "url": "http://127.0.0.1:16686",
+   "type": "link",
+   "targetBlank": true
+  }
+ ]
+}

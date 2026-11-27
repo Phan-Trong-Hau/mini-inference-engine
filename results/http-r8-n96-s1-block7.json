@@ -1,0 +1,89 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 8.0,
+  "n": 96,
+  "seed": 1,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-block7"
+ },
+ "env": {
+  "commit": "641e4a4-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "85391, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3226 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "53",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "18.68",
+  "memory.used": "3230",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 96,
+  "duration_s": 56.438117986999714,
+  "output_tokens": 7719,
+  "throughput_tok_s": 136.76926650491853,
+  "goodput_tok_s": 0.0,
+  "goodput_req_frac": 0.0,
+  "ttft": {
+   "p50": 13.566415462500117,
+   "p90": 33.66254812599982,
+   "p99": 38.09712281069924,
+   "mean": 15.623664255135415
+  },
+  "tpot": {
+   "p50": 0.21823359727246433,
+   "p90": 0.25124938791936646,
+   "p99": 0.26372807290744715,
+   "mean": 0.20244412513566443
+  },
+  "itl": {
+   "p50": 0.10753408299933653,
+   "p90": 0.4572192722000182,
+   "p99": 1.279664357939837,
+   "mean": 0.20303475899842663
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 33.89887670200005,
+   "p90": 44.31001032249969,
+   "p99": 45.6979121460502,
+   "mean": 31.745893086854228
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "60",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "36.42",
+  "memory.used": "3250",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}

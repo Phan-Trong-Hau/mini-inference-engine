@@ -1,0 +1,89 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 4.0,
+  "n": 64,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-block7"
+ },
+ "env": {
+  "commit": "641e4a4-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "85391, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3156 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "47",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "16.36",
+  "memory.used": "3160",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 64,
+  "duration_s": 39.567417893998936,
+  "output_tokens": 5052,
+  "throughput_tok_s": 127.68081085135002,
+  "goodput_tok_s": 0.8340195483164193,
+  "goodput_req_frac": 0.015625,
+  "ttft": {
+   "p50": 1.9915708809994612,
+   "p90": 15.814301129899833,
+   "p99": 17.646920864090024,
+   "mean": 5.53862777721875
+  },
+  "tpot": {
+   "p50": 0.21840980301010865,
+   "p90": 0.27222328903996124,
+   "p99": 0.28376602774026277,
+   "mean": 0.19951487014878944
+  },
+  "itl": {
+   "p50": 0.10537382150050689,
+   "p90": 0.7076368467001884,
+   "p99": 1.0221292777296913,
+   "mean": 0.19458215469948034
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 22.6433154310007,
+   "p90": 27.69690463019997,
+   "p99": 30.12577455310915,
+   "mean": 20.7038744591095
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "57",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "32.73",
+  "memory.used": "3230",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}

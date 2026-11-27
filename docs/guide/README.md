@@ -13,3 +13,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 5 (E) | 9–10 | [Paged KV, continuous batching, preemption, lỗi #3](khoi-05-paged-kv-continuous-batching.md) | Một phần (≥3× chưa đạt, có giải thích) |
 | 6 (C) | 11–12 | [GEMV fp16: coalescing, vector load, split-K, GEMV dày](khoi-06-gemv.md) | Xong |
 | cổng | 13 | [Cổng Q1: GEMV vào decode, giải thích từng ms](tuan-13-cong-q1.md) | Xong (tự phỏng vấn: cho người làm) |
+| 7 (E) | 14–15 | [Server OpenAI, huỷ, 429, Prometheus/Grafana/Jaeger](khoi-07-server-quan-sat.md) | Xong |

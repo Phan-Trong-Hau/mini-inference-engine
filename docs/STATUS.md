@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 1 xong (v0.1), trừ phần dành cho người làm
+## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7 xong)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -43,4 +43,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 11 | Xong | `uv run pytest tests/test_gemv.py` (113 passed, khớp F.linear); bảng v0/col-major/v1/v2 trong docs/notes/gemv.md | **Cho người làm:** viết lại GEMV warp/hàng không nhìn (bài tập 1 guide khối 6) |
 | 12 | Xong | `uv run python -m bench.bench_gemv` → batch 1: gate/up 93,7%, down 94,4%, lm_head 99,1%, q/o 77%; nhanh hơn cuBLAS mọi shape; M=8 nhanh hơn cuBLAS 20×; ncu M=1 vs M=8 | k/v 128×896 chỉ 28% (chặn bởi độ trễ; split-K không giúp — ghi âm). M=8 chỉ 52–55% trần (issue-bound) |
 | 13 (cổng) | Một phần | GEMV vào decode: `uv run python -m bench.throughput` → tuần tự 86,1 tok/s, CB 297,6 (**3,46×**, N1 đạt); `uv run pytest tests/test_engine_gpu.py`; `tools.gpu_agreement --custom-kernels` 15/16; `tools.profile_step` → docs/notes/giai-thich-tung-ms.md; ADR-0002, 0003; tag `v0.1` (local) | **Cho người làm (NOT DONE bởi máy):** buổi 3 “tự phỏng vấn: giải thích từng ms” — câu hỏi ở docs/notes/giai-thich-tung-ms.md mục 5. Còn nghẽn: prefill M>64 qua cuBLAS (ITL p99 1 s ở 4 req/s) |
-| 14–52 | Chưa bắt đầu | | |
+| 14 | Xong | `uv run pytest tests/test_server.py` (36 passed): client `openai` chính thức, SSE + `[DONE]`, 1 000 lần ngắt → 0 block rò, abort ≤ 1 bước, 400 (n, logprobs, tools, penalty, trường lạ, khoảng giá trị, prompt token ID), 404, 413 (cả chunked), 429 + Retry-After | **Cho người làm:** viết lại EngineWorker không nhìn (bài tập 1 guide khối 7) |
+| 15 | Xong | `sudo docker compose -f deploy/docker-compose.yml up -d` (Prometheus, Grafana, Jaeger, nvidia_gpu_exporter qua gắn thiết bị); `bench.http_load --rate 4` → 127,7 tok/s, TTFT p99 17,6 s; `docs/img/khoi7-dashboard.png`; request chậm nhất 45,2 s = queue 27,4 + prefill 0,36 + decode 17,5 s, giải thích trong guide khối 7 mục 5 | Bước prefill M > 64 qua cuBLAS fp16 → step p99 1,5 s (khối 9 sửa) |
+| 16–52 | Chưa bắt đầu | | |

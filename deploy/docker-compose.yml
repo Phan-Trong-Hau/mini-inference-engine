@@ -1,0 +1,48 @@
+# Quan sát (khối 7, tuần 15): Prometheus + Grafana + Jaeger + nvidia_gpu_exporter.
+#   sudo docker compose -f deploy/docker-compose.yml up -d     # rồi chạy server trên host
+#   sudo docker compose -f deploy/docker-compose.yml down       # dừng khi xong
+# Server chạy trên HOST (cần GPU); container dùng network_mode: host để Prometheus đọc
+# localhost:8000/metrics và server gửi OTLP tới localhost:4318. Mọi cổng chỉ nghe 127.0.0.1.
+services:
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    network_mode: host
+    command: ["--config.file=/etc/prometheus/prometheus.yml", "--web.listen-address=127.0.0.1:9090",
+              "--storage.tsdb.retention.time=7d"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    image: grafana/grafana:11.4.0
+    network_mode: host
+    environment:
+      GF_SERVER_HTTP_ADDR: 127.0.0.1
+      GF_SERVER_HTTP_PORT: "3000"
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      # ảnh chụp dashboard không cần trình duyệt (máy không có): GET /render/d/mie?...
+      GF_RENDERING_SERVER_URL: http://127.0.0.1:8081/render
+      GF_RENDERING_CALLBACK_URL: http://127.0.0.1:3000/
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+  renderer:
+    image: grafana/grafana-image-renderer:3.11.6
+    network_mode: host
+    environment: {HTTP_HOST: 127.0.0.1, HTTP_PORT: "8081"}
+  jaeger:
+    image: jaegertracing/all-in-one:1.64.0
+    network_mode: host
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+      COLLECTOR_OTLP_HTTP_HOST_PORT: 127.0.0.1:4318
+      COLLECTOR_OTLP_GRPC_HOST_PORT: 127.0.0.1:4317
+      QUERY_HTTP_SERVER_HOST_PORT: 127.0.0.1:16686
+  # Docker trên máy này KHÔNG có nvidia runtime (chỉ runc) → không dùng `gpus: all` được.
+  # Gắn thẳng thiết bị + nvidia-smi + libnvidia-ml của host vào container.
+  nvidia_gpu_exporter:
+    image: utkuozdemir/nvidia_gpu_exporter:1.3.1
+    network_mode: host
+    command: ["--web.listen-address=127.0.0.1:9835"]
+    devices: ["/dev/nvidiactl:/dev/nvidiactl", "/dev/nvidia0:/dev/nvidia0"]
+    volumes:
+      - /usr/bin/nvidia-smi:/usr/bin/nvidia-smi:ro
+      - /usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1:/usr/lib/x86_64-linux-gnu/libnvidia-ml.so.1:ro
