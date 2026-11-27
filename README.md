@@ -1,15 +1,107 @@
 # Mini Inference Engine
 
-Tự viết một inference server LLM nhỏ (Qwen2.5, CUDA C++ + PyTorch) để học sâu AI Systems: KV cache phân trang, continuous batching, kernel GPU, lượng tử hoá. Engine sẽ cắm vào AIP-01 LLM Gateway như một nhà cung cấp mới.
+**Inference server cho LLM, tự viết từ đầu tới tận kernel GPU.** Nó chạy model Qwen2.5 trên laptop GTX 1650 (4 GB) và có API tương thích OpenAI, nên mọi client OpenAI gọi được ngay.
 
-- Kế hoạch 52 tuần (hai mạch CUDA C++ và engine xen kẽ theo khối 2 tuần): [docs/PLAN.md](docs/PLAN.md)
-- Thiết kế: [docs/superpowers/specs/2026-11-26-mini-inference-engine-design.md](docs/superpowers/specs/2026-11-26-mini-inference-engine-design.md)
-- Trạng thái: **v0.1 (cổng Q1)** — [docs/STATUS.md](docs/STATUS.md). Hướng dẫn từng khối: [docs/guide/](docs/guide/README.md). Số đo: [BASELINE](docs/BASELINE.md), [PERF](docs/PERF.md).
+Các phần lõi (forward pass, KV cache phân trang, scheduler continuous batching, kernel CUDA C++ cho GEMV, GEMM, attention và lượng tử hoá) đều tự viết. Không dùng vLLM, llama.cpp, flash-attn hay bitsandbytes. Mỗi phần có test so với chuẩn (HF transformers, PyTorch). Mỗi tối ưu có số đo trước và sau, kèm lời giải thích dựa trên **roofline đo được của chính máy này**.
 
-Chạy nhanh:
+## Vì sao có dự án này
+
+Khi một LLM trả lời, nó sinh **từng token một**, và mỗi token phải đọc lại toàn bộ trọng số model từ bộ nhớ GPU. Vì vậy tốc độ phục vụ LLM bị quyết định chủ yếu bởi **băng thông bộ nhớ** và cách **xếp nhiều người dùng vào chung một lượt tính**, không phải bởi sức tính của GPU.
+
+Dự án đi qua từng tầng của bài toán đó, từ đo phần cứng, viết kernel, quản lý bộ nhớ, lập lịch, cho tới phục vụ qua HTTP. Mục tiêu là hiểu nghề **AI Systems Engineer** tới tận gốc.
+
+## Hoạt động thế nào
+
 ```
-uv run pytest                              # test (CPU fp32 khớp HF + kernel GPU)
-make -C csrc && uv run python -m bench.roofline   # roofline của máy
-uv run python -m bench.throughput          # tuần tự vs continuous batching
+ client OpenAI / AIP-01 Gateway
+        │  HTTP + SSE streaming
+        ▼
+ server (FastAPI, asyncio)      kiểm tham số · tokenize · hàng đợi (đầy → 429) · huỷ khi client ngắt
+        │
+        ▼
+ engine (1 luồng điều khiển GPU)
+   scheduler      mỗi bước: nhận request mới, trộn prefill + decode, preempt khi thiếu bộ nhớ
+   KV cache       chia block 16 token, cấp phát động như bộ nhớ ảo (paged)
+   model runner   Qwen2, CUDA Graphs cho bước decode
+        │
+        ▼
+ kernel CUDA C++ tự viết   GEMV · GEMM · attention (prefill kiểu FlashAttention, decode paged)
+                           RMSNorm · softmax · fused RoPE/residual · INT8/INT4 dequant
 ```
-Cần CUDA Toolkit 13.2 ở /usr/local/cuda-13.2 (ADR-0001).
+
+## Kết quả nổi bật
+
+Đo trên GTX 1650 GDDR6 4 GB (Turing, không có Tensor Core). Lệnh tái tạo và điều kiện đo của từng số nằm trong [docs/PERF.md](docs/PERF.md).
+
+| | Số đo |
+|---|---|
+| Băng thông bộ nhớ đo được (trần của máy) | 188,5 GB/s |
+| Một bước decode, batch 1 | 6,3 ms, đạt **83% trần băng thông** |
+| Thông lượng, continuous batching | **690 tok/s**, gấp 4,47 lần chạy tuần tự |
+| Qua HTTP ở tải 4 request/s | Chờ token đầu p99 **0,094 s**, giữa hai token p99 13,7 ms |
+| Độ đúng | 16/16 prompt cho kết quả giống hệt HF transformers |
+| Model 3B lượng tử hoá INT4 | Chạy trong 4 GB VRAM (1,56 GB), 84 tok/s |
+| Kernel reduction / GEMV / GEMM | 99,7% / 93–99% / 92–102% trần tương ứng |
+
+**Phát hiện đáng kể:** trên chip này, cuBLAS fp16 chậm khoảng 33 lần với phép nhân nhiều hàng, vì nó chọn đường Tensor Core mà chip không thực sự có. Kernel tự viết thay thế nó là lý do chính đạt được các con số trên ([ADR-0002](docs/adr/0002-gemv-tu-viet-cho-linear-batch-nho.md)).
+
+Các mục **chưa đạt** cũng được ghi rõ, ví dụ decode attention mới đạt 56% so với mục tiêu 60%: [docs/STATUS.md](docs/STATUS.md).
+
+## Tiến độ
+
+Kế hoạch 52 tuần gồm 24 khối 2 tuần, luân phiên giữa **học và viết kernel CUDA** và **xây engine**. Kernel viết xong ở khối trước được cắm vào engine và đo trong tải thật ở khối sau.
+
+| Mốc | Nội dung | Trạng thái |
+|---|---|---|
+| v0.1: Nền móng | Forward Qwen2, roofline, reduction/softmax/RMSNorm, KV phân trang, continuous batching, GEMV | Xong |
+| v0.2: Kernel trên đường nóng | Server OpenAI, Grafana/Jaeger, GEMM, CUDA Graphs, attention, fusion, so với Triton | Xong |
+| v0.3: Lượng tử hoá và thuật toán phục vụ | INT8/INT4, sampling trên GPU, prefix cache, chunked prefill, speculative decoding, JSON | Đang làm |
+| v1.0: Mở rộng và so sánh | Tensor Core, nhiều GPU, so với llama.cpp/Ollama/vLLM, cắm vào AIP-01 Gateway | Chưa làm |
+
+## Chạy thử
+
+Cần: Linux, GPU NVIDIA (đã thử trên sm_75), [uv](https://docs.astral.sh/uv/), CUDA Toolkit 13.2 ở `/usr/local/cuda-13.2` ([ADR-0001](docs/adr/0001-cuda-toolkit-13-2.md)).
+
+```bash
+uv sync                                          # cài môi trường
+uv run pytest                                    # toàn bộ test: khớp HF, kernel, server
+uv run python -m server --port 8000              # chạy server OpenAI-compatible
+make -C csrc && uv run python -m bench.roofline  # đo roofline của máy bạn
+uv run python -m bench.throughput                # tuần tự so với continuous batching
+```
+
+Gọi thử khi server đang chạy:
+
+```bash
+curl -N localhost:8000/v1/chat/completions -H 'Content-Type: application/json' \
+  -d '{"model":"Qwen/Qwen2.5-0.5B-Instruct","messages":[{"role":"user","content":"Xin chào"}],"stream":true}'
+```
+
+Tắt Ollama hoặc các app khác đang dùng GPU trước khi đo. Cách đo chuẩn: [docs/BENCHMARK.md](docs/BENCHMARK.md).
+
+## Cấu trúc thư mục
+
+| Thư mục | Nội dung |
+|---|---|
+| `engine/` | Model Qwen2, KV cache phân trang, scheduler, sampling, tokenizer, CUDA Graphs |
+| `csrc/` | Kernel CUDA C++ (`kernels/`) và microbenchmark phần cứng (`bench/`) |
+| `server/` | Server HTTP tương thích OpenAI |
+| `quant/` | Lượng tử hoá INT8 / INT4 |
+| `kernels_triton/` | Bản Triton để so sánh với CUDA |
+| `bench/`, `tools/` | Bộ đo hiệu năng, bộ tải open-loop, công cụ profile |
+| `deploy/` | Docker compose cho Prometheus, Grafana, Jaeger |
+| `tests/` | Test |
+| `results/` | Kết quả đo dạng JSON |
+| `docs/` | Tài liệu: kế hoạch, đặc tả, hướng dẫn từng khối, ADR, số đo |
+
+## Tài liệu
+
+Bắt đầu từ **[docs/README.md](docs/README.md)**. File đó chỉ thứ tự đọc từng tài liệu, từ tổng quan tới hướng dẫn chi tiết của từng khối.
+
+Mỗi khối có một bài hướng dẫn tiếng Việt, viết cho người chưa quen lĩnh vực nhưng vẫn đủ chi tiết kỹ thuật. Bài hướng dẫn gồm cơ chế, số đo thật, các lỗi đã gặp, bài tập tự viết lại và câu hỏi phỏng vấn.
+
+> Đây là dự án học tập. Code được viết cùng AI theo kế hoạch, và người học đọc hướng dẫn rồi làm bài tập “tự viết lại không nhìn code” ở mỗi khối.
+
+## Liên quan
+
+Engine được thiết kế để cắm vào **AIP-01 LLM Gateway** (repo `llm-gateway`) như một nhà cung cấp model tự host (khối 22).
