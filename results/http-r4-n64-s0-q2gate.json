@@ -1,0 +1,89 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 4.0,
+  "n": 64,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-q2gate"
+ },
+ "env": {
+  "commit": "9188da2-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "25187, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3374 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "66",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "15.07",
+  "memory.used": "3378",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 64,
+  "duration_s": 17.383493380000345,
+  "output_tokens": 5052,
+  "throughput_tok_s": 290.62052658600317,
+  "goodput_tok_s": 290.62052658600317,
+  "goodput_req_frac": 1.0,
+  "ttft": {
+   "p50": 0.053421071000002485,
+   "p90": 0.074441225100054,
+   "p99": 0.09396938922020122,
+   "mean": 0.05606237218746912
+  },
+  "tpot": {
+   "p50": 0.009480416628766971,
+   "p90": 0.012579069295371618,
+   "p99": 0.01369732185491179,
+   "mean": 0.00962392460107748
+  },
+  "itl": {
+   "p50": 0.007181856499983041,
+   "p90": 0.011551763100123935,
+   "p99": 0.05070590432983409,
+   "mean": 0.009616825175822444
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 0.8188940105001166,
+   "p90": 1.2362449876998198,
+   "p99": 1.5106689502601875,
+   "mean": 0.8055736843281309
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "75",
+  "clocks.sm": "1740",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "49.60",
+  "memory.used": "3442",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}
