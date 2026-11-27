@@ -1,0 +1,90 @@
+{
+ "config": {
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "n": 8,
+  "max_tokens": 128,
+  "repeats": 5,
+  "no_custom_kernels": true,
+  "modes": "sequential",
+  "out": "results/rmsnorm_engine_before.json"
+ },
+ "custom_rmsnorm": false,
+ "num_blocks": 11028,
+ "env": {
+  "commit": "d5544f5-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "60956, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3200 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "64",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "24.97",
+  "memory.used": "3204",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "sequential": {
+  "runs": [
+   {
+    "seconds": 19.11148071899879,
+    "output_tokens": 1024,
+    "tokens_per_s": 53.580359107499085,
+    "mean_tpot_ms": 17.649753104333787
+   },
+   {
+    "seconds": 19.127625752000313,
+    "output_tokens": 1024,
+    "tokens_per_s": 53.53513359560127,
+    "mean_tpot_ms": 17.675334423230435
+   },
+   {
+    "seconds": 19.330057398999998,
+    "output_tokens": 1024,
+    "tokens_per_s": 52.974493498036615,
+    "mean_tpot_ms": 17.869303812992836
+   },
+   {
+    "seconds": 19.166809809999904,
+    "output_tokens": 1024,
+    "tokens_per_s": 53.42568795490151,
+    "mean_tpot_ms": 17.711826167320524
+   },
+   {
+    "seconds": 19.244287994999468,
+    "output_tokens": 1024,
+    "tokens_per_s": 53.210594243137564,
+    "mean_tpot_ms": 17.789680523621183
+   }
+  ],
+  "tokens_per_s": [
+   53.43,
+   52.97,
+   53.58
+  ],
+  "mean_tpot_ms": [
+   17.71,
+   17.65,
+   17.87
+  ]
+ },
+ "kv_waste": 0.0680904664855072,
+ "preemptions": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "84",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "43.35",
+  "memory.used": "3204",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}

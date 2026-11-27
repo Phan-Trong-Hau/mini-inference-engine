@@ -83,7 +83,8 @@ class EngineConfig:
     num_blocks: int | None = None  # None = tự tính theo VRAM
     max_batch: int = 32
     max_batched_tokens: int = 2048  # ngân sách token prefill mỗi bước
-    max_model_len: int = 4096
+    max_model_len: int = 4096  # bị kẹp xuống dung lượng KV (num_blocks × block_size)
+    use_custom_kernels: bool = True  # kernel CUDA tự viết khi chạy GPU (khối 4: RMSNorm)
 
 
 class LLMEngine:
@@ -97,10 +98,17 @@ class LLMEngine:
         dev = self.model.device
         n = ec.num_blocks or KVCache.auto_num_blocks(self.cfg, ec.block_size, dtype, dev)
         self.kv = KVCache(self.cfg, n, ec.block_size, dev, dtype)
+        # Lỗi #3 (phần 1): một chuỗi dài hơn cả pool KV không bao giờ chạy được, kể cả khi
+        # đứng một mình. Kẹp max_model_len theo dung lượng để luôn dừng "length" trước khi
+        # chạm trần; bất biến: chuỗi đứng một mình luôn vừa pool.
+        self.max_model_len = min(ec.max_model_len, n * ec.block_size, self.cfg.max_position)
+        if ec.use_custom_kernels:
+            self.model.use_custom_kernels()
         self.waiting: deque[Sequence] = deque()
         self.running: list[Sequence] = []
         self._ids = itertools.count()
-        self.stats = {"steps": 0, "preemptions": 0, "prefill_tokens": 0, "decode_tokens": 0}
+        self.stats = {"steps": 0, "preemptions": 0, "prefill_tokens": 0, "decode_tokens": 0,
+                      "slots_used_sum": 0, "slots_alloc_sum": 0}
 
     # ---------- API ----------
     def add_request(self, prompt_ids: list[int], params: SamplingParams,
@@ -113,11 +121,10 @@ class LLMEngine:
         for t in prompt_ids:
             if type(t) is not int or not 0 <= t < v:  # bool là int con: loại luôn
                 raise ValueError(f"token ID không hợp lệ: {t!r} (phải là int trong [0, {v}))")
-        if len(prompt_ids) >= self.ec.max_model_len:
-            raise ValueError(f"prompt dài {len(prompt_ids)} ≥ max_model_len {self.ec.max_model_len}")
-        need = blocks_needed(len(prompt_ids) + 1, self.ec.block_size)
-        if need > self.kv.allocator.num_blocks:
-            raise ValueError("prompt không bao giờ vừa KV cache")
+        # Lỗi #3 (phần 3): từ chối ngay request không bao giờ vừa (prompt + ≥1 token output).
+        if len(prompt_ids) >= self.max_model_len:
+            raise ValueError(f"prompt dài {len(prompt_ids)} ≥ max_model_len {self.max_model_len} "
+                             f"(đã kẹp theo dung lượng KV)")
         seq = Sequence(req_id or f"req-{next(self._ids)}", list(prompt_ids), params)
         if params.seed is not None:
             seq.generator = torch.Generator(device=self.model.device).manual_seed(params.seed)
@@ -139,6 +146,11 @@ class LLMEngine:
         while self.has_work():
             self.step()
         return seqs
+
+    def kv_waste(self) -> float:
+        """Lãng phí KV trung bình theo bước: 1 − slot đang chứa token / slot đã cấp (SPEC N3)."""
+        a = self.stats["slots_alloc_sum"]
+        return 1 - self.stats["slots_used_sum"] / a if a else 0.0
 
     # ---------- scheduler ----------
     def _free(self, seq: Sequence) -> None:
@@ -179,16 +191,29 @@ class LLMEngine:
 
         # decode: mỗi chuỗi cần chỗ cho 1 token nữa; ưu tiên chuỗi đến trước
         self.running.sort(key=lambda s: s.arrival)
+        preempted = False
         i = 0
         while i < len(self.running):
             s = self.running[i]
             if self._grow(s, s.total_len):
                 i += 1
                 continue
-            victim = self.running[-1]
+            if len(self.running) == 1:
+                # Lỗi #3 (phần 2), phòng thủ: đứng một mình mà vẫn không đủ block (không xảy ra
+                # nếu bất biến max_model_len ≤ dung lượng đúng) → kết thúc thay vì preempt mãi.
+                self.running.remove(s)
+                self._finish(s, "length")
+                continue
+            victim = self.running[-1]  # LIFO: chuỗi đến sau cùng
             self._preempt(victim)
+            preempted = True
             if victim is s:
                 continue  # chính nó bị đẩy ra; i giữ nguyên
+        # Chống thrashing: bước nào vừa phải preempt thì không nhận thêm chuỗi (kể cả chuỗi
+        # vừa bị đẩy ra) — nếu không, nạn nhân được nhận lại ngay, chiếm lại block, và bước
+        # sau lại bị đẩy ra: mỗi bước prefill lại một lần.
+        if preempted:
+            return self.running
         # prefill: nhận request mới
         budget = self.ec.max_batched_tokens
         while self.waiting and len(self.running) < self.ec.max_batch:
@@ -197,6 +222,11 @@ class LLMEngine:
             if n > budget and budget < self.ec.max_batched_tokens:
                 break  # để bước sau; chuỗi rất dài vẫn được nhận khi đứng một mình
             if not self._grow(s, n):
+                if not self.running and self.kv.allocator.num_free == self.kv.allocator.num_blocks:
+                    # pool trống hoàn toàn mà vẫn không vừa: không bao giờ vừa → kết thúc
+                    self.waiting.popleft()
+                    s.status, s.finish_reason = Status.FINISHED, "length"
+                    continue
                 break
             self.waiting.popleft()
             s.status = Status.RUNNING
@@ -223,6 +253,9 @@ class LLMEngine:
             else:
                 self.stats["decode_tokens"] += len(new)
         meta = AttnMeta.build(meta_in, self.ec.block_size, dev)
+        used = sum(s.total_len for s in batch)
+        self.stats["slots_used_sum"] += used
+        self.stats["slots_alloc_sum"] += sum(len(s.block_table) for s in batch) * self.ec.block_size
         logits = self.model.forward(torch.tensor(ids, device=dev), torch.tensor(pos, device=dev),
                                     meta, self.kv.k, self.kv.v)
         now = time.perf_counter()
@@ -245,7 +278,7 @@ class LLMEngine:
                     reason = "stop"
             if reason is None and len(s.output_ids) >= s.params.max_tokens:
                 reason = "length"
-            if reason is None and s.total_len >= self.ec.max_model_len:
+            if reason is None and s.total_len >= self.max_model_len:
                 reason = "length"
             if reason is not None and not s.stopper.stopped:
                 piece += s.stopper.flush()  # dừng vì EOS/length: gửi nốt phần đang giữ lại

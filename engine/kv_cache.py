@@ -13,6 +13,7 @@ class BlockAllocator:
             raise ValueError("num_blocks phải > 0")
         self.num_blocks = num_blocks
         self._free = list(range(num_blocks - 1, -1, -1))  # pop() trả block nhỏ nhất trước
+        self._is_free = [True] * num_blocks
 
     @property
     def num_free(self) -> int:
@@ -24,12 +25,25 @@ class BlockAllocator:
     def allocate(self, n: int) -> list[int]:
         if n > len(self._free):
             raise MemoryError(f"cần {n} block, còn {len(self._free)}")
-        return [self._free.pop() for _ in range(n)]
+        out = [self._free.pop() for _ in range(n)]
+        for b in out:
+            self._is_free[b] = False
+        return out
 
     def free(self, blocks: list[int]) -> None:
-        self._free.extend(reversed(blocks))
-        if len(self._free) > self.num_blocks:
-            raise RuntimeError("giải phóng block hai lần")
+        """Trả block về pool. Kiểm TỪNG block (không chỉ đếm): trả hai lần, trả block ngoài
+        pool, hoặc trùng trong cùng danh sách đều là lỗi logic của scheduler → dừng ngay, vì
+        nếu lặng lẽ chấp nhận, hai chuỗi sẽ dùng chung một block và ghi đè KV của nhau."""
+        seen = set()
+        for b in blocks:
+            if not 0 <= b < self.num_blocks:
+                raise RuntimeError(f"block {b} ngoài pool")
+            if self._is_free[b] or b in seen:
+                raise RuntimeError(f"giải phóng block {b} hai lần")
+            seen.add(b)
+        for b in reversed(blocks):
+            self._is_free[b] = True
+            self._free.append(b)
 
 
 def blocks_needed(num_tokens: int, block_size: int) -> int:

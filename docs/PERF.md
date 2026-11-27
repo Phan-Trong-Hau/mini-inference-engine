@@ -18,3 +18,6 @@ Kết quả đầy đủ: `results/reduce.json`, `results/kernels_block4.json`. 
 
 | Ngày | Commit | Thay đổi | Trước | Sau | Vì sao | Lệnh |
 |---|---|---|---|---|---|---|
+| 2026-11-27 | d5544f5+khối 5 | RMSNorm CUDA (khối 4) vào forward | tuần tự 53,4 tok/s, TPOT 17,7 ms | **65,6 tok/s, 14,2 ms (−20%)** | ~340 → 49 lần launch mỗi bước; decode batch 1 bị chặn bởi host | `uv run python -m bench.throughput --modes sequential --n 8 --max-tokens 128 [--no-custom-kernels]` |
+| 2026-11-27 | d5544f5+khối 5 | **Âm:** continuous batching (16 chuỗi) so với tuần tự | 69,1 tok/s | 70,3 tok/s (**1,02×**, mục tiêu ≥3× chưa đạt) | cuBLAS fp16 M ≥ 2 → HMMA trên GPU không Tensor Core, ~2 ms/ma trận; bước batch 16 = 218 ms thay vì ~6 ms theo roofline | `uv run python -m bench.throughput --n 16 --max-tokens 128` |
+| 2026-11-27 | d5544f5+khối 5 | Continuous batching dưới tải open-loop 1 req/s | TTFT p99 5,89 s, TPOT p99 20 ms, 45,2 tok/s | TTFT p99 **0,76 s**, TPOT p99 231 ms, 32,0 tok/s | không chờ hàng đợi (lợi), mỗi bước batch chậm (hại, như trên) | `uv run python -m bench.loadgen --mode continuous --rate 1 --n 16 --seed 0` |

@@ -78,6 +78,23 @@ class Qwen2:
         self.w = weights
         d = cfg.head_dim
         self.inv_freq = 1.0 / (cfg.rope_theta ** (torch.arange(0, d, 2, dtype=torch.float32) / d))
+        self.custom_rmsnorm = False  # bật bằng use_custom_kernels(): RMSNorm CUDA tự viết (khối 4)
+
+    def use_custom_kernels(self, rmsnorm: bool = True) -> None:
+        """Bật kernel CUDA tự viết (chỉ khi model ở GPU và extension biên dịch được)."""
+        if rmsnorm and self.device.type == "cuda":
+            from engine import ops
+
+            self.custom_rmsnorm = ops.available()
+        else:
+            self.custom_rmsnorm = False
+
+    def _norm(self, x: torch.Tensor, w: torch.Tensor) -> torch.Tensor:
+        if self.custom_rmsnorm:
+            from engine import ops
+
+            return ops.rmsnorm(x, w, self.cfg.rms_norm_eps)
+        return rms_norm(x, w, self.cfg.rms_norm_eps)
 
     @classmethod
     def load(cls, path: Path, device: str | torch.device = "cuda",
@@ -123,7 +140,7 @@ class Qwen2:
             trace.append(x.clone())
         for i in range(c.num_layers):
             p = f"layers.{i}."
-            h = rms_norm(x, w[p + "input_layernorm.weight"], c.rms_norm_eps)
+            h = self._norm(x, w[p + "input_layernorm.weight"])
             q = F.linear(h, w[p + "self_attn.q_proj.weight"], w[p + "self_attn.q_proj.bias"])
             k = F.linear(h, w[p + "self_attn.k_proj.weight"], w[p + "self_attn.k_proj.bias"])
             v = F.linear(h, w[p + "self_attn.v_proj.weight"], w[p + "self_attn.v_proj.bias"])
@@ -134,13 +151,13 @@ class Qwen2:
             v_cache[i][meta.slot_mapping] = v
             a = self._attention(q, k_cache[i], v_cache[i], meta)
             x = x + F.linear(a, w[p + "self_attn.o_proj.weight"])
-            h = rms_norm(x, w[p + "post_attention_layernorm.weight"], c.rms_norm_eps)
+            h = self._norm(x, w[p + "post_attention_layernorm.weight"])
             g = F.linear(h, w[p + "mlp.gate_proj.weight"])
             u = F.linear(h, w[p + "mlp.up_proj.weight"])
             x = x + F.linear(F.silu(g) * u, w[p + "mlp.down_proj.weight"])
             if trace is not None:
                 trace.append(x.clone())
-        x = rms_norm(x[meta.last_index], w["norm.weight"], c.rms_norm_eps)
+        x = self._norm(x[meta.last_index], w["norm.weight"])
         return F.linear(x, w["lm_head.weight"]).float()
 
     def _attention(self, q, kc, vc, meta: AttnMeta) -> torch.Tensor:

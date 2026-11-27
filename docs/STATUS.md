@@ -24,7 +24,7 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 |---|---|---|---|
 | 1 (**đã sửa** khối 3) | `render_chat` nối chuỗi rồi encode, nên nội dung chứa `<|im_start|>` thành token đặc biệt thật | Người dùng giả vai system/assistant | Khối 3, tuần 5 |
 | 2 (**đã sửa** khối 3) | `add_request` không kiểm ID token nằm trong `[0, vocab_size)` | ID sai làm lỗi CUDA, sập cả tiến trình phục vụ mọi người | Khối 3, tuần 5 |
-| 3 | Chuỗi đứng một mình cần nhiều block hơn pool bị preempt mãi; max_model_len không kẹp theo dung lượng KV | Scheduler kẹt vòng lặp vô hạn | Khối 5, tuần 10 |
+| 3 (**đã sửa** khối 5) | Chuỗi đứng một mình cần nhiều block hơn pool bị preempt mãi; max_model_len không kẹp theo dung lượng KV | Scheduler kẹt vòng lặp vô hạn | Khối 5, tuần 10 |
 
 ## Theo tuần
 
@@ -38,4 +38,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 6 | Xong | `uv run python -m bench.loadgen --mode sequential/static ...` → docs/BASELINE.md: tuần tự 45,2 tok/s, TPOT 19 ms (MBU 28%); batch tĩnh 19,7 tok/s; GPU fp16 khớp HF 16/16 | Phát hiện cuBLAS fp16 M≥2 chậm 33× (không Tensor Core) → mục tiêu ≥3× của khối 5 phụ thuộc cách xử lý. **Cho người làm:** đọc Gil Tene “How NOT to Measure Latency” |
 | 7 | Xong | `make -C csrc && build/bench/reduce` → v4 188,0 GB/s (99,7%); ncu trong docs/notes/reduction.md | **Cho người làm:** đọc Mark Harris “Optimizing Parallel Reduction”; viết lại reduction không nhìn (bài tập 1 guide khối 4) |
 | 8 | Xong | `uv run pytest tests/test_kernels.py` (108 passed); `uv run python -m bench.bench_kernels` → RMSNorm 89,5–92,6%, softmax 3 lượt 83,6–89,6% ở shape lớn | Shape decode 1 hàng không đạt 80% (chặn bởi launch, 4,6 µs). Softmax online chậm hơn 3 lượt (ghi âm trong PERF.md). **Cho người làm:** đọc Milakov & Gimelshein |
-| 9–52 | Chưa bắt đầu | | |
+| 9 | Xong | `uv run pytest tests/test_scheduler.py` (paged = liền mạch với block 1/3/16/64; double free từng block; lãng phí ≤10% với chuỗi ~130 token); RMSNorm trong engine 53,4 → 65,6 tok/s | Lãng phí 10,8% với chuỗi ~70 token (ghi rõ điều kiện). **Cho người làm:** đọc bài PagedAttention, vẽ block table |
+| 10 | Một phần | Lỗi #3 sửa + test (`-k "lone or never or clamped or defensive"`); `bench.throughput` → CB **1,02×** tuần tự; loadgen continuous TTFT p99 0,76 s | **NOT DONE: N1 ≥3×** — chặn bởi cuBLAS fp16 M≥2 (HMMA không Tensor Core). Kế hoạch: GEMV dày khối 6 → đo lại ở cổng tuần 13. **Cho người làm:** đọc Orca |
+| 11–52 | Chưa bắt đầu | | |
