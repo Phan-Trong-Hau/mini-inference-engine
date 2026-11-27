@@ -18,7 +18,7 @@ import torch
 ROOT = Path(__file__).resolve().parent.parent
 CSRC = ROOT / "csrc"
 SOURCES = [CSRC / "ext.cpp", CSRC / "kernels/rmsnorm.cu", CSRC / "kernels/softmax.cu",
-           CSRC / "kernels/reduce_op.cu"]
+           CSRC / "kernels/reduce_op.cu", CSRC / "kernels/gemv.cu"]
 
 
 @cache
@@ -54,3 +54,14 @@ def softmax(x: torch.Tensor, online: bool = True) -> torch.Tensor:
 
 def reduce_sum(x: torch.Tensor, version: int = 4) -> torch.Tensor:
     return _ext().reduce_sum(x, version)
+
+
+def gemv(x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None, version: int = 3,
+         split_k: int = 0) -> torch.Tensor:
+    """y = x·wᵀ + b cho x [M ≤ 8, K] fp16, w [N, K] fp16 (bố trí của F.linear)."""
+    return _ext().gemv(x, w, b, version, split_k)
+
+
+def gemv_colmajor(x: torch.Tensor, wt: torch.Tensor, b: torch.Tensor | None = None
+                  ) -> torch.Tensor:
+    return _ext().gemv_colmajor(x, wt, b)

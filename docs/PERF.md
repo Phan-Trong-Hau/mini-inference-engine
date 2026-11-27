@@ -12,7 +12,10 @@ Trần đo được (khối 2): DRAM 188,5 GB/s, fp32 3 156 GFLOP/s, fp16x2 6 39
 | 2026-11-27 | 26e7a6e+khối 4 | Softmax 3 lượt (CUDA) so với torch.softmax | [4096,4096]: 957 µs (37%) | 426 µs (**83,6%**) | một block một hàng, vector 16 B | như trên |
 | 2026-11-27 | 26e7a6e+khối 4 | **Âm:** softmax online (1 lượt max+tổng) so với 3 lượt | 3 lượt [4096,4096]: 426 µs | online 584 µs (61%) | hàng 8 KB nằm trong L1/L2 nên đọc lại gần như miễn phí; online tốn 2 `expf` + nhánh mỗi phần tử → thành compute-bound. Giữ cả hai; mặc định 3 lượt cho hàng ngắn | như trên |
 
-Kết quả đầy đủ: `results/reduce.json`, `results/kernels_block4.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
+| 2026-11-27 | 4fee8d6+khối 6 | GEMV fp16 v0 (một luồng/hàng) → v3 (warp/hàng, vector 16 B, split-K) | gate/up M=1: 402 µs (12%) | **49,4 µs (93,7%)**; cuBLAS 64,1 µs | coalesce + đủ warp; xem docs/notes/gemv.md | `uv run python -m bench.bench_gemv` |
+| 2026-11-27 | 4fee8d6+khối 6 | GEMV dày M=8 so với cuBLAS fp16 | cuBLAS gate M=8: 1 792 µs | **89,5 µs (20×)**, nhưng chỉ 52% trần | cuBLAS rơi HMMA; GEMV của ta bị chặn bởi lệnh (8 lần nạp x/đoạn W) | như trên |
+| 2026-11-27 | 4fee8d6+khối 6 | **Âm:** split-K cho k/v 128×896 | S=1: 4,77 µs | S=4: 4,43 µs (28%) | 229 KB: chặn bởi độ trễ, không phải số warp; lời giải là gộp qkv (khối 11) | như trên |
+Kết quả đầy đủ: `results/reduce.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
 
 ## Engine
 

@@ -1,0 +1,890 @@
+{
+ "env": {
+  "commit": "4fee8d6-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": ""
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "46",
+  "clocks.sm": "300",
+  "clocks.mem": "810",
+  "clocks.max.sm": "1785",
+  "power.draw": "3.55",
+  "memory.used": "2",
+  "memory.total": "4096",
+  "pstate": "P5",
+  "clocks_throttle_reasons.active": "0x0000000000000001"
+ },
+ "dram_ceiling_GBps": 188.5,
+ "rows": [
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "colmajor_thread_per_col",
+   "us": [
+    28.26,
+    28.19,
+    29.26
+   ],
+   "GBps": 56.9,
+   "pct_dram": 30.2
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "cublas_fp16",
+   "us": [
+    14.2,
+    14.13,
+    15.46
+   ],
+   "GBps": 113.3,
+   "pct_dram": 60.1
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v3",
+   "us": [
+    11.08,
+    11.06,
+    12.17
+   ],
+   "GBps": 145.2,
+   "pct_dram": 77.0
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v0_naive",
+   "us": [
+    77.93,
+    77.89,
+    78.75
+   ],
+   "GBps": 20.6,
+   "pct_dram": 11.0
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v1_warp",
+   "us": [
+    11.27,
+    11.25,
+    11.5
+   ],
+   "GBps": 142.8,
+   "pct_dram": 75.7
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v2_vec",
+   "us": [
+    11.16,
+    11.07,
+    11.7
+   ],
+   "GBps": 144.2,
+   "pct_dram": 76.5
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "cublas_fp16",
+   "us": [
+    304.51,
+    304.11,
+    308.32
+   ],
+   "GBps": 5.3,
+   "pct_dram": 2.8
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 2,
+   "variant": "gemv_v3",
+   "us": [
+    11.53,
+    11.47,
+    12.08
+   ],
+   "GBps": 139.9,
+   "pct_dram": 74.2
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "cublas_fp16",
+   "us": [
+    304.95,
+    304.63,
+    309.06
+   ],
+   "GBps": 5.3,
+   "pct_dram": 2.8
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 4,
+   "variant": "gemv_v3",
+   "us": [
+    13.72,
+    13.67,
+    13.88
+   ],
+   "GBps": 118.1,
+   "pct_dram": 62.6
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "cublas_fp16",
+   "us": [
+    304.44,
+    304.34,
+    306.97
+   ],
+   "GBps": 5.4,
+   "pct_dram": 2.8
+  },
+  {
+   "layer": "q/o_proj",
+   "N": 896,
+   "K": 896,
+   "M": 8,
+   "variant": "gemv_v3",
+   "us": [
+    21.93,
+    21.89,
+    22.13
+   ],
+   "GBps": 74.5,
+   "pct_dram": 39.5
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "colmajor_thread_per_col",
+   "us": [
+    26.16,
+    26.14,
+    26.23
+   ],
+   "GBps": 8.8,
+   "pct_dram": 4.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "cublas_fp16",
+   "us": [
+    10.41,
+    10.33,
+    10.66
+   ],
+   "GBps": 22.2,
+   "pct_dram": 11.8
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v3",
+   "us": [
+    4.43,
+    4.38,
+    4.49
+   ],
+   "GBps": 52.2,
+   "pct_dram": 27.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v0_naive",
+   "us": [
+    76.68,
+    76.64,
+    77.15
+   ],
+   "GBps": 3.0,
+   "pct_dram": 1.6
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v1_warp",
+   "us": [
+    4.43,
+    4.41,
+    4.77
+   ],
+   "GBps": 52.2,
+   "pct_dram": 27.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v2_vec",
+   "us": [
+    4.63,
+    4.4,
+    5.22
+   ],
+   "GBps": 50.0,
+   "pct_dram": 26.5
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v3_splitk1",
+   "us": [
+    4.77,
+    4.37,
+    4.98
+   ],
+   "GBps": 48.5,
+   "pct_dram": 25.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v3_splitk2",
+   "us": [
+    4.6,
+    4.47,
+    4.85
+   ],
+   "GBps": 50.3,
+   "pct_dram": 26.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v3_splitk4",
+   "us": [
+    4.43,
+    4.41,
+    4.96
+   ],
+   "GBps": 52.2,
+   "pct_dram": 27.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 2,
+   "variant": "cublas_fp16",
+   "us": [
+    48.39,
+    47.77,
+    49.6
+   ],
+   "GBps": 4.8,
+   "pct_dram": 2.6
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 2,
+   "variant": "gemv_v3",
+   "us": [
+    4.44,
+    4.35,
+    5.02
+   ],
+   "GBps": 52.6,
+   "pct_dram": 27.9
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 4,
+   "variant": "cublas_fp16",
+   "us": [
+    47.58,
+    47.56,
+    48.83
+   ],
+   "GBps": 5.0,
+   "pct_dram": 2.6
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 4,
+   "variant": "gemv_v3",
+   "us": [
+    4.39,
+    4.38,
+    4.99
+   ],
+   "GBps": 54.1,
+   "pct_dram": 28.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 8,
+   "variant": "cublas_fp16",
+   "us": [
+    47.66,
+    47.64,
+    47.89
+   ],
+   "GBps": 5.2,
+   "pct_dram": 2.7
+  },
+  {
+   "layer": "k/v_proj",
+   "N": 128,
+   "K": 896,
+   "M": 8,
+   "variant": "gemv_v3",
+   "us": [
+    5.47,
+    5.45,
+    5.71
+   ],
+   "GBps": 44.9,
+   "pct_dram": 23.8
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 1,
+   "variant": "colmajor_thread_per_col",
+   "us": [
+    51.14,
+    51.05,
+    52.83
+   ],
+   "GBps": 170.7,
+   "pct_dram": 90.5
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 1,
+   "variant": "cublas_fp16",
+   "us": [
+    64.11,
+    63.94,
+    68.49
+   ],
+   "GBps": 136.1,
+   "pct_dram": 72.2
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v3",
+   "us": [
+    49.41,
+    49.31,
+    49.86
+   ],
+   "GBps": 176.6,
+   "pct_dram": 93.7
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v0_naive",
+   "us": [
+    402.44,
+    402.22,
+    404.67
+   ],
+   "GBps": 21.7,
+   "pct_dram": 11.5
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v1_warp",
+   "us": [
+    49.63,
+    49.5,
+    50.05
+   ],
+   "GBps": 175.9,
+   "pct_dram": 93.3
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v2_vec",
+   "us": [
+    49.46,
+    49.43,
+    49.88
+   ],
+   "GBps": 176.5,
+   "pct_dram": 93.6
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 2,
+   "variant": "cublas_fp16",
+   "us": [
+    1792.13,
+    1791.56,
+    1795.98
+   ],
+   "GBps": 4.9,
+   "pct_dram": 2.6
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 2,
+   "variant": "gemv_v3",
+   "us": [
+    50.89,
+    50.75,
+    51.53
+   ],
+   "GBps": 171.7,
+   "pct_dram": 91.1
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 4,
+   "variant": "cublas_fp16",
+   "us": [
+    1794.51,
+    1790.84,
+    1795.84
+   ],
+   "GBps": 4.9,
+   "pct_dram": 2.6
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 4,
+   "variant": "gemv_v3",
+   "us": [
+    55.38,
+    55.29,
+    55.83
+   ],
+   "GBps": 158.2,
+   "pct_dram": 83.9
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 8,
+   "variant": "cublas_fp16",
+   "us": [
+    1791.59,
+    1791.0,
+    1796.79
+   ],
+   "GBps": 4.9,
+   "pct_dram": 2.6
+  },
+  {
+   "layer": "gate/up",
+   "N": 4864,
+   "K": 896,
+   "M": 8,
+   "variant": "gemv_v3",
+   "us": [
+    89.49,
+    89.44,
+    91.87
+   ],
+   "GBps": 98.4,
+   "pct_dram": 52.2
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "colmajor_thread_per_col",
+   "us": [
+    145.4,
+    145.31,
+    146.88
+   ],
+   "GBps": 60.0,
+   "pct_dram": 31.8
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "cublas_fp16",
+   "us": [
+    62.56,
+    61.73,
+    63.3
+   ],
+   "GBps": 139.5,
+   "pct_dram": 74.0
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "gemv_v3",
+   "us": [
+    49.07,
+    49.01,
+    49.58
+   ],
+   "GBps": 177.9,
+   "pct_dram": 94.4
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "gemv_v0_naive",
+   "us": [
+    414.94,
+    414.49,
+    417.48
+   ],
+   "GBps": 21.0,
+   "pct_dram": 11.2
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "gemv_v1_warp",
+   "us": [
+    50.72,
+    50.63,
+    51.52
+   ],
+   "GBps": 172.1,
+   "pct_dram": 91.3
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 1,
+   "variant": "gemv_v2_vec",
+   "us": [
+    49.25,
+    49.18,
+    49.61
+   ],
+   "GBps": 177.2,
+   "pct_dram": 94.0
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "cublas_fp16",
+   "us": [
+    1624.36,
+    1623.98,
+    1628.67
+   ],
+   "GBps": 5.4,
+   "pct_dram": 2.9
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 2,
+   "variant": "gemv_v3",
+   "us": [
+    49.87,
+    49.77,
+    50.44
+   ],
+   "GBps": 175.2,
+   "pct_dram": 93.0
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "cublas_fp16",
+   "us": [
+    1625.6,
+    1625.0,
+    1630.52
+   ],
+   "GBps": 5.4,
+   "pct_dram": 2.9
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 4,
+   "variant": "gemv_v3",
+   "us": [
+    53.74,
+    53.09,
+    54.27
+   ],
+   "GBps": 163.1,
+   "pct_dram": 86.5
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "cublas_fp16",
+   "us": [
+    1629.17,
+    1628.09,
+    1630.37
+   ],
+   "GBps": 5.4,
+   "pct_dram": 2.9
+  },
+  {
+   "layer": "down",
+   "N": 896,
+   "K": 4864,
+   "M": 8,
+   "variant": "gemv_v3",
+   "us": [
+    85.34,
+    85.1,
+    87.67
+   ],
+   "GBps": 103.2,
+   "pct_dram": 54.8
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "cublas_fp16",
+   "us": [
+    1883.23,
+    1867.03,
+    1901.17
+   ],
+   "GBps": 144.7,
+   "pct_dram": 76.8
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v3",
+   "us": [
+    1459.8,
+    1459.49,
+    1461.62
+   ],
+   "GBps": 186.7,
+   "pct_dram": 99.1
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v1_warp",
+   "us": [
+    1461.03,
+    1459.48,
+    1462.25
+   ],
+   "GBps": 186.6,
+   "pct_dram": 99.0
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 1,
+   "variant": "gemv_v2_vec",
+   "us": [
+    1460.12,
+    1459.55,
+    1461.86
+   ],
+   "GBps": 186.7,
+   "pct_dram": 99.0
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "cublas_fp16",
+   "us": [
+    50480.95,
+    50478.02,
+    50490.44
+   ],
+   "GBps": 5.4,
+   "pct_dram": 2.9
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 2,
+   "variant": "gemv_v3",
+   "us": [
+    1474.92,
+    1474.67,
+    1477.24
+   ],
+   "GBps": 185.0,
+   "pct_dram": 98.2
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "cublas_fp16",
+   "us": [
+    50593.34,
+    50588.68,
+    50597.61
+   ],
+   "GBps": 5.4,
+   "pct_dram": 2.9
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 4,
+   "variant": "gemv_v3",
+   "us": [
+    1621.47,
+    1620.26,
+    1628.54
+   ],
+   "GBps": 168.7,
+   "pct_dram": 89.5
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "cublas_fp16",
+   "us": [
+    50470.23,
+    50462.0,
+    50471.37
+   ],
+   "GBps": 5.4,
+   "pct_dram": 2.9
+  },
+  {
+   "layer": "lm_head",
+   "N": 151936,
+   "K": 896,
+   "M": 8,
+   "variant": "gemv_v3",
+   "us": [
+    2755.58,
+    2725.17,
+    2767.04
+   ],
+   "GBps": 99.7,
+   "pct_dram": 52.9
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "65",
+  "clocks.sm": "1455",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "49.22",
+  "memory.used": "76",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}

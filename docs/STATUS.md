@@ -40,4 +40,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 8 | Xong | `uv run pytest tests/test_kernels.py` (108 passed); `uv run python -m bench.bench_kernels` → RMSNorm 89,5–92,6%, softmax 3 lượt 83,6–89,6% ở shape lớn | Shape decode 1 hàng không đạt 80% (chặn bởi launch, 4,6 µs). Softmax online chậm hơn 3 lượt (ghi âm trong PERF.md). **Cho người làm:** đọc Milakov & Gimelshein |
 | 9 | Xong | `uv run pytest tests/test_scheduler.py` (paged = liền mạch với block 1/3/16/64; double free từng block; lãng phí ≤10% với chuỗi ~130 token); RMSNorm trong engine 53,4 → 65,6 tok/s | Lãng phí 10,8% với chuỗi ~70 token (ghi rõ điều kiện). **Cho người làm:** đọc bài PagedAttention, vẽ block table |
 | 10 | Một phần | Lỗi #3 sửa + test (`-k "lone or never or clamped or defensive"`); `bench.throughput` → CB **1,02×** tuần tự; loadgen continuous TTFT p99 0,76 s | **NOT DONE: N1 ≥3×** — chặn bởi cuBLAS fp16 M≥2 (HMMA không Tensor Core). Kế hoạch: GEMV dày khối 6 → đo lại ở cổng tuần 13. **Cho người làm:** đọc Orca |
-| 11–52 | Chưa bắt đầu | | |
+| 11 | Xong | `uv run pytest tests/test_gemv.py` (113 passed, khớp F.linear); bảng v0/col-major/v1/v2 trong docs/notes/gemv.md | **Cho người làm:** viết lại GEMV warp/hàng không nhìn (bài tập 1 guide khối 6) |
+| 12 | Xong | `uv run python -m bench.bench_gemv` → batch 1: gate/up 93,7%, down 94,4%, lm_head 99,1%, q/o 77%; nhanh hơn cuBLAS mọi shape; M=8 nhanh hơn cuBLAS 20×; ncu M=1 vs M=8 | k/v 128×896 chỉ 28% (chặn bởi độ trễ; split-K không giúp — ghi âm). M=8 chỉ 52–55% trần (issue-bound) |
+| 13–52 | Chưa bắt đầu | | |
