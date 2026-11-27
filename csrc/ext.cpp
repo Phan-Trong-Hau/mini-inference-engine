@@ -7,6 +7,8 @@ torch::Tensor reduce_sum(torch::Tensor x, int64_t version);
 torch::Tensor gemv(torch::Tensor x, torch::Tensor W, c10::optional<torch::Tensor> b,
                    int64_t version, int64_t split_k);
 torch::Tensor gemv_colmajor(torch::Tensor x, torch::Tensor Wt, c10::optional<torch::Tensor> b);
+torch::Tensor gemm(torch::Tensor x, torch::Tensor W, c10::optional<torch::Tensor> b,
+                   int64_t version, int64_t tile);
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("rmsnorm", &rmsnorm, "RMSNorm (fp16/fp32, tích luỹ fp32)");
@@ -14,4 +16,5 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("reduce_sum", &reduce_sum, "Tổng float32, version 0..4");
   m.def("gemv", &gemv, "y = x·Wᵀ + b, fp16, M ≤ 8; version 0..3; split_k 0 = tự chọn");
   m.def("gemv_colmajor", &gemv_colmajor, "GEMV với W chuyển vị [K, N] (đo coalescing)");
+  m.def("gemm", &gemm, "Y = X·Wᵀ + b, fp16, version 0..5; tile 0 tự chọn / 1 64² / 2 128²");
 }

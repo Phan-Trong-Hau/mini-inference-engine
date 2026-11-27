@@ -36,7 +36,7 @@ Giả định: 1 người, 12–15 giờ/tuần, 4 buổi × ~3 giờ, 52 tuần
 | Hiểu phần cứng | Roofline của máy từ microbenchmark tự viết: băng thông DRAM, L2, shared; FLOPS fp32/fp16; độ trễ từng tầng |
 | Kernel cơ bản | Reduction, softmax ≥80% băng thông DRAM đo được |
 | GEMV (decode) | ≥75% băng thông DRAM; nhanh hơn hoặc ngang cuBLAS ở batch 1 |
-| GEMM (prefill) | ≥70% tốc độ cuBLAS fp16 ở cỡ ma trận của model |
+| GEMM (prefill) | ~~≥70% tốc độ cuBLAS fp16~~ → ≥70% trần FFMA đo được ở shape lớn và ≥ cuBLAS fp32 (hiệu chỉnh khối 8, ADR-0004) |
 | Attention | Paged decode attention ≥60% băng thông đỉnh; prefill không tạo ma trận n×n |
 | Engine | Token khớp HF; continuous batching ≥3× tuần tự; p99 TPOT ≤100 ms (0.5B) |
 | CUDA Graphs | Giảm ≥30% thời gian bước decode ở batch 1 |
@@ -47,6 +47,10 @@ Giả định: 1 người, 12–15 giờ/tuần, 4 buổi × ~3 giờ, 52 tuần
 ### Hiệu chỉnh tuần 6 (từ [BASELINE.md](BASELINE.md))
 - Trần decode batch 1 đo được: 5,27 ms/token (188,5 GB/s). Hiện đạt 19 ms (MBU 28%), phần lớn là chi phí host.
 - cuBLAS fp16 với M ≥ 2 trên GTX 1650 chậm 33× so với M = 1 (đường HMMA không có Tensor Core thật). Mục tiêu “continuous batching ≥3× tuần tự” giữ nguyên nhưng **chỉ đạt được khi decode batch không đi qua cuBLAS fp16** (dùng linear fp32 cho batch > 1, hoặc GEMV dày tự viết ở khối 6). GEMV khối 6 thêm mục tiêu: batch 2–8 nhanh hơn cuBLAS fp16.
+
+### Hiệu chỉnh khối 8 (từ `results/gemm.json`, [ADR-0004](adr/0004-hieu-chinh-muc-tieu-gemm.md))
+- cuBLAS fp16 trên TU117 chỉ đạt 310–345 GFLOP/s (10% trần FFMA) ở mọi shape prefill: “≥70% cuBLAS fp16” được thoả ngay bởi bản tile ngây thơ, không đo gì. cuBLAS fp32 (SGEMM) đạt ~1 500 GFLOP/s (48%).
+- Mục tiêu mới: ≥70% trần FFMA (≥2 209 GFLOP/s) ở M ≥ 512, và không thua cuBLAS fp32 ở shape N ≥ 896. Kết quả: v3 72–75% (đạt), v5 HFMA2 92–102%; shape hẹp (M ≤ 256, N = 896; k/v N = 128) chưa đạt.
 
 ## 4. Lộ trình
 

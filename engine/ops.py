@@ -18,7 +18,8 @@ import torch
 ROOT = Path(__file__).resolve().parent.parent
 CSRC = ROOT / "csrc"
 SOURCES = [CSRC / "ext.cpp", CSRC / "kernels/rmsnorm.cu", CSRC / "kernels/softmax.cu",
-           CSRC / "kernels/reduce_op.cu", CSRC / "kernels/gemv.cu"]
+           CSRC / "kernels/reduce_op.cu", CSRC / "kernels/gemv.cu",
+           CSRC / "kernels/gemm.cu"]
 
 
 @cache
@@ -65,3 +66,9 @@ def gemv(x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None, versio
 def gemv_colmajor(x: torch.Tensor, wt: torch.Tensor, b: torch.Tensor | None = None
                   ) -> torch.Tensor:
     return _ext().gemv_colmajor(x, wt, b)
+
+
+def gemm(x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None, version: int = 4,
+         tile: int = 0) -> torch.Tensor:
+    """y = x·wᵀ + b, x [M, K] fp16, w [N, K] fp16; tích luỹ fp32 (v5: HFMA2 từng đoạn). Khối 8."""
+    return _ext().gemm(x, w, b, version, tile)

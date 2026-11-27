@@ -15,7 +15,11 @@ Trần đo được (khối 2): DRAM 188,5 GB/s, fp32 3 156 GFLOP/s, fp16x2 6 39
 | 2026-11-27 | 4fee8d6+khối 6 | GEMV fp16 v0 (một luồng/hàng) → v3 (warp/hàng, vector 16 B, split-K) | gate/up M=1: 402 µs (12%) | **49,4 µs (93,7%)**; cuBLAS 64,1 µs | coalesce + đủ warp; xem docs/notes/gemv.md | `uv run python -m bench.bench_gemv` |
 | 2026-11-27 | 4fee8d6+khối 6 | GEMV dày M=8 so với cuBLAS fp16 | cuBLAS gate M=8: 1 792 µs | **89,5 µs (20×)**, nhưng chỉ 52% trần | cuBLAS rơi HMMA; GEMV của ta bị chặn bởi lệnh (8 lần nạp x/đoạn W) | như trên |
 | 2026-11-27 | 4fee8d6+khối 6 | **Âm:** split-K cho k/v 128×896 | S=1: 4,77 µs | S=4: 4,43 µs (28%) | 229 KB: chặn bởi độ trễ, không phải số warp; lời giải là gộp qkv (khối 11) | như trên |
-Kết quả đầy đủ: `results/reduce.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
+| 2026-11-27 | cbb1edb+khối 8 | GEMM v1 (tile shared) → v2 (register 4×4) | gate/up M=512: 330 GFLOP/s (10%) | 1 412 (45%) | 16 FFMA mỗi 2 LDS thay vì 1; v1 chặn bởi LSU 89% | `uv run python -m bench.bench_gemm` |
+| 2026-11-27 | cbb1edb+khối 8 | v2 → v3 (8×8, nạp 16 B, ghi shared chuyển vị) | 1 412 | **2 271 (72%)**; cuBLAS fp32 1 506, fp16 311 | 0 xung đột ghi (v2: 2,31 M), FMA bận 81% | như trên |
+| 2026-11-27 | cbb1edb+khối 8 | **Âm:** v3 → v4 double buffering | 2 271 | 2 268 | đủ warp che độ trễ nạp; FMA đã là nút thắt | như trên |
+| 2026-11-27 | cbb1edb+khối 8 | v4 → v5 HFMA2 (tích fp16 từng đoạn 8, cộng fp32) | 2 268 | **3 079 (98% trần FFMA)** | 2 phép/lệnh; sai số trung bình 2,7× (3,9e-4) | như trên |
+Kết quả đầy đủ: `results/reduce.json`, `results/gemm.json`, `results/kernels_block4.json`, `results/gemv.json`. GPU khi đo kernel: 71 → 82 °C; cuối lượt xung 1365 MHz, throttle 0x4 (giới hạn công suất phần mềm, 48 W) — các dòng cuối (softmax lớn) có thể thấp hơn vài %.
 
 ## Engine
 

@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7 xong)
+## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7–8 xong)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -45,4 +45,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 13 (cổng) | Một phần | GEMV vào decode: `uv run python -m bench.throughput` → tuần tự 86,1 tok/s, CB 297,6 (**3,46×**, N1 đạt); `uv run pytest tests/test_engine_gpu.py`; `tools.gpu_agreement --custom-kernels` 15/16; `tools.profile_step` → docs/notes/giai-thich-tung-ms.md; ADR-0002, 0003; tag `v0.1` (local) | **Cho người làm (NOT DONE bởi máy):** buổi 3 “tự phỏng vấn: giải thích từng ms” — câu hỏi ở docs/notes/giai-thich-tung-ms.md mục 5. Còn nghẽn: prefill M>64 qua cuBLAS (ITL p99 1 s ở 4 req/s) |
 | 14 | Xong | `uv run pytest tests/test_server.py` (36 passed): client `openai` chính thức, SSE + `[DONE]`, 1 000 lần ngắt → 0 block rò, abort ≤ 1 bước, 400 (n, logprobs, tools, penalty, trường lạ, khoảng giá trị, prompt token ID), 404, 413 (cả chunked), 429 + Retry-After | **Cho người làm:** viết lại EngineWorker không nhìn (bài tập 1 guide khối 7) |
 | 15 | Xong | `sudo docker compose -f deploy/docker-compose.yml up -d` (Prometheus, Grafana, Jaeger, nvidia_gpu_exporter qua gắn thiết bị); `bench.http_load --rate 4` → 127,7 tok/s, TTFT p99 17,6 s; `docs/img/khoi7-dashboard.png`; request chậm nhất 45,2 s = queue 27,4 + prefill 0,36 + decode 17,5 s, giải thích trong guide khối 7 mục 5 | Bước prefill M > 64 qua cuBLAS fp16 → step p99 1,5 s (khối 9 sửa) |
-| 16–52 | Chưa bắt đầu | | |
+| 16 | Xong | `uv run pytest tests/test_gemm.py` (87 passed, cả shape lẻ/lệch căn); `uv run python -m bench.bench_gemm` → v0 24, v1 330, v2 1 412, v3 2 271 GFLOP/s (gate/up M=512); ncu: v1 LSU 89%, v2 2,31 M xung đột ghi shared, v3 FMA 81%, 0 xung đột (docs/notes/gemm.md) | **Cho người làm:** viết lại GEMM tiled + register tiling trong 45 phút (bài tập 1 guide khối 8) |
+| 17 | Xong (mục tiêu hiệu chỉnh) | v3 72–75% trần FFMA ở M ≥ 512 (1,5× cuBLAS fp32, 6,7× cuBLAS fp16); v5 HFMA2 92–102%; SASS không spill; ADR-0004 | v4 double buffering **âm** (= v3). **NOT DONE:** ≥ cuBLAS fp32 ở M ≤ 256 với N = 896 và k/v N = 128 (lưới ít block) |
+| 18–52 | Chưa bắt đầu | | |
