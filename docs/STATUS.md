@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13–15 xong)
+## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13–16 xong)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -61,5 +61,7 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 29 | Xong | `bench/quant_eval.py` (wikitext-2 test, 40 khúc × 1024, ppl + KL + top-1 vs fp16); `quant/awq.py`; 0.5B: INT8 ppl **−0,2%** (≤2% đạt), INT4 RTN +31,9%, AWQ+head INT8 +14,7%; `results/quant.json` | AWQ chưa chạy cho 3B (cần calibration từng layer). **Cho người làm:** đọc bài AWQ (Lin et al. 2023) mục 3 |
 | 30 | Xong | Ngân sách VRAM tính trước (docs/notes/vram-budget.md); `Qwen2.load_quantized` (lượng tử khi nạp); **3B INT4 chạy trong 4 GB**: 1 564 MiB (tính trước 1 563), 84 tok/s, ppl 11,39; ADR-0007; `uv run pytest tests/test_quant_model.py` | 3B INT8 không vừa (đúng như tính). KV INT8 không cần (dư ~1,5 GB) |
 | 31 | Xong | `csrc/kernels/sampling.cu`; `uv run pytest tests/test_sampling_gpu.py` (Philox khớp Python, chi-square 9 cấu hình cả V = 151 936, tái lập theo seed độc lập vị trí batch); nsys B=8: 86 → 10 sync + 14 (prefill); `bench.bench_sampling`: B=32 6,9–12,7× Python | B=1 chỉ 1,4–1,9× (một block/hàng = một SM). **Cho người làm:** bài tập 1 guide khối 15 |
-| 32 | Một phần | `GPUSampler` (pinned + event, 1 sync/bước decode); decode B=16 sampling 27,29 → 22,14 ms | **NOT DONE:** chồng chép kết quả với bước kế (cần lập lịch bất đồng bộ, xem guide khối 15 mục 6). Pinned cho đầu vào graph: âm, đã gỡ |
-| 33–52 | Chưa bắt đầu | | |
+| 32 | Một phần | `GPUSampler` (pinned + event, 1 sync/bước decode); decode B=16 sampling 27,29 → 22,14 ms | **NOT DONE:** chồng chép kết quả với bước kế (cần lập lịch bất đồng bộ, xem guide khối 15 mục 6). Pinned cho đầu vào graph: âm, đã gỡ. Lỗi bảo mật (rà soát): seed mặc định cố định giữa các lần khởi động → **đã sửa** khối 16 (`secrets.randbits`) |
+| 33 | Xong | `engine/prefix_cache.py` (radix tree theo block, LRU lá, refcount); `uv run pytest tests/test_prefix_cache.py` (stress pool 12 block + preempt + huỷ: bất biến ref mỗi bước); `bench.bench_sched --exp prefix`: TTFT p50 **−86%**, p99 −73% (trùng ≥ 85%) | Không COW (khớp ≤ ⌊(len−1)/16⌋ block — có lý do trong guide). **Cho người làm:** đọc bài SGLang (RadixAttention) mục 3 |
+| 34 | Xong | Chunked prefill (đầu ra giống hệt, ngân sách 7/16/50); `--exp chunked`: chat ITL p99 0,871 → **0,143 s**; chính sách fcfs/priority/fair: light đạt SLO 25% → **100%**, goodput 130 → 151 tok/s | Chunk nhỏ làm TTFT prompt dài tăng 0,9 → 2,8 s (đánh đổi, ghi rõ) |
+| 35–52 | Chưa bắt đầu | | |

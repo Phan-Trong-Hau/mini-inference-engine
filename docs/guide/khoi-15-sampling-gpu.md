@@ -111,6 +111,7 @@ H2D 5 mảng tham số + D2H B token: pageable 33,5 µs, pinned 30,4 µs (B = 1)
 3. **Chỉ số bản sao u32 vs u64**: bản r bắt đầu ở phần tử u64 thứ 256r = u32 thứ 512r.
 4. **Test rút 20 000 mẫu × V = 151 936** cần 12 GB logits → OOM; rút theo lô ≤ 256 MiB, offset nối tiếp.
 5. **nsys dưới sudo**: `HF_HOME` của root không đọc được token → `sudo env HF_HOME=$HOME/.cache/huggingface HF_HUB_OFFLINE=1 ...`; sau đó `sudo chown -R $USER build results`.
+7. **Seed mặc định đoán được (rà soát bảo mật)**: bản đầu rút seed cho request không có seed từ `torch.Generator().manual_seed(0x5EED)` → sau mỗi lần khởi động lại server, request thứ i luôn nhận cùng seed → đầu ra lấy mẫu của mọi người dùng phát lại được. Sửa: `secrets.randbits(62)`; seed tường minh vẫn tái lập (`test_unseeded_requests_get_unpredictable_seeds`).
 6. Hai lượt đo chạy chồng trên một GPU (một lệnh nền chưa kết thúc) → số B = 1 nhảy 10×. Luôn kiểm `nvidia-smi --query-compute-apps` trước khi đo.
 
 ## 8. Bài tập cho bạn

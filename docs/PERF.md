@@ -56,4 +56,7 @@ Kết quả đầy đủ: `results/qgemv.json`, `results/triton.json`, `results/
 | 2026-11-27 | khối 15 | **Âm:** nạp float4 trong kernel sampling | top-k 797 µs | 731 µs (≈ nhiễu) | không phải độ trễ nạp | như trên |
 | 2026-11-27 | khối 15 | Sampling GPU trong engine (decode, temp 0,8/top_p 0,9) | B=1 6,68 ms; B=16 27,29 ms; 86 sync/9 bước (B=8) | **6,51 (−2,5%)**; **22,14 ms (−19%)**; 1 sync/bước decode | | `bench.bench_sampling`; `nsys ... tools.nsys_step --batch 8 --sample [--no-gpu-sampling]` |
 | 2026-11-27 | khối 15 | **Âm (đã gỡ):** đầu vào CUDA Graph qua bộ đệm pinned | 14 sync, H2D pageable 33,5 µs | 14 sync, 30,4 µs | mảng vài chục byte | như trên |
+| 2026-11-27 | khối 16 | Prefix cache radix tree (system prompt ~900 token chung, 2 req/s) | TTFT p50 0,304 s, p99 0,793 s; 28 887 token prefill | **0,044 s (−86%), 0,217 s (−73%)**; 2 599 token | dùng lại KV block đầy, refcount | `uv run python -m bench.bench_sched --exp prefix` |
+| 2026-11-27 | khối 16 | Chunked prefill 256 token/bước (prompt 3 000 token chen 8 luồng chat) | chat ITL p99 0,871 s, TPOT p99 0,043 | **0,143 s (−84%)**, 0,051; TTFT prompt dài 0,90 → 2,76 s (giá phải trả) | xen prefill với decode | `bench.bench_sched --exp chunked` |
+| 2026-11-27 | khối 16 | Chính sách fair / priority khi quá tải (10 + 1 req/s) | fcfs: goodput 130,2 tok/s, light đạt SLO 25% | fair 150,2 / priority 150,9 tok/s, light **100%** | client nhỏ không chờ hàng đợi của client lớn | `bench.bench_sched --exp policy` |
 

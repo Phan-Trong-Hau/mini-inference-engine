@@ -166,3 +166,16 @@ def test_engine_gpu_sampling_seeded_reproducible():
     greedy = eng.generate([p], SamplingParams(max_tokens=24, ignore_eos=True))[0].output_ids
     assert greedy != a  # có lấy mẫu thật
     del eng
+
+
+def test_unseeded_requests_get_unpredictable_seeds(make_engine):
+    """Rà soát bảo mật: seed của request không có seed phải khác giữa các engine (các lần khởi
+    động server); seed tường minh vẫn tái lập."""
+    from engine.sampling import SamplingParams
+
+    a, b = make_engine(), make_engine()
+    sa = [a.add_request([1, 2, 3], SamplingParams(temperature=1.0)).gpu_seed for _ in range(4)]
+    sb = [b.add_request([1, 2, 3], SamplingParams(temperature=1.0)).gpu_seed for _ in range(4)]
+    assert sa != sb and len(set(sa)) == 4
+    assert a.add_request([1], SamplingParams(seed=5)).gpu_seed == 5
+    assert b.add_request([1], SamplingParams(seed=5)).gpu_seed == 5

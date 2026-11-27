@@ -12,6 +12,7 @@ Mỗi lần `step()`:
 from __future__ import annotations
 
 import itertools
+import secrets
 import time
 from collections import deque
 from dataclasses import dataclass, field
@@ -53,6 +54,10 @@ class Sequence:
     decoder: IncrementalDecoder | None = None
     stopper: StopChecker | None = None
     gpu_seed: int = 0
+    priority: int = 0  # nhỏ hơn = ưu tiên hơn (policy "priority")
+    client: str = ""  # policy "fair": chia lượt theo client
+    n_sched: int = 0  # số token mới được lập lịch ở bước hiện tại
+    cached_tokens: int = 0  # số token prompt lấy từ prefix cache (lần nhận đầu)
 
     @property
     def text(self) -> str:
@@ -92,6 +97,9 @@ class EngineConfig:
     use_custom_attn: bool = True  # attention tự viết đọc pool paged (khối 10, cắm ở khối 11)
     use_fused: bool = True  # kernel gộp qkv/RoPE+KV/residual+norm/SiLU×up (khối 11)
     use_gpu_sampling: bool = True  # sampling cả batch bằng một kernel, Philox theo seed (khối 15)
+    enable_prefix_cache: bool = False  # radix tree dùng lại KV của tiền tố chung (khối 16)
+    chunked_prefill: bool = False  # cắt prompt dài thành khúc trong ngân sách token/bước (khối 16)
+    policy: str = "fcfs"  # "fcfs" | "priority" | "fair" (công bằng theo client) — khối 16
 
 
 class GPUSampler:
@@ -168,7 +176,14 @@ class LLMEngine:
         self.gpu_sampler = None
         if ec.use_gpu_sampling and self.model.device.type == "cuda" and self.model.custom_rmsnorm:
             self.gpu_sampler = GPUSampler(ec.max_batch, self.model.device)
-        self._seed_rng = torch.Generator().manual_seed(0x5EED)
+        if ec.policy not in ("fcfs", "priority", "fair"):
+            raise ValueError(f"policy không hợp lệ: {ec.policy}")
+        self.prefix_cache = None
+        if ec.enable_prefix_cache:
+            from engine.prefix_cache import RadixPrefixCache
+
+            self.prefix_cache = RadixPrefixCache(self.kv.allocator, ec.block_size)
+        self.client_service: dict[str, int] = {}  # token đã phục vụ theo client (policy fair)
         self.waiting: deque[Sequence] = deque()
         self.running: list[Sequence] = []
         self._ids = itertools.count()
@@ -177,7 +192,7 @@ class LLMEngine:
 
     # ---------- API ----------
     def add_request(self, prompt_ids: list[int], params: SamplingParams,
-                    req_id: str | None = None) -> Sequence:
+                    req_id: str | None = None, priority: int = 0, client: str = "") -> Sequence:
         if not prompt_ids:
             raise ValueError("prompt rỗng")
         # Lỗi bảo mật #2: ID ngoài [0, vocab) làm embedding đọc ngoài biên → lỗi CUDA
@@ -193,11 +208,13 @@ class LLMEngine:
         seq = Sequence(req_id or f"req-{next(self._ids)}", list(prompt_ids), params)
         if params.seed is not None:
             seq.generator = torch.Generator(device=self.model.device).manual_seed(params.seed)
-        # seed cho sampler GPU (khối 15): của request, hoặc rút ngẫu nhiên (không tái lập)
-        seq.gpu_seed = (params.seed if params.seed is not None
-                        else int(torch.randint(0, 2**62, (1,), generator=self._seed_rng)))
+        # seed cho sampler GPU (khối 15): của request (tái lập), hoặc từ nguồn ngẫu nhiên an toàn.
+        # KHÔNG dùng generator seed cố định: chuỗi seed sẽ giống hệt sau mỗi lần khởi động lại
+        # server → đầu ra "ngẫu nhiên" của mọi người dùng đoán/phát lại được (rà soát bảo mật).
+        seq.gpu_seed = params.seed if params.seed is not None else secrets.randbits(62)
         seq.decoder = IncrementalDecoder(self.tokenizer)
         seq.stopper = StopChecker(params.stop)
+        seq.priority, seq.client = priority, client
         self.waiting.append(seq)
         return seq
 
@@ -225,13 +242,21 @@ class LLMEngine:
         self.kv.allocator.free(seq.block_table)
         seq.block_table = []
 
+    def _cache_insert(self, seq: Sequence) -> None:
+        if self.prefix_cache is not None and seq.block_table:
+            self.prefix_cache.insert(seq.all_ids[:seq.num_computed], seq.block_table)
+
     def _finish(self, seq: Sequence, reason: str) -> None:
         seq.status = Status.FINISHED
         seq.finish_reason = reason
+        if reason != "abort":
+            self._cache_insert(seq)  # cả phần đã sinh: lượt hội thoại sau dùng lại
         self._free(seq)
 
     def _preempt(self, seq: Sequence) -> None:
-        """Recompute: bỏ toàn bộ KV, lần sau prefill lại prompt + phần đã sinh."""
+        """Recompute: bỏ toàn bộ KV, lần sau prefill lại prompt + phần đã sinh. Với prefix cache:
+        đưa phần đã tính vào cây trước — lần nhận lại khớp được (không phải tính lại từ đầu)."""
+        self._cache_insert(seq)
         self._free(seq)
         seq.num_computed = 0
         seq.status = Status.WAITING
@@ -240,13 +265,44 @@ class LLMEngine:
         self.running.remove(seq)
         self.waiting.appendleft(seq)
 
+    def _alloc(self, n: int) -> list[int] | None:
+        a = self.kv.allocator
+        if not a.can_allocate(n) and self.prefix_cache is not None:
+            self.prefix_cache.evict(n - a.num_free)  # đuổi lá LRU không ai dùng
+        return a.allocate(n) if a.can_allocate(n) else None
+
     def _grow(self, seq: Sequence, num_tokens: int) -> bool:
         need = blocks_needed(num_tokens, self.ec.block_size) - len(seq.block_table)
         if need <= 0:
             return True
-        if not self.kv.allocator.can_allocate(need):
+        got = self._alloc(need)
+        if got is None:
             return False
-        seq.block_table += self.kv.allocator.allocate(need)
+        seq.block_table += got
+        return True
+
+    def _order_key(self, s: Sequence):
+        """Thứ tự phục vụ theo chính sách (nhỏ = trước). Dùng cho cả hàng đợi lẫn chọn nạn nhân
+        preempt (nạn nhân = lớn nhất)."""
+        if self.ec.policy == "priority":
+            return (s.priority, s.arrival)
+        if self.ec.policy == "fair":
+            return (self.client_service.get(s.client, 0), s.arrival)
+        return (s.arrival,)
+
+    def _pool_empty(self) -> bool:
+        a = self.kv.allocator
+        cached = self.prefix_cache.evictable() if self.prefix_cache is not None else 0
+        return a.num_free + cached >= a.num_blocks
+
+    def _admit(self, s: Sequence) -> bool:
+        """Nhận chuỗi đang chờ: khớp prefix cache (lần đầu hoặc sau preempt)."""
+        if self.prefix_cache is not None and s.num_computed == 0 and not s.block_table:
+            got = self.prefix_cache.match(s.all_ids)
+            s.block_table = got
+            s.num_computed = len(got) * self.ec.block_size
+            if s.first_scheduled is None:
+                s.cached_tokens = s.num_computed
         return True
 
     def _schedule(self) -> list[Sequence]:
@@ -256,53 +312,70 @@ class LLMEngine:
         for s in [s for s in self.waiting if s.aborted]:
             self.waiting.remove(s)
             s.status, s.finish_reason = Status.FINISHED, "abort"
+            if s.block_table:
+                self._free(s)
 
-        # decode: mỗi chuỗi cần chỗ cho 1 token nữa; ưu tiên chuỗi đến trước
-        self.running.sort(key=lambda s: s.arrival)
+        ec = self.ec
+        budget = ec.max_batched_tokens
+        # 1. chuỗi đang chạy: decode (1 token) hoặc tiếp tục prefill dở (chunked)
+        self.running.sort(key=self._order_key)
         preempted = False
         i = 0
         while i < len(self.running):
             s = self.running[i]
-            if self._grow(s, s.total_len):
+            remaining = s.total_len - s.num_computed
+            n = remaining
+            if remaining > 1 and ec.chunked_prefill:
+                n = max(0, min(remaining, budget))
+            if n == 0:  # hết ngân sách: prefill dở chờ bước sau (không cần thêm block)
+                s.n_sched = 0
+                i += 1
+                continue
+            if self._grow(s, s.num_computed + n):
+                s.n_sched = n
+                if ec.chunked_prefill:  # chunked: ngân sách tính MỌI token của bước (cả decode);
+                    budget -= n         # không chunked: như Q2, ngân sách chỉ cho prefill mới
                 i += 1
                 continue
             if len(self.running) == 1:
-                # Lỗi #3 (phần 2), phòng thủ: đứng một mình mà vẫn không đủ block (không xảy ra
-                # nếu bất biến max_model_len ≤ dung lượng đúng) → kết thúc thay vì preempt mãi.
+                # Lỗi #3 (phần 2), phòng thủ: đứng một mình mà vẫn không đủ block → kết thúc.
                 self.running.remove(s)
                 self._finish(s, "length")
                 continue
-            victim = self.running[-1]  # LIFO: chuỗi đến sau cùng
+            victim = self.running[-1]  # thứ tự chính sách: phục vụ sau cùng
             self._preempt(victim)
             preempted = True
             if victim is s:
-                continue  # chính nó bị đẩy ra; i giữ nguyên
-        # Chống thrashing: bước nào vừa phải preempt thì không nhận thêm chuỗi (kể cả chuỗi
-        # vừa bị đẩy ra) — nếu không, nạn nhân được nhận lại ngay, chiếm lại block, và bước
-        # sau lại bị đẩy ra: mỗi bước prefill lại một lần.
-        if preempted:
-            return self.running
-        # prefill: nhận request mới
-        budget = self.ec.max_batched_tokens
-        while self.waiting and len(self.running) < self.ec.max_batch:
-            s = self.waiting[0]
-            n = s.total_len
-            if n > budget and budget < self.ec.max_batched_tokens:
-                break  # để bước sau; chuỗi rất dài vẫn được nhận khi đứng một mình
-            if not self._grow(s, n):
-                if not self.running and self.kv.allocator.num_free == self.kv.allocator.num_blocks:
-                    # pool trống hoàn toàn mà vẫn không vừa: không bao giờ vừa → kết thúc
-                    self.waiting.popleft()
-                    s.status, s.finish_reason = Status.FINISHED, "length"
-                    continue
-                break
-            self.waiting.popleft()
-            s.status = Status.RUNNING
-            if s.first_scheduled is None:
-                s.first_scheduled = time.perf_counter()
-            self.running.append(s)
-            budget -= n
-        return self.running
+                continue
+        # Chống thrashing: bước nào vừa phải preempt thì không nhận thêm chuỗi.
+        if not preempted:
+            # 2. nhận request mới theo chính sách
+            if ec.policy != "fcfs" and len(self.waiting) > 1:
+                self.waiting = deque(sorted(self.waiting, key=self._order_key))
+            while self.waiting and len(self.running) < ec.max_batch and budget > 0:
+                s = self.waiting[0]
+                self._admit(s)
+                remaining = s.total_len - s.num_computed
+                n = remaining
+                if ec.chunked_prefill:
+                    n = min(remaining, budget)
+                elif n > budget and budget < ec.max_batched_tokens:
+                    break  # để bước sau; chuỗi rất dài vẫn được nhận khi đứng một mình
+                if not self._grow(s, s.num_computed + n):
+                    if not self.running and self._pool_empty():
+                        self.waiting.popleft()  # không bao giờ vừa → kết thúc
+                        self._free(s)
+                        s.status, s.finish_reason = Status.FINISHED, "length"
+                        continue
+                    break
+                self.waiting.popleft()
+                s.status = Status.RUNNING
+                if s.first_scheduled is None:
+                    s.first_scheduled = time.perf_counter()
+                s.n_sched = n
+                self.running.append(s)
+                budget -= n
+        return [s for s in self.running if s.n_sched > 0]
 
     def _sample_all(self, batch: list[Sequence], logits: torch.Tensor) -> list[int]:
         """Greedy của cả batch: MỘT argmax + MỘT lần chép về CPU (bẫy weeks/Q2.md tuần 18: mỗi
@@ -339,7 +412,7 @@ class LLMEngine:
         used = sum(s.total_len for s in batch)
         self.stats["slots_used_sum"] += used
         self.stats["slots_alloc_sum"] += sum(len(s.block_table) for s in batch) * self.ec.block_size
-        decode_only = all(s.num_computed == s.total_len - 1 for s in batch)
+        decode_only = all(s.n_sched == 1 and s.num_computed == s.total_len - 1 for s in batch)
         if (decode_only and self.graphs is not None
                 and self.graphs.can_run(len(batch), max(s.total_len for s in batch))):
             self.stats["decode_tokens"] += len(batch)
@@ -347,11 +420,12 @@ class LLMEngine:
         else:
             ids, pos, meta_in = [], [], []
             for s in batch:
-                new = s.all_ids[s.num_computed:]
+                end = s.num_computed + s.n_sched
+                new = s.all_ids[s.num_computed:end]
                 ids += new
-                pos += range(s.num_computed, s.total_len)
-                meta_in.append((len(new), s.total_len, s.block_table))
-                if s.num_computed == 0:
+                pos += range(s.num_computed, end)
+                meta_in.append((len(new), end, s.block_table))
+                if s.num_computed < len(s.prompt_ids):
                     self.stats["prefill_tokens"] += len(new)
                 else:
                     self.stats["decode_tokens"] += len(new)
@@ -359,17 +433,28 @@ class LLMEngine:
             meta = build(meta_in, self.ec.block_size, dev)
             logits = self.model.forward(torch.tensor(ids, device=dev),
                                         torch.tensor(pos, device=dev), meta, self.kv.k, self.kv.v)
+        # Chunked prefill: chuỗi chưa tính xong prompt ở bước này → không lấy mẫu (logits của
+        # token giữa prompt vô nghĩa), chỉ tiến num_computed.
+        done = [i for i, s in enumerate(batch) if s.num_computed + s.n_sched == s.total_len]
+        for s in batch:
+            s.num_computed += s.n_sched
+            if self.ec.policy == "fair":
+                self.client_service[s.client] = self.client_service.get(s.client, 0) + s.n_sched
+            if s.n_sched > 1:
+                self._cache_insert(s)  # prefix vừa tính xong dùng được ngay cho request khác
+        batch = [batch[i] for i in done]
+        if len(done) != logits.shape[0]:
+            logits = logits[torch.tensor(done, device=logits.device)] if done else logits[:0]
         if nv:
             torch.cuda.nvtx.range_pop()
             torch.cuda.nvtx.range_push("sample")
-        toks = self._sample_all(batch, logits)
+        toks = self._sample_all(batch, logits) if batch else []
         if nv:
             torch.cuda.nvtx.range_pop()
         now = time.perf_counter()
         self.stats["steps"] += 1
         outs = []
         for s, tok in zip(list(batch), toks):
-            s.num_computed = s.total_len
             s.output_ids.append(tok)
             if s.first_token_time is None:
                 s.first_token_time = now

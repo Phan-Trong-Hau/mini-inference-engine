@@ -42,6 +42,7 @@ Mở [docs/guide/README.md](guide/README.md) rồi đọc **lần lượt từ k
 | 15 | [Khối 13: Kernel lượng tử hoá](guide/khoi-13-kernel-luong-tu.md) | [ADR-0007](adr/0007-luong-tu-hoa.md) |
 | 16 | [Khối 14: Model lượng tử hoá](guide/khoi-14-model-luong-tu.md) | [notes/vram-budget](notes/vram-budget.md) |
 | 17 | [Khối 15: Sampling trên GPU, điểm đồng bộ](guide/khoi-15-sampling-gpu.md) | |
+| 18 | [Khối 16: Prefix cache, chunked prefill, chính sách](guide/khoi-16-prefix-cache-chunked-scheduler.md) | |
 | … | Các khối tiếp theo được thêm vào [docs/guide/README.md](guide/README.md) khi làm xong | |
 
 **Mẹo:** khối 2 (roofline) là chìa khoá cho mọi khối sau. Hầu hết câu “vì sao nhanh, vì sao chậm” đều được trả lời bằng cách đặt con số lên roofline. Đọc khối 2 thật kỹ.

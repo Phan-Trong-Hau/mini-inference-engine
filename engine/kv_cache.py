@@ -14,6 +14,9 @@ class BlockAllocator:
         self.num_blocks = num_blocks
         self._free = list(range(num_blocks - 1, -1, -1))  # pop() trả block nhỏ nhất trước
         self._is_free = [True] * num_blocks
+        # Khối 16: đếm tham chiếu. Một block có thể thuộc nhiều chuỗi (prefix chung) + cây prefix
+        # cache. allocate → ref 1; incref khi chia sẻ; free = giảm ref, về pool khi ref = 0.
+        self.ref = [0] * num_blocks
 
     @property
     def num_free(self) -> int:
@@ -28,7 +31,14 @@ class BlockAllocator:
         out = [self._free.pop() for _ in range(n)]
         for b in out:
             self._is_free[b] = False
+            self.ref[b] = 1
         return out
+
+    def incref(self, blocks: list[int]) -> None:
+        for b in blocks:
+            if not 0 <= b < self.num_blocks or self._is_free[b]:
+                raise RuntimeError(f"incref block {b} không đang được dùng")
+            self.ref[b] += 1
 
     def free(self, blocks: list[int]) -> None:
         """Trả block về pool. Kiểm TỪNG block (không chỉ đếm): trả hai lần, trả block ngoài
@@ -42,8 +52,10 @@ class BlockAllocator:
                 raise RuntimeError(f"giải phóng block {b} hai lần")
             seen.add(b)
         for b in reversed(blocks):
-            self._is_free[b] = True
-            self._free.append(b)
+            self.ref[b] -= 1
+            if self.ref[b] == 0:  # chỉ trả về pool khi không còn ai tham chiếu
+                self._is_free[b] = True
+                self._free.append(b)
 
 
 def blocks_needed(num_tokens: int, block_size: int) -> int:
