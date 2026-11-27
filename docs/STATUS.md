@@ -22,8 +22,8 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 
 | # | Lỗi | Hậu quả | Sửa ở |
 |---|---|---|---|
-| 1 | `render_chat` nối chuỗi rồi encode, nên nội dung chứa `<|im_start|>` thành token đặc biệt thật | Người dùng giả vai system/assistant | Khối 3, tuần 5 |
-| 2 | `add_request` không kiểm ID token nằm trong `[0, vocab_size)` | ID sai làm lỗi CUDA, sập cả tiến trình phục vụ mọi người | Khối 3, tuần 5 |
+| 1 (**đã sửa** khối 3) | `render_chat` nối chuỗi rồi encode, nên nội dung chứa `<|im_start|>` thành token đặc biệt thật | Người dùng giả vai system/assistant | Khối 3, tuần 5 |
+| 2 (**đã sửa** khối 3) | `add_request` không kiểm ID token nằm trong `[0, vocab_size)` | ID sai làm lỗi CUDA, sập cả tiến trình phục vụ mọi người | Khối 3, tuần 5 |
 | 3 | Chuỗi đứng một mình cần nhiều block hơn pool bị preempt mãi; max_model_len không kẹp theo dung lượng KV | Scheduler kẹt vòng lặp vô hạn | Khối 5, tuần 10 |
 
 ## Theo tuần
@@ -34,4 +34,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 2 | Xong | `uv run pytest tests/test_correctness.py` → 9 passed; logits lệch ≤1,85e-5 trên 4 prompt; `uv run python -m tools.compare_layers` | **Cho người làm:** tự giải thích từng dòng engine/model.py (bài tập 1, 3) |
 | 3 | Xong | ADR-0001; `build/bench/device_query`; `compute-sanitizer build/bench/vector_add 1000003` → 0 lỗi; SASS trong docs/notes/gpu-basics.md | **Cho người làm:** đọc PMPP ch. 1–5; tự trả lời “SM, warp scheduler, vì sao 32 luồng cùng lệnh” không nhìn ghi chú |
 | 4 | Xong | `make -C csrc && uv run python -m bench.roofline` → DRAM 188,5 GB/s, L2 381, fp32 3 156 GFLOP/s, fp16x2 6 390; độ trễ L1/L2/DRAM 40/207/460 chu kỳ; docs/notes/roofline.md + .png | **Cho người làm:** đọc Jia et al. (Turing T4 microbenchmark), Williams “Roofline”; bài tập guide khối 2 |
-| 5–52 | Chưa bắt đầu | | |
+| 5 | Xong | `uv run pytest tests/test_generation.py tests/test_tokenizer.py` (nocache = KV liền mạch = engine; chi-square top-k/top-p; injection; ID ngoài vocab); `uv run python -m bench.kv_scaling` → 128,7 s vs 4,83 s cho 256 token | Lỗi #1, #2 đã sửa kèm test. **Cho người làm:** bài tập guide khối 3 |
+| 6 | Xong | `uv run python -m bench.loadgen --mode sequential/static ...` → docs/BASELINE.md: tuần tự 45,2 tok/s, TPOT 19 ms (MBU 28%); batch tĩnh 19,7 tok/s; GPU fp16 khớp HF 16/16 | Phát hiện cuBLAS fp16 M≥2 chậm 33× (không Tensor Core) → mục tiêu ≥3× của khối 5 phụ thuộc cách xử lý. **Cho người làm:** đọc Gil Tene “How NOT to Measure Latency” |
+| 7–52 | Chưa bắt đầu | | |

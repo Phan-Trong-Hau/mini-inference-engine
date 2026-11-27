@@ -44,6 +44,10 @@ Giả định: 1 người, 12–15 giờ/tuần, 4 buổi × ~3 giờ, 52 tuần
 | Phục vụ | 429 khi quá tải, không OOM; soak 8 giờ bộ nhớ phẳng |
 | Phỏng vấn | Viết lại không nhìn tài liệu: reduction, softmax, GEMV, GEMM tiled trong 45 phút mỗi bài |
 
+### Hiệu chỉnh tuần 6 (từ [BASELINE.md](BASELINE.md))
+- Trần decode batch 1 đo được: 5,27 ms/token (188,5 GB/s). Hiện đạt 19 ms (MBU 28%), phần lớn là chi phí host.
+- cuBLAS fp16 với M ≥ 2 trên GTX 1650 chậm 33× so với M = 1 (đường HMMA không có Tensor Core thật). Mục tiêu “continuous batching ≥3× tuần tự” giữ nguyên nhưng **chỉ đạt được khi decode batch không đi qua cuBLAS fp16** (dùng linear fp32 cho batch > 1, hoặc GEMV dày tự viết ở khối 6). GEMV khối 6 thêm mục tiêu: batch 2–8 nhanh hơn cuBLAS fp16.
+
 ## 4. Lộ trình
 
 ### Quý 1: Nền móng (tuần 1–13)

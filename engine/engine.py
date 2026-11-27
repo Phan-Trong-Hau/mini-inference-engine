@@ -23,7 +23,7 @@ from engine.config import ModelConfig, model_dir
 from engine.kv_cache import KVCache, blocks_needed
 from engine.model import AttnMeta, Qwen2
 from engine.sampling import SamplingParams, sample
-from engine.tokenizer import ChatTokenizer, IncrementalDecoder
+from engine.tokenizer import ChatTokenizer, IncrementalDecoder, StopChecker
 
 
 class Status(Enum):
@@ -51,7 +51,11 @@ class Sequence:
     token_times: list[float] = field(default_factory=list)
     generator: torch.Generator | None = None
     decoder: IncrementalDecoder | None = None
-    text: str = ""
+    stopper: StopChecker | None = None
+
+    @property
+    def text(self) -> str:
+        return self.stopper.text if self.stopper else ""
 
     @property
     def all_ids(self) -> list[int]:
@@ -103,6 +107,12 @@ class LLMEngine:
                     req_id: str | None = None) -> Sequence:
         if not prompt_ids:
             raise ValueError("prompt rỗng")
+        # Lỗi bảo mật #2: ID ngoài [0, vocab) làm embedding đọc ngoài biên → lỗi CUDA
+        # "device-side assert", hỏng context CUDA và sập tiến trình phục vụ mọi người.
+        v = self.cfg.vocab_size
+        for t in prompt_ids:
+            if type(t) is not int or not 0 <= t < v:  # bool là int con: loại luôn
+                raise ValueError(f"token ID không hợp lệ: {t!r} (phải là int trong [0, {v}))")
         if len(prompt_ids) >= self.ec.max_model_len:
             raise ValueError(f"prompt dài {len(prompt_ids)} ≥ max_model_len {self.ec.max_model_len}")
         need = blocks_needed(len(prompt_ids) + 1, self.ec.block_size)
@@ -112,6 +122,7 @@ class LLMEngine:
         if params.seed is not None:
             seq.generator = torch.Generator(device=self.model.device).manual_seed(params.seed)
         seq.decoder = IncrementalDecoder(self.tokenizer)
+        seq.stopper = StopChecker(params.stop)
         self.waiting.append(seq)
         return seq
 
@@ -229,20 +240,15 @@ class LLMEngine:
             if not s.params.ignore_eos and tok in self.cfg.eos_token_ids:
                 reason = "stop"
             else:
-                piece = s.decoder.push(tok)
-                s.text += piece
-                for st in s.params.stop:
-                    k = s.text.find(st)
-                    if k != -1:
-                        cut = len(s.text) - k
-                        piece = piece[:-cut] if cut <= len(piece) else ""
-                        s.text = s.text[:k]
-                        reason = "stop"
-                        break
+                piece, hit = s.stopper.push(s.decoder.push(tok))
+                if hit:
+                    reason = "stop"
             if reason is None and len(s.output_ids) >= s.params.max_tokens:
                 reason = "length"
             if reason is None and s.total_len >= self.ec.max_model_len:
                 reason = "length"
+            if reason is not None and not s.stopper.stopped:
+                piece += s.stopper.flush()  # dừng vì EOS/length: gửi nốt phần đang giữ lại
             if reason:
                 self.running.remove(s)
                 self._finish(s, reason)

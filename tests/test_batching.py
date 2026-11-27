@@ -5,7 +5,7 @@ from tests.conftest import PROMPTS
 
 
 def ids(eng, p):
-    return eng.tokenizer.encode(eng.tokenizer.render_chat([{"role": "user", "content": p}]))
+    return eng.tokenizer.encode_chat([{"role": "user", "content": p}])
 
 
 def solo(make_engine, prompts, params):

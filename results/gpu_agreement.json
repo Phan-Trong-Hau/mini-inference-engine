@@ -1,0 +1,146 @@
+{
+ "env": {
+  "commit": "ec15b6a-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "52952, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 1092 MiB"
+ },
+ "n": 16,
+ "tokens": 32,
+ "full_match_frac": 1.0,
+ "prefix_match_mean": 23.9375,
+ "prefix_match_min": 7,
+ "argmax_prefill_frac": 1.0,
+ "logits_maxabs_max": 0.04942655563354492,
+ "rows": [
+  {
+   "q": "Thủ đô của Việt Nam là gì?",
+   "prefix_match": 11,
+   "len_ref": 11,
+   "len_got": 11,
+   "full": true,
+   "logits_maxabs": 0.035282135009765625
+  },
+  {
+   "q": "Write a haiku about GPUs.",
+   "prefix_match": 16,
+   "len_ref": 16,
+   "len_got": 16,
+   "full": true,
+   "logits_maxabs": 0.043453216552734375
+  },
+  {
+   "q": "1, 2, 3, 4, 5,",
+   "prefix_match": 26,
+   "len_ref": 26,
+   "len_got": 26,
+   "full": true,
+   "logits_maxabs": 0.04942655563354492
+  },
+  {
+   "q": "Explain KV cache in one sentence.",
+   "prefix_match": 20,
+   "len_ref": 20,
+   "len_got": 20,
+   "full": true,
+   "logits_maxabs": 0.02811288833618164
+  },
+  {
+   "q": "What is 17 * 23?",
+   "prefix_match": 13,
+   "len_ref": 13,
+   "len_got": 13,
+   "full": true,
+   "logits_maxabs": 0.04043769836425781
+  },
+  {
+   "q": "Kể tên 3 món ăn Huế.",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.030550479888916016
+  },
+  {
+   "q": "Translate 'good morning' to French.",
+   "prefix_match": 11,
+   "len_ref": 11,
+   "len_got": 11,
+   "full": true,
+   "logits_maxabs": 0.04720282554626465
+  },
+  {
+   "q": "Why is the sky blue?",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.03650689125061035
+  },
+  {
+   "q": "List three prime numbers.",
+   "prefix_match": 23,
+   "len_ref": 23,
+   "len_got": 23,
+   "full": true,
+   "logits_maxabs": 0.04048562049865723
+  },
+  {
+   "q": "Viết một câu về sông Mekong.",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.048430800437927246
+  },
+  {
+   "q": "What does a GPU warp mean?",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.048677921295166016
+  },
+  {
+   "q": "Give me a synonym for fast.",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.046504974365234375
+  },
+  {
+   "q": "Who wrote Hamlet?",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.038661956787109375
+  },
+  {
+   "q": "Định nghĩa thuật toán.",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.028895854949951172
+  },
+  {
+   "q": "How many legs does a spider have?",
+   "prefix_match": 7,
+   "len_ref": 7,
+   "len_got": 7,
+   "full": true,
+   "logits_maxabs": 0.03602313995361328
+  },
+  {
+   "q": "Name a famous Vietnamese poet.",
+   "prefix_match": 32,
+   "len_ref": 32,
+   "len_got": 32,
+   "full": true,
+   "logits_maxabs": 0.03975677490234375
+  }
+ ]
+}
