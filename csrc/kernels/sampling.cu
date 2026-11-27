@@ -11,10 +11,10 @@
 //  2. top-k: RADIX SELECT phần tử lớn thứ k trên khoá uint32 giữ thứ tự của float
 //     (4 lượt × 8 bit, histogram 256 ngăn đếm số nguyên trong shared). Giữ khoá ≥ ngưỡng
 //     (hoà ở ngưỡng giữ hết — cùng ngữ nghĩa `logits < kth → -inf` của bản Python).
-//  3. "Khối lượng" mỗi token ở dạng SỐ NGUYÊN điểm cố định: q = ⌊exp((x − max)/T) · 2³²⌋ (u64).
+//  3. "Khối lượng" mỗi token ở dạng SỐ NGUYÊN điểm cố định: q = ⌊exp((x − max)/T) · 2³¹⌋ (u32, cộng vào u64).
 //     Cộng số nguyên có tính kết hợp → kết quả KHÔNG phụ thuộc thứ tự cộng/nguyên tử → tái lập
-//     được từng bit theo seed (cộng float bằng atomicAdd thì không). Token có p < 2⁻³²·(max) mất
-//     hẳn (tổng sai lệch ≤ V·2⁻³² ≈ 3,5e-5 trường hợp xấu nhất).
+//     được từng bit theo seed (cộng float bằng atomicAdd thì không). Token có p < 2⁻³¹·(max) mất
+//     hẳn (tổng sai lệch ≤ V·2⁻³¹ ≈ 7e-5 trường hợp xấu nhất).
 //  4. top-p: radix select theo KHỐI LƯỢNG: tìm khoá τ mà khối lượng các token lớn hơn hẳn τ < p·Z
 //     ≤ khối lượng các token ≥ τ (giữ token nếu tổng xác suất các token ĐỨNG TRƯỚC < p — đúng
 //     ngữ nghĩa bản Python). Histogram 256 ngăn u64, atomicAdd số nguyên.
@@ -36,6 +36,13 @@ __device__ __forceinline__ uint32_t fkey(float x) {  // float → uint32 giữ t
   return (u & 0x80000000u) ? ~u : (u | 0x80000000u);
 }
 
+// Khối lượng điểm cố định của một token: ⌊exp((x − max)/T) · 2³¹⌋ ∈ [0, 2³¹] — vừa u32.
+// Bản đầu nhân 2³² và đổi sang u64: F2I.U64 trên Turing chậm (nhiều lệnh), và mỗi lượt đổi
+// 151 936 lần trên MỘT SM (temperature một hàng 205 µs). F2I.U32 là một lệnh.
+__device__ __forceinline__ uint32_t qmass(float x, float mx, float invT) {
+  return __float2uint_rz(exp2f((x - mx) * invT * 1.4426950408889634f) * 2147483648.f);
+}
+
 // Philox4x32-10 (Salmon et al. 2011, “Parallel random numbers: as easy as 1, 2, 3”).
 __device__ __forceinline__ uint4 philox(uint2 key, uint4 c) {
   constexpr uint32_t M0 = 0xD2511F53u, M1 = 0xCD9E8D57u, W0 = 0x9E3779B9u, W1 = 0xBB67AE85u;
@@ -48,6 +55,21 @@ __device__ __forceinline__ uint4 philox(uint2 key, uint4 c) {
     key.y += W1;
   }
   return c;
+}
+
+// Duyệt x[0..V) theo kiểu block-stride bằng float4 (16 B/lệnh): một block chỉ chạy trên MỘT SM,
+// nên mỗi lượt bị chặn bởi độ trễ nạp — nạp 4 phần tử/lệnh = 4× ít vòng chờ. Chỉ số trong một luồng
+// vẫn tăng dần (giữ quy tắc hoà của argmax). Đuôi V % 4 và hàng không căn 16 B: vô hướng.
+template <typename F>
+__device__ __forceinline__ void for_each(const float* x, int V, F&& f) {
+  const bool vec = (reinterpret_cast<uintptr_t>(x) & 15) == 0;
+  const int V4 = vec ? V / 4 : 0;
+  const float4* x4 = reinterpret_cast<const float4*>(x);
+  for (int j = threadIdx.x; j < V4; j += NT) {
+    const float4 v = x4[j];
+    f(4 * j, v.x); f(4 * j + 1, v.y); f(4 * j + 2, v.z); f(4 * j + 3, v.w);
+  }
+  for (int i = 4 * V4 + threadIdx.x; i < V; i += NT) f(i, x[i]);
 }
 
 template <typename T>
@@ -66,23 +88,65 @@ __device__ __forceinline__ T block_sum(T v, T* red) {  // số nguyên: thứ t�
 
 // Radix select từ trên xuống: tìm khoá τ sao cho  Σ_{khoá > τ} w < target ≤ Σ_{khoá ≥ τ} w,
 // với w = 1 (top-k, target = k) hoặc w = khối lượng (top-p, target = ⌈p·Z⌉). Chỉ xét khoá ≥ lo.
+// Histogram nhân bản REP lần (warp w dùng bản w % REP): ncu bản một histogram — 59% stall chờ
+// MIO (atomic shared), L1 bận 85% trên đúng một SM.
+constexpr int REP = 8;
+// Đếm (top-k): atomic u32 (một lệnh ATOMS.ADD); khối lượng (top-p): u64.
+template <bool MASS>
+__device__ __forceinline__ void add_bin(unsigned long long* hist, int bin, unsigned long long v) {
+  unsigned* h = reinterpret_cast<unsigned*>(hist);
+  if (!MASS) {
+    atomicAdd(h + bin, unsigned(v));
+    return;
+  }
+  // u64 = hai atomic u32 (thấp + cao) có nhớ: atomicAdd u64 trên shared của sm_75 là vòng CAS
+  // (top-p một hàng 677 µs). Cộng số nguyên vẫn chính xác và không phụ thuộc thứ tự.
+  const unsigned lo = unsigned(v), old = atomicAdd(h + bin, lo);
+  const unsigned hi = unsigned(v >> 32) + (old + lo < old ? 1u : 0u);
+  if (hi) atomicAdd(h + 256 + bin, hi);
+}
 template <bool MASS>
 __device__ uint32_t radix_select(const float* x, int V, uint32_t lo, float mx, float invT,
-                                 unsigned long long target, unsigned long long* hist,
+                                 unsigned long long target, unsigned long long* hist_all,
                                  uint32_t* sh) {
   uint32_t prefix = 0, mask = 0;
+  unsigned long long* hist = hist_all + 256 * ((threadIdx.x >> 5) % REP);
   for (int shift = 24; shift >= 0; shift -= 8) {
-    for (int i = threadIdx.x; i < 256; i += NT) hist[i] = 0;
+    for (int i = threadIdx.x; i < 256 * REP; i += NT) hist_all[i] = 0;
     __syncthreads();
-    for (int i = threadIdx.x; i < V; i += NT) {
-      const uint32_t k = fkey(x[i]);
+    // Gộp theo "đoạn chạy" trong luồng trước khi atomicAdd: ở lượt đầu gần như MỌI khoá có cùng
+    // byte cao (logits nằm trong một khoảng hẹp) → 1 024 luồng cùng cộng nguyên tử vào MỘT ngăn,
+    // bị tuần tự hoá hoàn toàn (bản đầu: top-k 2,8 ms một hàng). Mỗi luồng giữ (ngăn, tổng) và
+    // chỉ xả khi ngăn đổi → thường một atomic mỗi luồng mỗi lượt.
+    int run_bin = -1;
+    unsigned long long run = 0;
+    for_each(x, V, [&](int, float xv) {
+      const uint32_t k = fkey(xv);
       if (k >= lo && (k & mask) == prefix) {
         unsigned long long w = 1;
-        if (MASS) w = (unsigned long long)(__expf((x[i] - mx) * invT) * 4294967296.f);
-        atomicAdd(&hist[(k >> shift) & 0xFF], w);
+        if (MASS) w = (unsigned long long)qmass(xv, mx, invT);
+        const int bin = (k >> shift) & 0xFF;
+        if (bin != run_bin) {
+          if (run_bin >= 0 && run) add_bin<MASS>(hist, run_bin, run);
+          run_bin = bin;
+          run = 0;
+        }
+        run += w;
       }
-    }
+    });
+    if (run_bin >= 0 && run) add_bin<MASS>(hist, run_bin, run);
     __syncthreads();
+    unsigned long long t = 0;
+    if (threadIdx.x < 256) {  // gộp các bản sao vào bản 0 (thứ tự cố định, số nguyên)
+      const unsigned* h32 = reinterpret_cast<const unsigned*>(hist_all);
+      for (int r = 0; r < REP; ++r)
+        t += h32[r * 512 + threadIdx.x] +  // bản r ở u64 thứ 256r: [thấp 256 | cao 256] u32
+             (MASS ? (unsigned long long)h32[r * 512 + 256 + threadIdx.x] << 32 : 0ull);
+    }
+    __syncthreads();  // mọi luồng đọc xong bản u32 trước khi ghi đè bằng u64 (ngoài nhánh!)
+    if (threadIdx.x < 256) hist_all[threadIdx.x] = t;
+    __syncthreads();
+    hist = hist_all;
     if (threadIdx.x == 0) {  // 256 ngăn, từ cao xuống: một luồng, không đáng song song hoá
       unsigned long long cum = 0;
       int d = 0;
@@ -99,6 +163,7 @@ __device__ uint32_t radix_select(const float* x, int V, uint32_t lo, float mx, f
     prefix |= sh[0] << shift;
     mask |= 0xFFu << shift;
     target = (unsigned long long)sh[1] << 32 | sh[2];
+    hist = hist_all + 256 * ((threadIdx.x >> 5) % REP);
     __syncthreads();
   }
   return prefix;
@@ -108,7 +173,7 @@ __global__ void __launch_bounds__(NT) sample_rows(
     const float* __restrict__ logits, int V, const float* __restrict__ temp,
     const int* __restrict__ topk, const float* __restrict__ topp, const int64_t* __restrict__ seed,
     const int64_t* __restrict__ offset, int64_t* __restrict__ out) {
-  __shared__ unsigned long long hist[256];
+  __shared__ unsigned long long hist[256 * REP];
   __shared__ unsigned long long red[NW];
   __shared__ float rv[NW];
   __shared__ int ri[NW];
@@ -119,10 +184,9 @@ __global__ void __launch_bounds__(NT) sample_rows(
   // 1. argmax
   float bv = -INFINITY;
   int bi = 0x7fffffff;
-  for (int i = tid; i < V; i += NT) {
-    const float v = x[i];
+  for_each(x, V, [&](int i, float v) {
     if (v > bv) { bv = v; bi = i; }  // i tăng dần trong luồng → giữ chỉ số nhỏ nhất khi hoà
-  }
+  });
 #pragma unroll
   for (int o = 16; o > 0; o >>= 1) {
     const float ov = __shfl_xor_sync(0xffffffffu, bv, o);
@@ -157,11 +221,12 @@ __global__ void __launch_bounds__(NT) sample_rows(
   if (k > 0 && k < V) lo = radix_select<false>(x, V, 0, mx, invT, (unsigned long long)k, hist, sh);
 
   // 3. tổng khối lượng Z (chỉ token còn giữ)
-  auto mass = [&](int i) -> unsigned long long {
-    return fkey(x[i]) >= lo ? (unsigned long long)(__expf((x[i] - mx) * invT) * 4294967296.f) : 0ull;
+  auto massv = [&](float v) -> unsigned long long {
+    return fkey(v) >= lo ? (unsigned long long)qmass(v, mx, invT) : 0ull;
   };
+  auto mass = [&](int i) -> unsigned long long { return massv(x[i]); };
   unsigned long long z = 0;
-  for (int i = tid; i < V; i += NT) z += mass(i);
+  for_each(x, V, [&](int, float v) { z += massv(v); });
   z = block_sum(z, red);
 
   // 4. top-p
@@ -171,7 +236,7 @@ __global__ void __launch_bounds__(NT) sample_rows(
     if (tgt < 1) tgt = 1;
     lo = radix_select<true>(x, V, lo, mx, invT, tgt, hist, sh);
     z = 0;
-    for (int i = tid; i < V; i += NT) z += mass(i);
+    for_each(x, V, [&](int, float v) { z += massv(v); });
     z = block_sum(z, red);
   }
 
@@ -181,34 +246,48 @@ __global__ void __launch_bounds__(NT) sample_rows(
                          make_uint4(uint32_t(off), uint32_t(off >> 32), 0u, 0u));
   const unsigned long long r64 = (unsigned long long)r.x << 32 | r.y;
   const unsigned long long target = __umul64hi(r64, z);
-  const int C = (V + NT - 1) / NT, beg = min(V, tid * C), end = min(V, beg + C);
+  // Mỗi WARP sở hữu một đoạn liền [beg, end); trong đoạn, lane đọc xen kẽ (coalesce). Bản đầu
+  // cho mỗi LUỒNG một đoạn liền: 32 lane chạm 32 dòng cache khác nhau mỗi lệnh, L1 bị xoá liên
+  // tục (temperature một hàng 205 µs).
+  // đoạn là bội của 128 phần tử → lane nạp float4 coalesce trong đoạn (khi hàng căn 16 B)
+  const int seg = ((V + NW - 1) / NW + 127) / 128 * 128;
+  const int beg = min(V, w * seg), end = min(V, beg + seg);
   unsigned long long own = 0;
-  for (int i = beg; i < end; ++i) own += mass(i);
-  // quét tiền tố loại trừ trong block (số nguyên)
-  unsigned long long inc = own;
-#pragma unroll
-  for (int o = 1; o < 32; o <<= 1) {
-    const unsigned long long v = __shfl_up_sync(0xffffffffu, inc, o);
-    if (lane >= o) inc += v;
-  }
-  if (lane == 31) red[w] = inc;
-  __syncthreads();
-  if (w == 0) {
-    unsigned long long v = lane < NW ? red[lane] : 0ull;
-#pragma unroll
-    for (int o = 1; o < 32; o <<= 1) {
-      const unsigned long long t = __shfl_up_sync(0xffffffffu, v, o);
-      if (lane >= o) v += t;
+  if ((reinterpret_cast<uintptr_t>(x) & 15) == 0) {
+    const float4* x4 = reinterpret_cast<const float4*>(x);
+    int i = beg + 4 * lane;
+    for (; i + 3 < end; i += 128) {
+      const float4 v = x4[i / 4];
+      own += massv(v.x) + massv(v.y) + massv(v.z) + massv(v.w);
     }
-    if (lane < NW) red[lane] = v;  // tổng bao gồm của warp 0..lane
+    for (; i < end; ++i) own += mass(i);  // đuôi (chỉ đoạn cuối): lane cuối cùng có phần dư
+  } else {
+    for (int i = beg + lane; i < end; i += 32) own += mass(i);
   }
+#pragma unroll
+  for (int o = 16; o > 0; o >>= 1) own += __shfl_xor_sync(0xffffffffu, own, o);
+  if (lane == 0) red[w] = own;
   __syncthreads();
-  const unsigned long long before = inc - own + (w > 0 ? red[w - 1] : 0ull);
+  unsigned long long before = 0;
+  for (int j = 0; j < w; ++j) before += red[j];  // 32 số, thứ tự cố định
   if (own > 0 && before <= target && target < before + own) {
+    // warp này chứa đích: đi từng ô 32 phần tử, quét tiền tố trong warp
     unsigned long long cum = before;
-    for (int i = beg; i < end; ++i) {
-      cum += mass(i);
-      if (target < cum) { out[b] = i; break; }
+    for (int t0 = beg; t0 < end; t0 += 32) {
+      const int i = t0 + lane;
+      const unsigned long long m = i < end ? mass(i) : 0ull;
+      unsigned long long inc = m;
+#pragma unroll
+      for (int o = 1; o < 32; o <<= 1) {
+        const unsigned long long v = __shfl_up_sync(0xffffffffu, inc, o);
+        if (lane >= o) inc += v;
+      }
+      const unsigned hit = __ballot_sync(0xffffffffu, m > 0 && target < cum + inc);
+      if (hit) {
+        if (lane == __ffs(hit) - 1) out[b] = i;
+        break;
+      }
+      cum += __shfl_sync(0xffffffffu, inc, 31);
     }
   }
 }

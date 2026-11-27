@@ -26,6 +26,9 @@ torch::Tensor qgemv_int8(torch::Tensor x, torch::Tensor Wq, torch::Tensor scale,
                          c10::optional<torch::Tensor> b, int64_t version, int64_t split_k);
 torch::Tensor dequant_int4(torch::Tensor Wq, torch::Tensor sz, int64_t G);
 torch::Tensor dequant_int8(torch::Tensor Wq, torch::Tensor scale);
+torch::Tensor sample_tokens(torch::Tensor logits, torch::Tensor temp, torch::Tensor topk,
+                            torch::Tensor topp, torch::Tensor seed, torch::Tensor offset);
+torch::Tensor philox_u64(torch::Tensor seed, torch::Tensor offset);
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("rmsnorm", &rmsnorm, "RMSNorm (fp16/fp32, tích luỹ fp32)");
@@ -43,4 +46,6 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("qgemv_int8", &qgemv_int8, "GEMV INT8 per-channel (khối 13); version 0 fp16 x / 1 dp4a");
   m.def("dequant_int4", &dequant_int4, "Giải nén INT4 → fp16 cả ma trận");
   m.def("dequant_int8", &dequant_int8, "Giải nén INT8 → fp16 cả ma trận");
+  m.def("sample_tokens", &sample_tokens, "Sampling cả batch trên GPU (khối 15)");
+  m.def("philox_u64", &philox_u64, "Philox4x32-10 → u64 (test)");
 }

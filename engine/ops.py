@@ -21,7 +21,7 @@ SOURCES = [CSRC / "ext.cpp", CSRC / "kernels/rmsnorm.cu", CSRC / "kernels/softma
            CSRC / "kernels/reduce_op.cu", CSRC / "kernels/gemv.cu",
            CSRC / "kernels/gemm.cu", CSRC / "kernels/attn_decode.cu",
            CSRC / "kernels/attn_prefill.cu", CSRC / "kernels/fused.cu",
-           CSRC / "kernels/qgemv.cu"]
+           CSRC / "kernels/qgemv.cu", CSRC / "kernels/sampling.cu"]
 
 
 @cache
@@ -121,3 +121,13 @@ def dequant_int4(wq, sz, group: int = 128):
 
 def dequant_int8(wq, scale):
     return _ext().dequant_int8(wq, scale)
+
+
+def sample_tokens(logits, temp, top_k, top_p, seed, offset):
+    """Sampling cả batch trên GPU (khối 15): logits [B, V] fp32; temp/top_p fp32 [B], top_k
+    int32 [B] (0 = tắt), seed/offset int64 [B] → token int64 [B] (trên GPU, không đồng bộ)."""
+    return _ext().sample_tokens(logits, temp, top_k, top_p, seed, offset)
+
+
+def philox_u64(seed, offset):
+    return _ext().philox_u64(seed, offset)

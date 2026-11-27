@@ -52,6 +52,7 @@ class Sequence:
     generator: torch.Generator | None = None
     decoder: IncrementalDecoder | None = None
     stopper: StopChecker | None = None
+    gpu_seed: int = 0
 
     @property
     def text(self) -> str:
@@ -90,6 +91,53 @@ class EngineConfig:
     use_cuda_graphs: bool = True  # bước decode thuần qua CUDA Graph (khối 9)
     use_custom_attn: bool = True  # attention tự viết đọc pool paged (khối 10, cắm ở khối 11)
     use_fused: bool = True  # kernel gộp qkv/RoPE+KV/residual+norm/SiLU×up (khối 11)
+    use_gpu_sampling: bool = True  # sampling cả batch bằng một kernel, Philox theo seed (khối 15)
+
+
+class GPUSampler:
+    """Sampling cả batch bằng kernel `ops.sample_tokens` (khối 15).
+
+    Tham số từng hàng được ghi vào bộ đệm host **pinned** rồi chép H2D bất đồng bộ (bộ nhớ
+    pageable buộc driver chép qua vùng đệm trung gian và chặn CPU). Kết quả B token chép D2H
+    vào bộ đệm pinned + một event: CPU chỉ chờ đúng lúc cần token, một lần mỗi bước.
+    offset Philox = số token chuỗi đã sinh → tái lập theo seed bất kể batch.
+    """
+
+    def __init__(self, max_batch: int, device: torch.device):
+        n = max(1, max_batch)
+        pin = {"pin_memory": True}
+        self.h_temp = torch.zeros(n, dtype=torch.float32, **pin)
+        self.h_topk = torch.zeros(n, dtype=torch.int32, **pin)
+        self.h_topp = torch.ones(n, dtype=torch.float32, **pin)
+        self.h_seed = torch.zeros(n, dtype=torch.int64, **pin)
+        self.h_off = torch.zeros(n, dtype=torch.int64, **pin)
+        self.h_out = torch.zeros(n, dtype=torch.int64, **pin)
+        self.d = [torch.empty_like(t, device=device) for t in
+                  (self.h_temp, self.h_topk, self.h_topp, self.h_seed, self.h_off)]
+        self.event = torch.cuda.Event()
+        # view numpy của bộ nhớ pinned: ghi cả lát bằng một phép gán (ghi từng phần tử tensor
+        # torch tốn ~2 µs/lần × 5 tham số × B)
+        self.np = [h.numpy() for h in (self.h_temp, self.h_topk, self.h_topp, self.h_seed,
+                                       self.h_off)]
+
+    def sample(self, batch: list[Sequence], logits: torch.Tensor) -> list[int]:
+        from engine import ops
+
+        b = len(batch)
+        t, k, p, sd, off = self.np
+        t[:b] = [s.params.temperature for s in batch]
+        k[:b] = [s.params.top_k for s in batch]
+        p[:b] = [s.params.top_p for s in batch]
+        sd[:b] = [s.gpu_seed for s in batch]
+        off[:b] = [len(s.output_ids) for s in batch]
+        hs = (self.h_temp, self.h_topk, self.h_topp, self.h_seed, self.h_off)
+        for h, d in zip(hs, self.d):
+            d[:b].copy_(h[:b], non_blocking=True)
+        tok = ops.sample_tokens(logits[:b].float().contiguous(), *(d[:b] for d in self.d))
+        self.h_out[:b].copy_(tok, non_blocking=True)
+        self.event.record()
+        self.event.synchronize()  # điểm đồng bộ DUY NHẤT của bước
+        return self.h_out[:b].tolist()
 
 
 class LLMEngine:
@@ -117,6 +165,10 @@ class LLMEngine:
 
             self.graphs = DecodeGraphs(self.model, self.kv, ec.max_batch, self.max_model_len,
                                        ctx_paged=self.model.custom_attn)
+        self.gpu_sampler = None
+        if ec.use_gpu_sampling and self.model.device.type == "cuda" and self.model.custom_rmsnorm:
+            self.gpu_sampler = GPUSampler(ec.max_batch, self.model.device)
+        self._seed_rng = torch.Generator().manual_seed(0x5EED)
         self.waiting: deque[Sequence] = deque()
         self.running: list[Sequence] = []
         self._ids = itertools.count()
@@ -141,6 +193,9 @@ class LLMEngine:
         seq = Sequence(req_id or f"req-{next(self._ids)}", list(prompt_ids), params)
         if params.seed is not None:
             seq.generator = torch.Generator(device=self.model.device).manual_seed(params.seed)
+        # seed cho sampler GPU (khối 15): của request, hoặc rút ngẫu nhiên (không tái lập)
+        seq.gpu_seed = (params.seed if params.seed is not None
+                        else int(torch.randint(0, 2**62, (1,), generator=self._seed_rng)))
         seq.decoder = IncrementalDecoder(self.tokenizer)
         seq.stopper = StopChecker(params.stop)
         self.waiting.append(seq)
@@ -249,12 +304,13 @@ class LLMEngine:
             budget -= n
         return self.running
 
-    @staticmethod
-    def _sample_all(batch: list[Sequence], logits: torch.Tensor) -> list[int]:
+    def _sample_all(self, batch: list[Sequence], logits: torch.Tensor) -> list[int]:
         """Greedy của cả batch: MỘT argmax + MỘT lần chép về CPU (bẫy weeks/Q2.md tuần 18: mỗi
         `int(tensor)` là một lần đồng bộ GPU; trước đây B lần mỗi bước). Chuỗi có sampling ngẫu
         nhiên vẫn đi qua sample() riêng (generator theo seed của từng request)."""
         greedy = [i for i, s in enumerate(batch) if s.params.temperature == 0]
+        if self.gpu_sampler is not None and len(greedy) < len(batch):
+            return self.gpu_sampler.sample(batch, logits)
         out: list[int] = [0] * len(batch)
         if greedy:
             idx = None if len(greedy) == len(batch) else torch.tensor(greedy,

@@ -1,0 +1,336 @@
+{
+ "env": {
+  "commit": "6975360-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": ""
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "43",
+  "clocks.sm": "300",
+  "clocks.mem": "405",
+  "clocks.max.sm": "1785",
+  "power.draw": "1.33",
+  "memory.used": "2",
+  "memory.total": "4096",
+  "pstate": "P8",
+  "clocks_throttle_reasons.active": "0x0000000000000001"
+ },
+ "kernel": [
+  {
+   "B": 1,
+   "cfg": "greedy",
+   "gpu_kernel_us": [
+    47.3,
+    39.9,
+    91.0
+   ],
+   "python_per_row_us": [
+    54.2,
+    53.3,
+    60.0
+   ],
+   "speedup": 1.1
+  },
+  {
+   "B": 1,
+   "cfg": "temp0.8",
+   "gpu_kernel_us": [
+    131.2,
+    125.5,
+    152.1
+   ],
+   "python_per_row_us": [
+    177.9,
+    168.2,
+    298.5
+   ],
+   "speedup": 1.4
+  },
+  {
+   "B": 1,
+   "cfg": "top_k50",
+   "gpu_kernel_us": [
+    198.4,
+    196.4,
+    275.7
+   ],
+   "python_per_row_us": [
+    343.5,
+    332.0,
+    361.0
+   ],
+   "speedup": 1.7
+  },
+  {
+   "B": 1,
+   "cfg": "top_p0.9",
+   "gpu_kernel_us": [
+    320.7,
+    310.8,
+    330.0
+   ],
+   "python_per_row_us": [
+    502.5,
+    499.1,
+    514.6
+   ],
+   "speedup": 1.6
+  },
+  {
+   "B": 1,
+   "cfg": "top_k50+top_p0.9",
+   "gpu_kernel_us": [
+    322.7,
+    318.0,
+    360.2
+   ],
+   "python_per_row_us": [
+    608.1,
+    597.7,
+    1208.7
+   ],
+   "speedup": 1.9
+  },
+  {
+   "B": 8,
+   "cfg": "greedy",
+   "gpu_kernel_us": [
+    53.0,
+    51.0,
+    64.2
+   ],
+   "python_per_row_us": [
+    242.2,
+    240.1,
+    264.4
+   ],
+   "speedup": 4.6
+  },
+  {
+   "B": 8,
+   "cfg": "temp0.8",
+   "gpu_kernel_us": [
+    172.4,
+    162.9,
+    224.2
+   ],
+   "python_per_row_us": [
+    1297.1,
+    1274.8,
+    1455.7
+   ],
+   "speedup": 7.5
+  },
+  {
+   "B": 8,
+   "cfg": "top_k50",
+   "gpu_kernel_us": [
+    349.7,
+    343.4,
+    407.9
+   ],
+   "python_per_row_us": [
+    2885.8,
+    2660.4,
+    3181.4
+   ],
+   "speedup": 8.3
+  },
+  {
+   "B": 8,
+   "cfg": "top_p0.9",
+   "gpu_kernel_us": [
+    421.1,
+    404.7,
+    528.2
+   ],
+   "python_per_row_us": [
+    4174.2,
+    3961.5,
+    4410.5
+   ],
+   "speedup": 9.9
+  },
+  {
+   "B": 8,
+   "cfg": "top_k50+top_p0.9",
+   "gpu_kernel_us": [
+    528.6,
+    506.0,
+    799.0
+   ],
+   "python_per_row_us": [
+    4745.7,
+    4721.4,
+    4917.7
+   ],
+   "speedup": 9.0
+  },
+  {
+   "B": 32,
+   "cfg": "greedy",
+   "gpu_kernel_us": [
+    135.6,
+    128.8,
+    143.1
+   ],
+   "python_per_row_us": [
+    936.8,
+    882.9,
+    1084.1
+   ],
+   "speedup": 6.9
+  },
+  {
+   "B": 32,
+   "cfg": "temp0.8",
+   "gpu_kernel_us": [
+    421.1,
+    416.7,
+    437.4
+   ],
+   "python_per_row_us": [
+    4490.1,
+    4269.6,
+    4907.8
+   ],
+   "speedup": 10.7
+  },
+  {
+   "B": 32,
+   "cfg": "top_k50",
+   "gpu_kernel_us": [
+    955.9,
+    934.7,
+    1101.0
+   ],
+   "python_per_row_us": [
+    8849.2,
+    8743.3,
+    9293.7
+   ],
+   "speedup": 9.3
+  },
+  {
+   "B": 32,
+   "cfg": "top_p0.9",
+   "gpu_kernel_us": [
+    1076.6,
+    1061.6,
+    1122.9
+   ],
+   "python_per_row_us": [
+    13685.3,
+    13050.7,
+    16052.4
+   ],
+   "speedup": 12.7
+  },
+  {
+   "B": 32,
+   "cfg": "top_k50+top_p0.9",
+   "gpu_kernel_us": [
+    1516.0,
+    1502.6,
+    1555.3
+   ],
+   "python_per_row_us": [
+    15854.6,
+    15707.4,
+    17514.7
+   ],
+   "speedup": 10.5
+  }
+ ],
+ "copies": [
+  {
+   "B": 1,
+   "pinned": false,
+   "h2d5_d2h1_us": [
+    33.5,
+    32.9,
+    232.1
+   ]
+  },
+  {
+   "B": 1,
+   "pinned": true,
+   "h2d5_d2h1_us": [
+    30.4,
+    29.8,
+    186.8
+   ]
+  },
+  {
+   "B": 32,
+   "pinned": false,
+   "h2d5_d2h1_us": [
+    34.0,
+    32.9,
+    202.6
+   ]
+  },
+  {
+   "B": 32,
+   "pinned": true,
+   "h2d5_d2h1_us": [
+    30.4,
+    30.0,
+    142.3
+   ]
+  }
+ ],
+ "engine_decode": [
+  {
+   "gpu_sampling": false,
+   "B": 1,
+   "step_ms": [
+    6.676,
+    6.661,
+    6.714
+   ]
+  },
+  {
+   "gpu_sampling": false,
+   "B": 16,
+   "step_ms": [
+    27.289,
+    27.14,
+    27.331
+   ]
+  },
+  {
+   "gpu_sampling": true,
+   "B": 1,
+   "step_ms": [
+    6.51,
+    6.482,
+    6.636
+   ]
+  },
+  {
+   "gpu_sampling": true,
+   "B": 16,
+   "step_ms": [
+    22.138,
+    22.04,
+    22.189
+   ]
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "59",
+  "clocks.sm": "1725",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "45.99",
+  "memory.used": "88",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}
