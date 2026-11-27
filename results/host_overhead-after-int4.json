@@ -1,0 +1,75 @@
+{
+ "quant": "int4",
+ "env": {
+  "commit": "2979b49-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "104928, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3276 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "63",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "29.26",
+  "memory.used": "3280",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "rows": [
+  {
+   "B": 1,
+   "wall_ms": 2.97,
+   "gpu_graph_ms": 2.79,
+   "host_exposed_ms": 0.181,
+   "gpu_busy_frac": 0.939,
+   "phases_ms": {
+    "_schedule": 0.009,
+    "run": 0.158,
+    "_sample_all": 2.756,
+    "rest_of_step": 0.047
+   }
+  },
+  {
+   "B": 8,
+   "wall_ms": 10.914,
+   "gpu_graph_ms": 10.644,
+   "host_exposed_ms": 0.269,
+   "gpu_busy_frac": 0.975,
+   "phases_ms": {
+    "_schedule": 0.019,
+    "run": 0.219,
+    "_sample_all": 10.574,
+    "rest_of_step": 0.102
+   }
+  },
+  {
+   "B": 32,
+   "wall_ms": 42.45,
+   "gpu_graph_ms": 42.151,
+   "host_exposed_ms": 0.299,
+   "gpu_busy_frac": 0.993,
+   "phases_ms": {
+    "_schedule": 0.035,
+    "run": 0.348,
+    "_sample_all": 41.856,
+    "rest_of_step": 0.211
+   }
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "66",
+  "clocks.sm": "1755",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "47.61",
+  "memory.used": "3328",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}

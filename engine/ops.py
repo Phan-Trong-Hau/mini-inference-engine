@@ -131,3 +131,14 @@ def sample_tokens(logits, temp, top_k, top_p, seed, offset):
 
 def philox_u64(seed, offset):
     return _ext().philox_u64(seed, offset)
+
+
+@cache
+def host():
+    """Extension C++ CPU thuần cho phần việc host (khối 17): csrc/host/decode_inputs.cpp."""
+    from torch.utils.cpp_extension import load
+
+    build = ROOT / "build/host"
+    build.mkdir(parents=True, exist_ok=True)
+    return load(name="mie_host", sources=[str(CSRC / "host/decode_inputs.cpp")],
+                build_directory=str(build), extra_cflags=["-O3"], verbose=False)

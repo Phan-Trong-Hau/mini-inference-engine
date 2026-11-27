@@ -1,0 +1,3 @@
+{"ops": 4000, "window": 8,
+ "us_per_op": {"cudaMalloc_cudaFree": 70.46, "cudaMallocAsync": 7.32, "size_pool_cold": 1.91, "size_pool_warm": 1.52},
+ "pool": {"hits": 7945, "misses": 55, "reserved_MiB": 305.0, "peak_live_requested_MiB": 128.3, "internal_frag_at_peak": 0.579}}

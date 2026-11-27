@@ -97,6 +97,7 @@ class EngineConfig:
     use_custom_attn: bool = True  # attention tự viết đọc pool paged (khối 10, cắm ở khối 11)
     use_fused: bool = True  # kernel gộp qkv/RoPE+KV/residual+norm/SiLU×up (khối 11)
     use_gpu_sampling: bool = True  # sampling cả batch bằng một kernel, Philox theo seed (khối 15)
+    host_cpp: bool = True  # dựng đầu vào graph decode bằng C++ (khối 17)
     enable_prefix_cache: bool = False  # radix tree dùng lại KV của tiền tố chung (khối 16)
     chunked_prefill: bool = False  # cắt prompt dài thành khúc trong ngân sách token/bước (khối 16)
     policy: str = "fcfs"  # "fcfs" | "priority" | "fair" (công bằng theo client) — khối 16
@@ -172,7 +173,7 @@ class LLMEngine:
             from engine.graphs import DecodeGraphs
 
             self.graphs = DecodeGraphs(self.model, self.kv, ec.max_batch, self.max_model_len,
-                                       ctx_paged=self.model.custom_attn)
+                                       ctx_paged=self.model.custom_attn, host_cpp=ec.host_cpp)
         self.gpu_sampler = None
         if ec.use_gpu_sampling and self.model.device.type == "cuda" and self.model.custom_rmsnorm:
             self.gpu_sampler = GPUSampler(ec.max_batch, self.model.device)

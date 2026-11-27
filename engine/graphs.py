@@ -67,6 +67,13 @@ class _Graph:
             for _ in range(2):
                 model.forward(self.ids, self.pos, self.meta, k, v)
         torch.cuda.current_stream().wait_stream(s)
+        if ctx_paged:  # khối 17: bộ đệm host pinned, C++ ghi thẳng vào (ops.host)
+            pin = {"pin_memory": True}
+            self.h_ids = torch.zeros(B, dtype=L, **pin)
+            self.h_pos = torch.zeros(B, dtype=L, **pin)
+            self.h_slot = torch.zeros(B, dtype=L, **pin)
+            self.h_bt = torch.zeros(B, C // kv.block_size, dtype=torch.int32, **pin)
+            self.h_lens = torch.ones(B, dtype=torch.int32, **pin)
         self.graph = torch.cuda.CUDAGraph()
         with torch.cuda.graph(self.graph, pool=pool):
             self.logits = model.forward(self.ids, self.pos, self.meta, k, v)
@@ -76,7 +83,7 @@ class DecodeGraphs:
     """Bộ chạy decode bằng graph, ghi lười theo bucket (B, C) lần đầu gặp."""
 
     def __init__(self, model: Qwen2, kv, max_batch: int = 32, max_ctx: int = 4096,
-                 ctx_paged: bool = False):
+                 ctx_paged: bool = False, host_cpp: bool = True):
         self.model, self.kv = model, kv
         self.max_batch = min(max_batch, BATCH_BUCKETS[-1])
         self.max_ctx = min(max_ctx, CTX_BUCKETS[-1])
@@ -84,6 +91,7 @@ class DecodeGraphs:
         self.graphs: dict[tuple[int, int], _Graph] = {}
         self.pool = torch.cuda.graph_pool_handle()
         self.replays = 0
+        self.host_cpp = host_cpp and ctx_paged
 
     def can_run(self, n: int, max_ctx: int) -> bool:
         return n <= self.max_batch and max_ctx <= self.max_ctx
@@ -100,6 +108,22 @@ class DecodeGraphs:
         if g is None:
             g = self.graphs[key] = _Graph(self.model, self.kv, B, C, self.pool, self.ctx_paged)
         dummy = self.kv.dummy_slot
+        if self.host_cpp:  # khối 17: một lời gọi C++ ghi vào bộ đệm pinned, rồi 5 lần chép H2D
+            from engine import ops
+
+            ops.host().fill_decode_inputs([s.all_ids[-1] for s in seqs], ctx,
+                                          [s.block_table for s in seqs], bs, self.kv.dummy_block,
+                                          dummy, g.h_ids, g.h_pos, g.h_slot, g.h_bt, g.h_lens)
+            # an toàn khi ghi đè bộ đệm pinned ở bước sau: mỗi bước đồng bộ (lấy token) trước
+            # khi bước kế bắt đầu, nên lần chép này đã xong
+            g.ids.copy_(g.h_ids, non_blocking=True)
+            g.pos.copy_(g.h_pos, non_blocking=True)
+            g.slot.copy_(g.h_slot, non_blocking=True)
+            g.block_tables.copy_(g.h_bt, non_blocking=True)
+            g.ctx_lens.copy_(g.h_lens, non_blocking=True)
+            g.graph.replay()
+            self.replays += 1
+            return g.logits[:n]
         # dựng đầu vào trên CPU (một tensor mỗi loại) rồi chép một lần vào tensor tĩnh
         ids = torch.tensor([s.all_ids[-1] for s in seqs] + [0] * (B - n), dtype=torch.long)
         pos = torch.tensor([c - 1 for c in ctx] + [0] * (B - n), dtype=torch.long)

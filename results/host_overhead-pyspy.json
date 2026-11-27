@@ -1,0 +1,49 @@
+{
+ "quant": "fp16",
+ "env": {
+  "commit": "2979b49-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "106058, .venv/bin/python, 3252 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "56",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "24.99",
+  "memory.used": "3256",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "rows": [
+  {
+   "B": 32,
+   "wall_ms": 358.953,
+   "gpu_graph_ms": 357.35,
+   "host_exposed_ms": 1.603,
+   "gpu_busy_frac": 0.996,
+   "phases_ms": {
+    "_schedule": 0.04,
+    "run": 1.641,
+    "_sample_all": 357.043,
+    "rest_of_step": 0.229
+   }
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "58",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "25.82",
+  "memory.used": "3286",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ }
+}

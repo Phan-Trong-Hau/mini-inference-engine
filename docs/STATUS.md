@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13–16 xong)
+## Hiện tại (2026-11-27): Quý 3 đang làm (khối 13–17 xong)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -64,4 +64,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 32 | Một phần | `GPUSampler` (pinned + event, 1 sync/bước decode); decode B=16 sampling 27,29 → 22,14 ms | **NOT DONE:** chồng chép kết quả với bước kế (cần lập lịch bất đồng bộ, xem guide khối 15 mục 6). Pinned cho đầu vào graph: âm, đã gỡ. Lỗi bảo mật (rà soát): seed mặc định cố định giữa các lần khởi động → **đã sửa** khối 16 (`secrets.randbits`) |
 | 33 | Xong | `engine/prefix_cache.py` (radix tree theo block, LRU lá, refcount); `uv run pytest tests/test_prefix_cache.py` (stress pool 12 block + preempt + huỷ: bất biến ref mỗi bước); `bench.bench_sched --exp prefix`: TTFT p50 **−86%**, p99 −73% (trùng ≥ 85%) | Không COW (khớp ≤ ⌊(len−1)/16⌋ block — có lý do trong guide). **Cho người làm:** đọc bài SGLang (RadixAttention) mục 3 |
 | 34 | Xong | Chunked prefill (đầu ra giống hệt, ngân sách 7/16/50); `--exp chunked`: chat ITL p99 0,871 → **0,143 s**; chính sách fcfs/priority/fair: light đạt SLO 25% → **100%**, goodput 130 → 151 tok/s | Chunk nhỏ làm TTFT prompt dài tăng 0,9 → 2,8 s (đánh đổi, ghi rõ) |
-| 35–52 | Chưa bắt đầu | | |
+| 35 | Xong | `csrc/host/size_pool.cu` + `build/bench/alloc`: cudaMalloc/Free 70,5 µs, cudaMallocAsync 7,3, pool 1,5 µs; phân mảnh: giữ 305 MiB cho đỉnh 128 MiB | Không cắm vào engine (lý do trong guide khối 17). **Cho người làm:** đọc `CUDACachingAllocator.cpp` (bài tập 2) |
+| 36 | Xong (lợi ích nhỏ) | `bench.host_overhead`: GPU bận 97–98% (host lộ ra 0,13–0,76 ms); py-spy 71,6% chờ GPU; `csrc/host/decode_inputs.cpp`: CPU `run` B=32 0,86 → 0,34 ms, GPU bận 98,2 → 99,6%, B=1 wall −1%; `uv run pytest tests/test_host.py` | Chồng chuẩn bị bước kế: không làm — trần lợi ích ≤ 2% (bẫy “tối ưu CPU khi GPU là cổ chai”) |
+| 37–52 | Chưa bắt đầu | | |
