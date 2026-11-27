@@ -88,6 +88,8 @@ class EngineConfig:
     use_custom_gemv: bool = True  # GEMV tự viết cho linear khi M ≤ 32 (khối 6, cổng tuần 13)
     use_custom_gemm: bool = True  # GEMM tự viết cho linear khi M > 32 (khối 8, cắm ở khối 9)
     use_cuda_graphs: bool = True  # bước decode thuần qua CUDA Graph (khối 9)
+    use_custom_attn: bool = True  # attention tự viết đọc pool paged (khối 10, cắm ở khối 11)
+    use_fused: bool = True  # kernel gộp qkv/RoPE+KV/residual+norm/SiLU×up (khối 11)
 
 
 class LLMEngine:
@@ -107,12 +109,14 @@ class LLMEngine:
         self.max_model_len = min(ec.max_model_len, n * ec.block_size, self.cfg.max_position)
         if ec.use_custom_kernels:
             self.model.use_custom_kernels(rmsnorm=True, gemv=ec.use_custom_gemv,
-                                          gemm=ec.use_custom_gemm)
+                                          gemm=ec.use_custom_gemm, attn=ec.use_custom_attn,
+                                          fused=ec.use_fused)
         self.graphs = None
         if ec.use_cuda_graphs and self.model.device.type == "cuda":
             from engine.graphs import DecodeGraphs
 
-            self.graphs = DecodeGraphs(self.model, self.kv, ec.max_batch, self.max_model_len)
+            self.graphs = DecodeGraphs(self.model, self.kv, ec.max_batch, self.max_model_len,
+                                       ctx_paged=self.model.custom_attn)
         self.waiting: deque[Sequence] = deque()
         self.running: list[Sequence] = []
         self._ids = itertools.count()
@@ -295,7 +299,8 @@ class LLMEngine:
                     self.stats["prefill_tokens"] += len(new)
                 else:
                     self.stats["decode_tokens"] += len(new)
-            meta = AttnMeta.build(meta_in, self.ec.block_size, dev)
+            build = AttnMeta.build_paged if self.model.custom_attn else AttnMeta.build
+            meta = build(meta_in, self.ec.block_size, dev)
             logits = self.model.forward(torch.tensor(ids, device=dev),
                                         torch.tensor(pos, device=dev), meta, self.kv.k, self.kv.v)
         if nv:

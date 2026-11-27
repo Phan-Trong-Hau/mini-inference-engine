@@ -41,7 +41,7 @@ Engine chạy **một luồng duy nhất** gọi GPU. Server asyncio không bao 
 - Mỗi layer có một pool `K` và `V` kích thước `[num_blocks × block_size, kv_heads, head_dim]`.
 - Một **slot** = một vị trí token. Token thứ `p` của chuỗi nằm ở slot `table[p // B] * B + p % B`.
 - **Batch phẳng:** token mới của mọi chuỗi nối liền thành `[T]`. Prefill góp nhiều token, decode góp 1. `AttnMeta` chứa `slot_mapping` (chỗ ghi), `kv_slots` (chỗ đọc), mask causal và chỉ số token cuối. Meta dựng một lần mỗi bước, dùng cho mọi layer.
-- Bản tham chiếu (Q1) gom K/V thành tensor đệm rồi gọi SDPA. Bản Q2 thay bằng kernel CUDA tự viết đọc thẳng theo block table, không gom.
+- Bản tham chiếu (Q1) gom K/V thành tensor đệm rồi gọi SDPA. Từ khối 11, kernel CUDA tự viết (`attn_prefill`, `attn_decode`) đọc thẳng theo block table (`AttnMeta.build_paged`), không gom; decode thuần chạy qua CUDA Graph (`engine/graphs.py`).
 
 ## 4. Scheduler
 

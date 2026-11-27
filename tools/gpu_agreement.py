@@ -47,6 +47,8 @@ def main() -> None:
     ap.add_argument("--gemv-max-m", type=int, default=None,
                     help="ngưỡng GEMV/GEMM; 0 = MỌI linear qua GEMM tự viết (kiểm độ khớp GEMM)")
     ap.add_argument("--gemm-version", type=int, default=None)
+    ap.add_argument("--engine", action="store_true",
+                    help="sinh qua LLMEngine (attention paged tự viết, kernel gộp, CUDA Graph)")
     a = ap.parse_args()
     path = model_dir(a.model)
     tok = ChatTokenizer(path)
@@ -59,6 +61,7 @@ def main() -> None:
         if a.gemm_version is not None:
             gpu.gemm_version = a.gemm_version
     rows = []
+    eng = None
     for q in QUESTIONS[: a.n]:
         ids = tok.encode_chat([{"role": "user", "content": q}])
         with torch.no_grad():
@@ -66,7 +69,15 @@ def main() -> None:
                               repetition_penalty=1.0, top_k=None, top_p=None,
                               temperature=None)[0, len(ids):].tolist()
             ref_logits = hf(torch.tensor([ids])).logits[0, -1]
-        got = generate_kvcache(gpu, ids, a.tokens)
+        if a.engine:
+            from engine.engine import EngineConfig, LLMEngine
+            from engine.sampling import SamplingParams
+
+            if eng is None:
+                eng = LLMEngine(EngineConfig(model=a.model, max_batch=8), model=gpu)
+            got = eng.generate([ids], SamplingParams(max_tokens=a.tokens))[0].output_ids
+        else:
+            got = generate_kvcache(gpu, ids, a.tokens)
         _, lg = run_ours(gpu, ids)
         k = next((i for i, (x, y) in enumerate(zip(got, ref)) if x != y), min(len(got), len(ref)))
         rows.append({"q": q, "prefix_match": k, "len_ref": len(ref), "len_got": len(got),
@@ -74,7 +85,7 @@ def main() -> None:
                      "logits_maxabs": float((lg.cpu() - ref_logits).abs().max())})
         print(rows[-1], flush=True)
     res = {"env": env_info(), "custom_kernels": a.custom_kernels,
-           "gemv_max_m": gpu.GEMV_MAX_M, "gemm_version": gpu.gemm_version, "n": len(rows), "tokens": a.tokens,
+           "engine": a.engine, "gemv_max_m": gpu.GEMV_MAX_M, "gemm_version": gpu.gemm_version, "n": len(rows), "tokens": a.tokens,
            "full_match_frac": sum(r["full"] for r in rows) / len(rows),
            "prefix_match_mean": sum(r["prefix_match"] for r in rows) / len(rows),
            "prefix_match_min": min(r["prefix_match"] for r in rows),

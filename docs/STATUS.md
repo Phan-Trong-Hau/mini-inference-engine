@@ -2,7 +2,7 @@
 
 “Xong” = đã chạy lệnh ở cột bằng chứng, đạt nghiệm thu trong weeks/, và tự giải thích được.
 
-## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7–10; −30% graph và N4 60% chưa đạt)
+## Hiện tại (2026-11-27): Quý 2 đang làm (khối 7–11; N4 60% chưa đạt)
 
 Hướng dẫn từng khối: [guide/README.md](guide/README.md).
 
@@ -51,4 +51,6 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 19 | Một phần | `engine/graphs.py`; `uv run pytest tests/test_graphs.py` (graph = eager từng token); decode B=1 12,67 → 10,36 ms; tuần tự 86,1 → 105,8 tok/s, CB 297,6 → 339,9 tok/s | **NOT DONE: −30% bước decode B=1 (đạt −18%)** — bước đã GPU-bound, attention SDPA 2,7 ms; đo lại sau khối 11 |
 | 20 | Xong | `csrc/kernels/attn_prefill.cu`; `uv run pytest tests/test_attention.py` (104 passed: causal, GQA G=7/6/1, D=64/128, paged xáo trộn, batch trộn, tràn fp16, bộ nhớ không n²); `bench.bench_attn`: n=4096 30,6 ms vs SDPA 53,9 ms, bộ nhớ 7,8 vs 57,8 MiB | 31% trần FFMA (chặn bởi shared). **Cho người làm:** đọc FlashAttention v1 |
 | 21 | Một phần | `csrc/kernels/attn_decode.cu` split-K + GQA; B=32 ctx=4096: 637 µs = **56,0%** trần DRAM, 85× bản engine Q1; split tự tắt ở ctx ≤ 256 | **NOT DONE: N4 ≥ 60% (đạt 56,0%)**; 4 bước tối ưu + 1 âm trong docs/notes/attention.md |
-| 22–52 | Chưa bắt đầu | | |
+| 22 | Xong | Attention tự viết vào engine (`AttnMeta.build_paged`, graph dùng block table); `tools.gpu_agreement --custom-kernels --engine` 16/16; TPOT tuần tự 9,24 → 6,31 ms; MBU B=1 **83%** | Batch trộn: một lời gọi (bản hai lời gọi chưa đo) |
+| 23 | Xong | `csrc/kernels/fused.cu` (17 test); kernel/bước B=1 788 → **237**, 7,54 → 6,33 ms; CB 687,4 tok/s (4,48×); loadgen 4 req/s TTFT p99 0,117 s, TPOT p99 12,4 ms | Phần riêng của CUDA Graph giờ chỉ −4% (xem guide khối 11 mục 3) |
+| 24–52 | Chưa bắt đầu | | |

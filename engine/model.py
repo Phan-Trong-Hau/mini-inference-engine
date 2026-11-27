@@ -37,6 +37,34 @@ class AttnMeta:
     # `x[mask]` cần nonzero → cub::DeviceSelect + cudaStreamSynchronize, 24 lần mỗi bước — thấy
     # trong Nsight Systems khối 9)
     out_index: torch.Tensor | None = None
+    # Khối 11: dữ liệu cho kernel attention tự viết (đọc pool paged trực tiếp)
+    cu_q: torch.Tensor | None = None  # [B+1] int32
+    max_n: int = 0  # số token mới lớn nhất của một chuỗi
+    max_ctx: int = 0  # chặn trên ctx_lens (chọn số đoạn split-K)
+
+    @classmethod
+    def build_paged(cls, seqs: list[tuple[int, int, list[int]]], block_size: int,
+                    device: torch.device) -> AttnMeta:
+        """Cho kernel attention tự viết: không cần kv_slots/mask (O(ctx) Python mỗi chuỗi mỗi
+        bước ở bản tham chiếu) — chỉ block table, độ dài, vị trí ghi."""
+        b = len(seqs)
+        maxb = max(len(t) for _, _, t in seqs)
+        bt = torch.zeros(b, maxb, dtype=torch.int32)
+        slot_mapping, last, cu = [], [], [0]
+        for i, (n, c, table) in enumerate(seqs):
+            bt[i, :len(table)] = torch.tensor(table, dtype=torch.int32)
+            slot_mapping += [table[p // block_size] * block_size + p % block_size
+                             for p in range(c - n, c)]
+            cu.append(cu[-1] + n)
+            last.append(cu[-1] - 1)
+        i32 = lambda x: torch.tensor(x, dtype=torch.int32, device=device)
+        i64 = lambda x: torch.tensor(x, dtype=torch.long, device=device)
+        return cls(slot_mapping=i64(slot_mapping), q_index=None, kv_slots=None, mask=None,
+                   q_valid=None, last_index=i64(last), block_size=block_size,
+                   block_tables=bt.to(device), ctx_lens=i32([c for _, c, _ in seqs]),
+                   cu_q=i32(cu), max_n=max(n for n, _, _ in seqs),
+                   max_ctx=max(c for _, c, _ in seqs),
+                   decode_only=all(n == 1 for n, _, _ in seqs))
 
     @classmethod
     def build(cls, seqs: list[tuple[int, int, list[int]]], block_size: int,
@@ -94,6 +122,8 @@ class Qwen2:
         self.custom_gemm = False  # GEMM fp16 tự viết cho M > GEMV_MAX_M (khối 8, cắm ở khối 9)
         self.gemm_version = 5  # 5 = HFMA2 (nhanh nhất), 3 = tích luỹ fp32 (xem ADR-0005)
         self.nvtx = False  # đánh dấu NVTX từng layer cho Nsight Systems
+        self.custom_attn = False  # attention tự viết đọc pool paged (khối 10, cắm ở khối 11)
+        self.fused = False  # qkv/gate_up gộp, RoPE+ghi KV, residual+RMSNorm, SiLU×up (khối 11)
         self._inv_freq_dev: torch.Tensor | None = None
 
     # GEMV dùng khi số hàng M ≤ GEMV_MAX_M; M > 8 chia thành từng nhóm 8 (mỗi nhóm đọc W một
@@ -101,8 +131,8 @@ class Qwen2:
     # một layer M = 24: GEMV 984 µs vs GEMM v5 1 293; M = 32: 1 305 vs 1 302; M = 48: 1 949 vs 1 352.
     GEMV_MAX_M = 32
 
-    def use_custom_kernels(self, rmsnorm: bool = True, gemv: bool = True, gemm: bool = True
-                           ) -> None:
+    def use_custom_kernels(self, rmsnorm: bool = True, gemv: bool = True, gemm: bool = True,
+                           attn: bool = True, fused: bool = True) -> None:
         """Bật kernel CUDA tự viết (chỉ khi model ở GPU fp16 và extension biên dịch được)."""
         ok = self.device.type == "cuda"
         if ok:
@@ -112,6 +142,38 @@ class Qwen2:
         self.custom_rmsnorm = ok and rmsnorm
         self.custom_gemv = ok and gemv and self.dtype == torch.float16
         self.custom_gemm = ok and gemm and self.dtype == torch.float16
+        half = self.dtype == torch.float16
+        self.custom_attn = ok and attn and half and self.cfg.head_dim in (64, 128)
+        self.fused = ok and fused and half and self.custom_rmsnorm
+        if self.fused:
+            self._merge_weights()
+
+    def _merge_weights(self) -> None:
+        """Gộp q,k,v → qkv và gate,up → gate_up (một GEMV thay vì 3 / 2). Tensor gốc được thay
+        bằng VIEW vào tensor gộp, nên không tốn thêm VRAM (đỉnh tạm thời: một layer)."""
+        w = self.w
+        for i in range(self.cfg.num_layers):
+            p = f"layers.{i}."
+            if p + "qkv.weight" in w:
+                continue
+            for name, parts in (("qkv", ["q_proj", "k_proj", "v_proj"]),
+                                ("gate_up", ["gate_proj", "up_proj"])):
+                pre = p + ("self_attn." if name == "qkv" else "mlp.")
+                ws = [w[pre + n + ".weight"] for n in parts]
+                cat = torch.cat(ws)
+                off = 0
+                for n, t in zip(parts, ws):
+                    w[pre + n + ".weight"] = cat[off:off + t.shape[0]]
+                    off += t.shape[0]
+                w[p + name + ".weight"] = cat
+                if name == "qkv":
+                    bs = [w[pre + n + ".bias"] for n in parts]
+                    bcat = torch.cat(bs)
+                    off = 0
+                    for n, t in zip(parts, bs):
+                        w[pre + n + ".bias"] = bcat[off:off + t.shape[0]]
+                        off += t.shape[0]
+                    w[p + "qkv.bias"] = bcat
 
     def _linear(self, x: torch.Tensor, w: torch.Tensor, b: torch.Tensor | None = None
                 ) -> torch.Tensor:
@@ -180,6 +242,8 @@ class Qwen2:
         cos, sin = self._cos_sin(positions)
         if trace is not None:
             trace.append(x.clone())
+        if self.fused and trace is None:
+            return self._forward_fused(x, cos, sin, meta, k_cache, v_cache)
         nvtx = self.nvtx and x.is_cuda
         for i in range(c.num_layers):
             if nvtx:
@@ -207,9 +271,53 @@ class Qwen2:
         x = self._norm(x[meta.last_index], w["norm.weight"])
         return self._linear(x, w["lm_head.weight"]).float()
 
+    def _forward_fused(self, x, cos, sin, meta: AttnMeta, k_cache, v_cache) -> torch.Tensor:
+        """Forward với kernel gộp (khối 11): mỗi layer 7 lời gọi thay vì ~25.
+        norm → qkv (1 GEMV) → RoPE+ghi KV → attention → o → residual+norm → gate_up (1 GEMV)
+        → SiLU×up → down → residual+norm của layer kế."""
+        from engine import ops
+
+        c, w = self.cfg, self.w
+        eps = c.rms_norm_eps
+        cos2, sin2 = cos.reshape(cos.shape[0], -1), sin.reshape(sin.shape[0], -1)
+        nvtx = self.nvtx
+        h = ops.rmsnorm(x, w["layers.0.input_layernorm.weight"], eps)
+        for i in range(c.num_layers):
+            if nvtx:
+                torch.cuda.nvtx.range_push(f"layer{i}")
+            p = f"layers.{i}."
+            qkv = self._linear(h, w[p + "qkv.weight"], w[p + "qkv.bias"])
+            q = ops.rope_kv_write(qkv, cos2, sin2, meta.slot_mapping, k_cache[i], v_cache[i],
+                                  c.num_heads)
+            a = self._attention(q, k_cache[i], v_cache[i], meta)
+            o = self._linear(a, w[p + "self_attn.o_proj.weight"])
+            h = ops.add_rmsnorm(x, o, w[p + "post_attention_layernorm.weight"], eps)
+            m = ops.silu_mul(self._linear(h, w[p + "gate_up.weight"]))
+            d = self._linear(m, w[p + "mlp.down_proj.weight"])
+            if i + 1 < c.num_layers:
+                h = ops.add_rmsnorm(x, d, w[f"layers.{i + 1}.input_layernorm.weight"], eps)
+            else:
+                x = x + d
+            if nvtx:
+                torch.cuda.nvtx.range_pop()
+        x = self._norm(x[meta.last_index], w["norm.weight"])
+        return self._linear(x, w["lm_head.weight"]).float()
+
     def _attention(self, q, kc, vc, meta: AttnMeta) -> torch.Tensor:
         """Attention tham chiếu: gom K/V theo slot thành tensor đệm rồi dùng SDPA."""
         nh, hd = self.cfg.num_heads, self.cfg.head_dim
+        if meta.block_tables is not None and self.custom_attn:
+            from engine import ops
+
+            q3 = q.reshape(-1, nh, hd)
+            sc = 1.0 / hd ** 0.5
+            if meta.decode_only:  # mỗi chuỗi 1 query: kernel decode paged + split-K
+                o = ops.attn_decode(q3, kc, vc, meta.block_tables, meta.ctx_lens,
+                                    meta.block_size, meta.max_ctx, sc, 0)
+            else:  # prefill hoặc batch trộn: MỘT lời gọi kernel prefill (decode = chuỗi n = 1)
+                o = ops.attn_prefill(q3, kc, vc, meta.cu_q, meta.ctx_lens, meta.block_tables,
+                                     meta.block_size, meta.max_n, sc)
+            return o.reshape(-1, nh * hd)
         if meta.decode_only:  # B chuỗi × 1 token, theo đúng thứ tự batch phẳng
             b = q.shape[0]
             kb = kc[meta.kv_slots].transpose(1, 2)

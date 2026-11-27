@@ -48,7 +48,8 @@ class _Graph:
             nb = C // kv.block_size
             self.block_tables = torch.full((B, nb), kv.dummy_block, dtype=torch.int32, device=dev)
             self.ctx_lens = torch.ones(B, dtype=torch.int32, device=dev)
-            meta_kw = {"block_tables": self.block_tables, "ctx_lens": self.ctx_lens}
+            meta_kw = {"block_tables": self.block_tables, "ctx_lens": self.ctx_lens,
+                       "max_ctx": C}
             self.kv_slots = self.mask = None
         else:
             self.kv_slots = torch.full((B, C), dummy, dtype=L, device=dev)

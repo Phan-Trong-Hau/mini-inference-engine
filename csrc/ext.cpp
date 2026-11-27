@@ -15,6 +15,10 @@ torch::Tensor attn_decode(torch::Tensor q, torch::Tensor kc, torch::Tensor vc,
 torch::Tensor attn_prefill(torch::Tensor q, torch::Tensor kc, torch::Tensor vc,
                            torch::Tensor cu_q, torch::Tensor ctx_lens, torch::Tensor block_tables,
                            int64_t block_size, int64_t max_n, double scale);
+torch::Tensor rope_kv_write(torch::Tensor qkv, torch::Tensor cos, torch::Tensor sin,
+                            torch::Tensor slots, torch::Tensor kc, torch::Tensor vc, int64_t H);
+torch::Tensor add_rmsnorm(torch::Tensor x, torch::Tensor d, torch::Tensor w, double eps);
+torch::Tensor silu_mul(torch::Tensor gu);
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("rmsnorm", &rmsnorm, "RMSNorm (fp16/fp32, tích luỹ fp32)");
@@ -25,4 +29,7 @@ PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def("gemm", &gemm, "Y = X·Wᵀ + b, fp16, version 0..5; tile 0 tự chọn / 1 64² / 2 128²");
   m.def("attn_decode", &attn_decode, "Paged decode attention, split-K (flash-decoding)");
   m.def("attn_prefill", &attn_prefill, "Prefill attention kiểu FlashAttention trên pool paged");
+  m.def("rope_kv_write", &rope_kv_write, "RoPE q,k + ghi k,v vào pool (gộp)");
+  m.def("add_rmsnorm", &add_rmsnorm, "x += d tại chỗ; trả RMSNorm(x)·w (gộp)");
+  m.def("silu_mul", &silu_mul, "silu(g)·u từ [T, 2I] (gộp)");
 }

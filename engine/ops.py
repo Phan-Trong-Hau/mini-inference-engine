@@ -20,7 +20,7 @@ CSRC = ROOT / "csrc"
 SOURCES = [CSRC / "ext.cpp", CSRC / "kernels/rmsnorm.cu", CSRC / "kernels/softmax.cu",
            CSRC / "kernels/reduce_op.cu", CSRC / "kernels/gemv.cu",
            CSRC / "kernels/gemm.cu", CSRC / "kernels/attn_decode.cu",
-           CSRC / "kernels/attn_prefill.cu"]
+           CSRC / "kernels/attn_prefill.cu", CSRC / "kernels/fused.cu"]
 
 
 @cache
@@ -87,3 +87,18 @@ def attn_prefill(q, k_cache, v_cache, cu_q, ctx_lens, block_tables, block_size: 
     """Prefill attention kiểu FlashAttention trên pool KV phân trang (khối 10): q [T, H, D]."""
     return _ext().attn_prefill(q, k_cache, v_cache, cu_q, ctx_lens, block_tables, block_size,
                                max_n, scale)
+
+
+def rope_kv_write(qkv, cos, sin, slots, k_cache, v_cache, num_heads: int) -> torch.Tensor:
+    """qkv [T, (H+2KVH)·D] → q xoay [T, H, D]; k xoay, v ghi vào pool tại slots (khối 11)."""
+    return _ext().rope_kv_write(qkv, cos, sin, slots, k_cache, v_cache, num_heads)
+
+
+def add_rmsnorm(x, d, w, eps: float) -> torch.Tensor:
+    """x += d TẠI CHỖ; trả RMSNorm(x)·w (khối 11)."""
+    return _ext().add_rmsnorm(x, d, w, eps)
+
+
+def silu_mul(gu) -> torch.Tensor:
+    """[T, 2I] (gate|up) → silu(gate)·up [T, I] (khối 11)."""
+    return _ext().silu_mul(gu)

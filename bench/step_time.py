@@ -27,8 +27,11 @@ DRAM = json.loads(Path("results/roofline.json").read_text())["ceilings"]["dram_G
 def weight_bytes(eng) -> int:
     """Byte trọng số đọc mỗi bước decode: mọi tensor một lần (lm_head gắn với embedding là CÙNG
     tensor → đếm một lần; embedding chỉ tra B hàng nhưng lm_head đọc trọn 272 MB)."""
-    uniq = {t.data_ptr(): t for t in eng.model.w.values()}
-    return sum(t.numel() * t.element_size() for t in uniq.values())
+    # đếm theo STORAGE: sau khi gộp (khối 11), q/k/v là view vào qkv — data_ptr khác nhau nhưng
+    # cùng vùng nhớ (lỗi đã gặp: MBU 101%)
+    st = {t.untyped_storage().data_ptr(): t.untyped_storage().nbytes()
+          for t in eng.model.w.values()}
+    return sum(st.values())
 
 
 def med(xs):
@@ -86,13 +89,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-graphs", action="store_true")
     ap.add_argument("--no-gemm", action="store_true")
+    ap.add_argument("--no-attn", action="store_true", help="attention SDPA tham chiếu (≤ khối 10)")
+    ap.add_argument("--no-fused", action="store_true", help="không kernel gộp (≤ khối 10)")
     ap.add_argument("--batches", default="1,8,16,32")
     ap.add_argument("--ctx", type=int, default=200)
     ap.add_argument("--prefill", default="128,512,1024,2048")
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
     eng = LLMEngine(EngineConfig(max_batch=32, use_cuda_graphs=not a.no_graphs,
-                                 use_custom_gemm=not a.no_gemm))
+                                 use_custom_gemm=not a.no_gemm, use_custom_attn=not a.no_attn,
+                                 use_fused=not a.no_fused))
     t = time.perf_counter()
     while time.perf_counter() - t < 1.5:
         eng.generate([eng.tokenizer.encode("warm up")], SamplingParams(max_tokens=16))
