@@ -57,7 +57,10 @@ def test_quantized_path_matches_dequant_twin(qmodel, n):
     ids = list(range(1000, 1000 + n))
     a, b = _logits(qmodel, ids), _logits(twin, ids)
     assert (a - b).abs().max().item() < 0.25  # logits cỡ ±20; sai khác do thứ tự cộng/HFMA2
-    assert a.argmax() == b.argmax()
+    # argmax trùng, trừ khi hai token gần như hoà (bẫy khối 18: INT8 rows đổi thứ tự cộng →
+    # với id tổng hợp 1000..1004, top-1 và top-2 cách nhau ~0,004)
+    ia = int(a.argmax())
+    assert ia == int(b.argmax()) or float(b.max() - b.view(-1)[ia]) < 0.05
     del twin, a, b
     torch.cuda.empty_cache()
 

@@ -232,6 +232,52 @@ __global__ void q8_gemv(const __half* __restrict__ x, const int8_t* __restrict__
   finish<M, S>(acc, part, lane, wid, seg, n, N, rs, b, y);
 }
 
+// ---------------- INT8, R hàng mỗi warp (tái dùng x) — khối 18 ----------------
+// Speculative decoding kiểm k+1 token = GEMV M = k+1; bản warp/hàng ở trên M = 8 chậm hơn fp16
+// (issue-bound: nạp x + đổi kiểu cho mỗi m). Như q4_gemv_rows: R hàng cùng đoạn c, nạp x một lần.
+template <int M, int R>
+__global__ void q8_gemv_rows(const __half* __restrict__ x, const int8_t* __restrict__ Wq,
+                             const __half* __restrict__ scale, const __half* __restrict__ b,
+                             __half* __restrict__ y, int N, int K) {
+  const int lane = threadIdx.x & 31, wid = threadIdx.x >> 5;
+  const int n0 = (blockIdx.x * WARPS + wid) * R;
+  const int C = K / 16;
+  float acc[R][M] = {};
+  for (int c = lane; c < C; c += 32) {
+    uint4 wv[R];
+#pragma unroll
+    for (int r = 0; r < R; ++r) {
+      const int n = min(n0 + r, N - 1);
+      wv[r] = __ldg(reinterpret_cast<const uint4*>(Wq + size_t(n) * K) + c);
+    }
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const uint4* xp = reinterpret_cast<const uint4*>(x + size_t(m) * K) + c * 2;
+      const uint4 x0 = __ldg(xp), x1 = __ldg(xp + 1);
+#pragma unroll
+      for (int r = 0; r < R; ++r) {
+        __half2 d[8];
+        deq_i8(wv[r].x, d);
+        deq_i8(wv[r].y, d + 2);
+        deq_i8(wv[r].z, d + 4);
+        deq_i8(wv[r].w, d + 6);
+        acc[r][m] += dot4h2<false>(d, reinterpret_cast<const __half2*>(&x0)) +
+                     dot4h2<false>(d + 4, reinterpret_cast<const __half2*>(&x1));
+      }
+    }
+  }
+#pragma unroll
+  for (int r = 0; r < R; ++r) {
+    const int n = n0 + r;
+    const float rs = n < N ? __half2float(scale[n]) : 0.f;
+#pragma unroll
+    for (int m = 0; m < M; ++m) {
+      const float v = warp_sum(acc[r][m]);
+      if (lane == m && n < N) y[size_t(m) * N + n] = __float2half_rn(v * rs + (b ? __half2float(b[n]) : 0.f));
+    }
+  }
+}
+
 // ---------------- INT8 W8A8 bằng dp4a: xq [M, K] int8, xs [M] float ----------------
 template <int M, int S>
 __global__ void q8_gemv_dp4a(const int8_t* __restrict__ xq, const float* __restrict__ xs,
@@ -399,7 +445,8 @@ torch::Tensor qgemv_int4(torch::Tensor x, torch::Tensor Wq, torch::Tensor sz,
   return y;
 }
 
-// Wq int8 [N, K], scale fp16 [N]. version 0: x fp16; 1: dp4a (x lượng tử int8 per-token).
+// Wq int8 [N, K], scale fp16 [N]. version 0: x fp16; 1: dp4a (x lượng tử int8 per-token);
+// 2: R = 4 hàng mỗi warp (x fp16).
 torch::Tensor qgemv_int8(torch::Tensor x, torch::Tensor Wq, torch::Tensor scale,
                          c10::optional<torch::Tensor> b, int64_t version, int64_t split_k) {
   TORCH_CHECK(Wq.is_cuda() && Wq.scalar_type() == at::kChar && Wq.dim() == 2 && Wq.is_contiguous(),
@@ -418,6 +465,14 @@ torch::Tensor qgemv_int8(torch::Tensor x, torch::Tensor Wq, torch::Tensor scale,
   auto yp = reinterpret_cast<__half*>(y.data_ptr());
   auto st = at::cuda::getCurrentCUDAStream();
   dim3 grid((N + qk::WARPS / S - 1) / (qk::WARPS / S));
+  if (version == 2) {  // R = 4 hàng mỗi warp (khối 18)
+    constexpr int R = 4;
+    dim3 g4((N + qk::WARPS * R - 1) / (qk::WARPS * R));
+    auto xp = reinterpret_cast<const __half*>(x.data_ptr());
+    QDISPATCH_M(M, qk::q8_gemv_rows<MM, R><<<g4, qk::WARPS * 32, 0, st>>>(xp, wp, sp, bp, yp, N, K));
+    C10_CUDA_KERNEL_LAUNCH_CHECK();
+    return y;
+  }
   if (version == 1) {
     auto xq = torch::empty({M, K}, x.options().dtype(at::kChar));
     auto xs = torch::empty({M}, x.options().dtype(at::kFloat));

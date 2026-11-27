@@ -16,6 +16,7 @@ class SamplingParams:
     seed: int | None = None
     stop: tuple[str, ...] = ()
     ignore_eos: bool = False
+    json_schema: dict | None = None  # structured output (khối 18, engine/grammar.py)
 
     def __post_init__(self):
         if self.max_tokens < 1:

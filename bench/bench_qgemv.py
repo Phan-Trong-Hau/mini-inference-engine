@@ -44,6 +44,8 @@ def main() -> None:
                                  2 * n * k),
                 "int8_fp16x": ([lambda q=q, x=x: ops.qgemv_int8(x, q.q, q.s, None, 0) for q in q8],
                                q8[0].nbytes()),
+                "int8_rows4": ([lambda q=q, x=x: ops.qgemv_int8(x, q.q, q.s, None, 2) for q in q8],
+                               q8[0].nbytes()),
                 "int8_dp4a": ([lambda q=q, x=x: ops.qgemv_int8(x, q.q, q.s, None, 1) for q in q8],
                               q8[0].nbytes()),
                 "int4_fp32": ([lambda q=q, x=x: ops.qgemv_int4(x, q.q, q.sz, None, 128, 0)

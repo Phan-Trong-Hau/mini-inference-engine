@@ -1,0 +1,49 @@
+{
+ "env": {
+  "commit": "9f57f3a-dirty",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "148943, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3402 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "59",
+  "clocks.sm": "1785",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "40.16",
+  "memory.used": "3406",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "masker_init_s": 0.28,
+ "free_40tok": {
+  "tokens": 40,
+  "ms_per_token": 6.99,
+  "text": "```json\n{\n  \"name\": \"User1\",\n  \"email\": \"user1@example.com\",\n  \"password\": \"password123\",\n  \"profile\": {\n    \"username"
+ },
+ "json_first": {
+  "tokens": 41,
+  "ms_per_token": 7.62,
+  "text": "{\"name\":\"User Profile\",\"age\":25,\"role\":\"admin\",\"score\":85,\"active\":true,\"tags\":[\"AI\",\"Machine\",\"Learning\"]}"
+ },
+ "json_cached": {
+  "tokens": 41,
+  "ms_per_token": 6.98,
+  "text": "{\"name\":\"User Profile\",\"age\":25,\"role\":\"admin\",\"score\":85,\"active\":true,\"tags\":[\"AI\",\"Machine\",\"Learning\"]}"
+ },
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "62",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "50.05",
+  "memory.used": "3406",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}

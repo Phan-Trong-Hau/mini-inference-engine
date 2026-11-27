@@ -35,3 +35,5 @@ Qwen2.5-1.5B: H 1536, I 8960, L 28, n_h 12, n_kv 2, d 128; embedding gắn (233,
 | INT4 + INT4 | ~820 MB | 327 MB | | 1 150 MB |
 
 Chọn: **đích 1.5B INT8** (perplexity ≈ fp16, xem khối 14: INT8 lệch −0,2% ở 0.5B) + **nháp 0.5B INT4 (AWQ, head INT8)**. So sánh tốc độ là với chính 1.5B INT8 chạy một mình (nghiệm thu “≥ 1,3× cho 1.5B”).
+
+Đo thật (khối 18, `results/spec.json`): đích 1.5B INT8 1 473,9 MiB + nháp 0.5B INT4 AWQ head INT8 311,5 MiB; đỉnh `max_memory_allocated` 2 187,6 MiB (gồm 2 pool KV 1 024 token + graph).

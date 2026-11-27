@@ -112,9 +112,10 @@ def test_int8_gemv_matches_dequant(nk, m):
     n, k = nk
     x, qw, b = _case(n, k, m, 8)
     for bias in (b, None):
-        y = ops.qgemv_int8(x, qw.q, qw.s, bias, 0).float()
         r = F.linear(x.float(), qw.dequant_ref().float(), None if bias is None else bias.float())
-        torch.testing.assert_close(y, r, atol=2e-3, rtol=1e-2)
+        for v in (0, 2):
+            y = ops.qgemv_int8(x, qw.q, qw.s, bias, v).float()
+            torch.testing.assert_close(y, r, atol=2e-3, rtol=1e-2)
 
 
 @gpu

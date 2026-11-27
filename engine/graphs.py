@@ -68,12 +68,18 @@ class _Graph:
                 model.forward(self.ids, self.pos, self.meta, k, v)
         torch.cuda.current_stream().wait_stream(s)
         if ctx_paged:  # khối 17: bộ đệm host pinned, C++ ghi thẳng vào (ops.host)
+            # Khối 18: VÒNG 4 bộ đệm, mỗi bộ một event. Chép H2D bất đồng bộ chỉ thực sự đọc bộ
+            # đệm khi tới lượt trong stream; nếu CPU ghi lại cùng bộ đệm cho lần phát kế tiếp mà
+            # không có đồng bộ ở giữa (speculative: nhiều bước nháp liền, không chờ token), lần
+            # chép trước đọc phải dữ liệu MỚI → sai vị trí/slot (bẫy đã gặp: tỷ lệ nhận 0,51 → 0,24).
             pin = {"pin_memory": True}
-            self.h_ids = torch.zeros(B, dtype=L, **pin)
-            self.h_pos = torch.zeros(B, dtype=L, **pin)
-            self.h_slot = torch.zeros(B, dtype=L, **pin)
-            self.h_bt = torch.zeros(B, C // kv.block_size, dtype=torch.int32, **pin)
-            self.h_lens = torch.ones(B, dtype=torch.int32, **pin)
+            nb_ = C // kv.block_size
+            self.hsets = [(torch.zeros(B, dtype=L, **pin), torch.zeros(B, dtype=L, **pin),
+                           torch.zeros(B, dtype=L, **pin),
+                           torch.zeros(B, nb_, dtype=torch.int32, **pin),
+                           torch.ones(B, dtype=torch.int32, **pin)) for _ in range(4)]
+            self.hevents: list[torch.cuda.Event | None] = [None] * 4
+            self.hnext = 0
         self.graph = torch.cuda.CUDAGraph()
         with torch.cuda.graph(self.graph, pool=pool):
             self.logits = model.forward(self.ids, self.pos, self.meta, k, v)
@@ -83,9 +89,11 @@ class DecodeGraphs:
     """Bộ chạy decode bằng graph, ghi lười theo bucket (B, C) lần đầu gặp."""
 
     def __init__(self, model: Qwen2, kv, max_batch: int = 32, max_ctx: int = 4096,
-                 ctx_paged: bool = False, host_cpp: bool = True):
+                 ctx_paged: bool = False, host_cpp: bool = True,
+                 batch_buckets: tuple[int, ...] = BATCH_BUCKETS):
         self.model, self.kv = model, kv
-        self.max_batch = min(max_batch, BATCH_BUCKETS[-1])
+        self.batch_buckets = batch_buckets  # speculative (khối 18): 1..8 thay vì luỹ thừa 2
+        self.max_batch = min(max_batch, batch_buckets[-1])
         self.max_ctx = min(max_ctx, CTX_BUCKETS[-1])
         self.ctx_paged = ctx_paged
         self.graphs: dict[tuple[int, int], _Graph] = {}
@@ -96,12 +104,12 @@ class DecodeGraphs:
     def can_run(self, n: int, max_ctx: int) -> bool:
         return n <= self.max_batch and max_ctx <= self.max_ctx
 
-    def run(self, seqs) -> torch.Tensor:
+    def run(self, seqs, ids_dev: torch.Tensor | None = None) -> torch.Tensor:
         """seqs: các chuỗi đang decode (mỗi chuỗi đúng 1 token mới). Trả logits [len(seqs), V]."""
         n = len(seqs)
         bs = self.kv.block_size
         ctx = [s.total_len for s in seqs]
-        B = bucket(n, BATCH_BUCKETS)
+        B = bucket(n, self.batch_buckets)
         C = bucket(max(ctx), CTX_BUCKETS)
         key = (B, C)
         g = self.graphs.get(key)
@@ -111,16 +119,24 @@ class DecodeGraphs:
         if self.host_cpp:  # khối 17: một lời gọi C++ ghi vào bộ đệm pinned, rồi 5 lần chép H2D
             from engine import ops
 
+            i = g.hnext
+            g.hnext = (i + 1) % len(g.hsets)
+            if g.hevents[i] is not None:
+                g.hevents[i].synchronize()  # lần chép trước từ bộ đệm này đã xong (thường: ngay)
+            h_ids, h_pos, h_slot, h_bt, h_lens = g.hsets[i]
             ops.host().fill_decode_inputs([s.all_ids[-1] for s in seqs], ctx,
                                           [s.block_table for s in seqs], bs, self.kv.dummy_block,
-                                          dummy, g.h_ids, g.h_pos, g.h_slot, g.h_bt, g.h_lens)
-            # an toàn khi ghi đè bộ đệm pinned ở bước sau: mỗi bước đồng bộ (lấy token) trước
-            # khi bước kế bắt đầu, nên lần chép này đã xong
-            g.ids.copy_(g.h_ids, non_blocking=True)
-            g.pos.copy_(g.h_pos, non_blocking=True)
-            g.slot.copy_(g.h_slot, non_blocking=True)
-            g.block_tables.copy_(g.h_bt, non_blocking=True)
-            g.ctx_lens.copy_(g.h_lens, non_blocking=True)
+                                          dummy, h_ids, h_pos, h_slot, h_bt, h_lens)
+            g.ids.copy_(h_ids, non_blocking=True)
+            g.pos.copy_(h_pos, non_blocking=True)
+            g.slot.copy_(h_slot, non_blocking=True)
+            g.block_tables.copy_(h_bt, non_blocking=True)
+            g.ctx_lens.copy_(h_lens, non_blocking=True)
+            ev = torch.cuda.Event()
+            ev.record()
+            g.hevents[i] = ev
+            if ids_dev is not None:  # token nằm sẵn trên GPU (khối 18): chép D2D, không đồng bộ CPU
+                g.ids[:n].copy_(ids_dev)
             g.graph.replay()
             self.replays += 1
             return g.logits[:n]

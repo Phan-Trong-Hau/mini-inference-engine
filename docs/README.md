@@ -44,6 +44,7 @@ Mở [docs/guide/README.md](guide/README.md) rồi đọc **lần lượt từ k
 | 17 | [Khối 15: Sampling trên GPU, điểm đồng bộ](guide/khoi-15-sampling-gpu.md) | |
 | 18 | [Khối 16: Prefix cache, chunked prefill, chính sách](guide/khoi-16-prefix-cache-chunked-scheduler.md) | |
 | 19 | [Khối 17: Allocator và chi phí host](guide/khoi-17-allocator-host-overhead.md) | |
+| 20 | [Khối 18: Speculative decoding, structured output](guide/khoi-18-speculative-structured.md) | [notes/vram-budget](notes/vram-budget.md) |
 | … | Các khối tiếp theo được thêm vào [docs/guide/README.md](guide/README.md) khi làm xong | |
 
 **Mẹo:** khối 2 (roofline) là chìa khoá cho mọi khối sau. Hầu hết câu “vì sao nhanh, vì sao chậm” đều được trả lời bằng cách đặt con số lên roofline. Đọc khối 2 thật kỹ.

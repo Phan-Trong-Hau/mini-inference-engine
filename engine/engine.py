@@ -12,6 +12,7 @@ Mỗi lần `step()`:
 from __future__ import annotations
 
 import itertools
+import json
 import secrets
 import time
 from collections import deque
@@ -57,6 +58,8 @@ class Sequence:
     priority: int = 0  # nhỏ hơn = ưu tiên hơn (policy "priority")
     client: str = ""  # policy "fair": chia lượt theo client
     n_sched: int = 0  # số token mới được lập lịch ở bước hiện tại
+    grammar: object = None  # Grammar (khối 18)
+    gstate: int = 0
     cached_tokens: int = 0  # số token prompt lấy từ prefix cache (lần nhận đầu)
 
     @property
@@ -101,6 +104,10 @@ class EngineConfig:
     enable_prefix_cache: bool = False  # radix tree dùng lại KV của tiền tố chung (khối 16)
     chunked_prefill: bool = False  # cắt prompt dài thành khúc trong ngân sách token/bước (khối 16)
     policy: str = "fcfs"  # "fcfs" | "priority" | "fair" (công bằng theo client) — khối 16
+
+
+def logits_vocab(cfg: ModelConfig) -> int:
+    return cfg.vocab_size
 
 
 class GPUSampler:
@@ -184,7 +191,8 @@ class LLMEngine:
             from engine.prefix_cache import RadixPrefixCache
 
             self.prefix_cache = RadixPrefixCache(self.kv.allocator, ec.block_size)
-        self.client_service: dict[str, int] = {}  # token đã phục vụ theo client (policy fair)
+        self.client_service: dict[str, int] = {}
+        self._grammars: dict[str, object] = {}  # schema → Grammar (khối 18), tối đa 64  # token đã phục vụ theo client (policy fair)
         self.waiting: deque[Sequence] = deque()
         self.running: list[Sequence] = []
         self._ids = itertools.count()
@@ -216,6 +224,20 @@ class LLMEngine:
         seq.decoder = IncrementalDecoder(self.tokenizer)
         seq.stopper = StopChecker(params.stop)
         seq.priority, seq.client = priority, client
+        if params.json_schema is not None:
+            from engine.grammar import Grammar
+
+            key = json.dumps(params.json_schema, separators=(",", ":"))
+            g = self._grammars.get(key)
+            if g is None:
+                g = Grammar(params.json_schema)  # ValueError nếu vượt giới hạn (server: 400)
+                self._grammars[key] = g
+                if len(self._grammars) > 64:
+                    self._grammars.pop(next(iter(self._grammars)))
+            if params.max_tokens < g.max_chars + 1:
+                raise ValueError(f"max_tokens phải ≥ {g.max_chars + 1} cho schema này "
+                                 "(mỗi token ≥ 1 ký tự; thiếu thì JSON bị cắt dở)")
+            seq.grammar, seq.gstate = g, g.start
         self.waiting.append(seq)
         return seq
 
@@ -378,7 +400,33 @@ class LLMEngine:
                 budget -= n
         return [s for s in self.running if s.n_sched > 0]
 
+    def _masker(self):
+        if getattr(self, "_tok_masker", None) is None:
+            from engine.grammar import TokenMasker
+
+            self._tok_masker = TokenMasker(self.tokenizer, logits_vocab(self.cfg),
+                                           self.cfg.eos_token_ids, self.model.device)
+        return self._tok_masker
+
     def _sample_all(self, batch: list[Sequence], logits: torch.Tensor) -> list[int]:
+        cons = [i for i, s in enumerate(batch) if s.grammar is not None]
+        if cons:  # mask trên GPU: token không đi được trên automaton → −inf
+            m = self._masker()
+            logits = logits.clone()
+            for i in cons:
+                s = batch[i]
+                logits[i].masked_fill_(~m.mask(s.grammar, s.gstate), float("-inf"))
+            toks = self._sample_unconstrained(batch, logits)
+            for i in cons:
+                s = batch[i]
+                nxt = m.advance(s.grammar, s.gstate, toks[i])
+                if nxt is None:
+                    raise RuntimeError("grammar: token ngoài mask (lỗi logic)")
+                s.gstate = nxt
+            return toks
+        return self._sample_unconstrained(batch, logits)
+
+    def _sample_unconstrained(self, batch: list[Sequence], logits: torch.Tensor) -> list[int]:
         """Greedy của cả batch: MỘT argmax + MỘT lần chép về CPU (bẫy weeks/Q2.md tuần 18: mỗi
         `int(tensor)` là một lần đồng bộ GPU; trước đây B lần mỗi bước). Chuỗi có sampling ngẫu
         nhiên vẫn đi qua sample() riêng (generator theo seed của từng request)."""
@@ -462,7 +510,7 @@ class LLMEngine:
             s.token_times.append(now)
             reason = None
             piece = ""
-            if not s.params.ignore_eos and tok in self.cfg.eos_token_ids:
+            if (not s.params.ignore_eos or s.grammar is not None) and tok in self.cfg.eos_token_ids:
                 reason = "stop"
             else:
                 piece, hit = s.stopper.push(s.decoder.push(tok))

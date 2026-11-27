@@ -62,4 +62,8 @@ Kết quả đầy đủ: `results/qgemv.json`, `results/triton.json`, `results/
 | 2026-11-27 | khối 17 | Allocator pool theo cỡ (microbench) | cudaMalloc/cudaFree 70,5 µs/lần; cudaMallocAsync 7,3 | **1,5 µs** (ấm); giữ 305 MiB cho đỉnh 128 MiB | không vào driver, không đồng bộ; không cắm vào engine (PyTorch đã cache) | `make -C csrc alloc && build/bench/alloc` |
 | 2026-11-27 | khối 17 | Đầu vào graph decode dựng bằng C++ + bộ đệm pinned | B=32: CPU `run` 0,86 ms, host lộ ra 0,76, GPU bận 98,2%; B=1 wall 6,39–6,43 | **0,34 ms, 0,15, 99,6%**; B=1 **6,33–6,36 (−1%)** | ít đối tượng Python/tensor mỗi bước; trần lợi ích ≤ 2% vì GPU-bound | `uv run python -m bench.host_overhead [--no-host-cpp]` |
 | 2026-11-27 | khối 17 | **Âm (không làm):** chồng chuẩn bị bước kế với GPU | host lộ ra ≤ 0,76 ms / 43 ms | — | py-spy: 71,6% thời gian là chờ GPU | `uvx py-spy record -f raw -- .venv/bin/python -m bench.host_overhead --batches 32` |
+| 2026-11-27 | khối 18 | INT8 GEMV R = 4 hàng/warp | 1.5B gate_up M=8 680 µs, M=4 370 | **326, 182 µs** | tái dùng x (như INT4 khối 13) | `uv run python -m bench.bench_qgemv` |
+| 2026-11-27 | khối 18 | Speculative 1.5B INT8 ← 0.5B INT4 (k = 2, greedy) | đích một mình 95,2 tok/s (decode 104,4) | **114,8 (1,21×); decode 134,3 (1,29×)**; 8/8 prompt trùng từng token | nhận 0,61, nháp c = 0,27; NOT DONE ≥ 1,3× | `uv run python -m bench.bench_spec` |
+| 2026-11-27 | khối 18 | **Âm:** k ≥ 4 | — | 0,64–1,05× | kiểm 5+ hàng + nháp thêm bước đắt hơn token thêm | như trên |
+| 2026-11-27 | khối 18 | Structured output JSON (mask GPU) | 6,99 ms/token | schema mới 7,62 (+9%), cache 6,98 | mask tính lười, cache theo schema | `uv run python -m bench.bench_grammar` |
 

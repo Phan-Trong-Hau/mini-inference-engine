@@ -127,6 +127,7 @@ class Qwen2:
         self.fused = False  # qkv/gate_up gộp, RoPE+ghi KV, residual+RMSNorm, SiLU×up (khối 11)
         self._inv_freq_dev: torch.Tensor | None = None
         self.quant: str | None = None  # "int8" / "int4" (khối 14): linear là QWeight
+        self.q8_version = 2  # INT8: 2 = R=4 hàng/warp (khối 18; 0 = warp/hàng khối 13)
         self.qgemv_version = 3  # INT4: 3 = R=4 hàng/warp + HFMA2 (nhanh nhất, khối 13); 2 = fp32
 
     # GEMV dùng khi số hàng M ≤ GEMV_MAX_M; M > 8 chia thành từng nhóm 8 (mỗi nhóm đọc W một
@@ -190,7 +191,7 @@ class Qwen2:
             if w.bits == 4:
                 f = lambda xx: ops.qgemv_int4(xx, w.q, w.sz, b, w.group, self.qgemv_version)
             else:
-                f = lambda xx: ops.qgemv_int8(xx, w.q, w.s, b, 0)
+                f = lambda xx: ops.qgemv_int8(xx, w.q, w.s, b, self.q8_version)
             if m <= 8:
                 return f(x)
             return torch.cat([f(x[i:i + 8]) for i in range(0, m, 8)])
