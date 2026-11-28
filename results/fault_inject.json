@@ -1,0 +1,42 @@
+{
+ "startup_s": 2.6841461658477783,
+ "long_prompt": {
+  "status": 400,
+  "body_head": "{\"error\":{\"message\":\"prompt 9030 token ≥ max_model_len 4096\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":null}}"
+ },
+ "near_oom": {
+  "n": 64,
+  "completed": 64,
+  "statuses": [
+   200
+  ],
+  "rejected_429": 0,
+  "preemptions": 0,
+  "seconds": 120.97662734985352,
+  "kv_used_after": 0.0,
+  "kv_total": 11028.0
+ },
+ "slow_clients": {
+  "normal_tpot_ms_12_normal": 23.973511880172765,
+  "normal_tpot_ms_with_slow": 16.650719810989923,
+  "slow_completed": 4,
+  "kv_used_after": 0.0
+ },
+ "server_alive_before_kill": true,
+ "kill_mid_stream": {
+  "client_saw": {
+   "status": 200,
+   "error": "RemoteProtocolError",
+   "tokens": 451,
+   "done": false
+  }
+ },
+ "restart_s": 2.6238386631011963,
+ "after_restart": {
+  "status": 200,
+  "tokens": 14,
+  "done": true,
+  "tpot": 0.01210836938452513,
+  "ttft": 0.06827903699741
+ }
+}

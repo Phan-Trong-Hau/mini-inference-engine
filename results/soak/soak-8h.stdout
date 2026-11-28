@@ -1,0 +1,33 @@
+{
+ "samples": 479,
+ "hours": 7.9666664471891195,
+ "gaps_over_120s": [],
+ "events": [],
+ "vram_mib": {
+  "min": 3460.0,
+  "max": 3631.0,
+  "half_delta": 36.0
+ },
+ "rss_mib": {
+  "min": 321.6171875,
+  "max": 1007.5859375,
+  "half_delta": -274.884765625
+ },
+ "kv_used_max": 143.0,
+ "kv_used_at_idle_end": 0.0,
+ "requests": {
+  "ok": 26086,
+  "err": 0,
+  "r429": 0,
+  "aborted": 2849
+ },
+ "ttft_p99_median_over_minutes": 0.2720097916802479,
+ "temp_c": {
+  "min": 50.0,
+  "max": 71.0
+ },
+ "sm_mhz": {
+  "min": 1380.0,
+  "max": 1785.0
+ }
+}

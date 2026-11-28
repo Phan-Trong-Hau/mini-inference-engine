@@ -30,5 +30,6 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 19 (C) | 40–41 | [Tensor Core: fragment, ldmatrix, vì sao GTX 1650 không dùng được](khoi-19-tensor-core.md) | Một phần (phần cloud NOT DONE) |
 | 20 (E) | 42–43 | [So sánh công bằng với llama.cpp/Ollama/vLLM, đọc mã của họ](khoi-20-so-sanh-cong-bang.md) | Xong (thua về VRAM, độ phủ) |
 | 21 (C) | 44–45 | [Nhiều GPU: ring/tree all-reduce, tensor parallel MÔ PHỎNG](khoi-21-nhieu-gpu.md) | Một phần (2 GPU thật NOT DONE) |
+| 22 (E) | 46–47 | [Vận hành: AIP-01 gateway, soak 8 giờ, nhiệt, tiêm lỗi, RUNBOOK](khoi-22-van-hanh.md) | Xong |
 | 23 | 48–49 | [Viết: case study, GIAI-THICH, bài chủ đề](khoi-23-viet.md) | Xong |
 | 24 | 50–51 | [Luyện phỏng vấn: bài kernel bấm giờ, system design](khoi-24-luyen-phong-van.md) | Một phần (bấm giờ: của người làm) |
