@@ -1,0 +1,91 @@
+{
+ "config": {
+  "url": "http://127.0.0.1:8000",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "rate": 4.0,
+  "n": 64,
+  "seed": 0,
+  "out_lo": 32,
+  "out_hi": 128,
+  "slo_ttft": 1.0,
+  "slo_tpot": 0.1,
+  "tag": "-q4gate"
+ },
+ "env": {
+  "commit": "9420034",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "383653, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3374 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "60",
+  "clocks.sm": "1380",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "14.01",
+  "memory.used": "3378",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000000"
+ },
+ "summary": {
+  "n": 64,
+  "duration_s": 17.330066361006175,
+  "output_tokens": 5052,
+  "throughput_tok_s": 291.51648324713534,
+  "goodput_tok_s": 291.51648324713534,
+  "goodput_req_frac": 1.0,
+  "ttft": {
+   "p50": 0.05241011800171691,
+   "p90": 0.07565221870027017,
+   "p99": 0.10192427628891884,
+   "mean": 0.05564351604698459
+  },
+  "tpot": {
+   "p50": 0.00902275609074545,
+   "p90": 0.011907111761524215,
+   "p99": 0.013358778043797415,
+   "mean": 0.009222803296342424
+  },
+  "itl": {
+   "p50": 0.0069467614994209725,
+   "p90": 0.011102429399034008,
+   "p99": 0.050124678363863494,
+   "mean": 0.00920834784763519
+  },
+  "queue": {
+   "p50": 0.0,
+   "p90": 0.0,
+   "p99": 0.0,
+   "mean": 0.0
+  },
+  "e2e": {
+   "p50": 0.7690604840026936,
+   "p90": 1.1964679694989173,
+   "p99": 1.477411467521815,
+   "mean": 0.7733191264220522
+  },
+  "preemptions": 0,
+  "slo": {
+   "ttft_s": 1.0,
+   "tpot_s": 0.1
+  }
+ },
+ "rejected_429": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "68",
+  "clocks.sm": "1755",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "47.34",
+  "memory.used": "3442",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "tokens_received": 5052,
+ "tokens_requested_completed": 5052
+}

@@ -36,9 +36,9 @@ Dự án đi qua từng tầng của bài toán đó, từ đo phần cứng, vi
 | | Số đo |
 |---|---|
 | Băng thông bộ nhớ đo được (trần của máy) | 188,5 GB/s |
-| Một bước decode, batch 1 | 6,3 ms, đạt **83% trần băng thông** |
-| Thông lượng, continuous batching | **690 tok/s**, gấp 4,47 lần chạy tuần tự |
-| Qua HTTP ở tải 4 request/s | Chờ token đầu p99 **0,094 s**, giữa hai token p99 13,7 ms |
+| Một bước decode, batch 1 | 6,27 ms, đạt **84% trần băng thông** |
+| Thông lượng, continuous batching | **710 tok/s**, gấp 4,53 lần chạy tuần tự |
+| Qua HTTP ở tải 4 request/s | Chờ token đầu p99 **0,102 s**, giữa hai token p99 13,4 ms |
 | Độ đúng | 16/16 prompt cho kết quả giống hệt HF transformers |
 | Model 3B lượng tử hoá INT4 | Chạy trong 4 GB VRAM (1,56 GB), 84 tok/s |
 | Kernel reduction / GEMV / GEMM | 99,7% / 93–99% / 92–102% trần tương ứng |
@@ -56,7 +56,7 @@ Kế hoạch 52 tuần gồm 24 khối 2 tuần, luân phiên giữa **học và
 | v0.1: Nền móng | Forward Qwen2, roofline, reduction/softmax/RMSNorm, KV phân trang, continuous batching, GEMV | Xong |
 | v0.2: Kernel trên đường nóng | Server OpenAI, Grafana/Jaeger, GEMM, CUDA Graphs, attention, fusion, so với Triton | Xong |
 | v0.3: Lượng tử hoá và thuật toán phục vụ | INT8/INT4, sampling trên GPU, prefix cache, chunked prefill, speculative decoding, JSON | Xong (tag v0.3; speculative 1,21× < mục tiêu 1,3×) |
-| v1.0: Mở rộng và so sánh | Tensor Core, nhiều GPU, so với llama.cpp/Ollama/vLLM, cắm vào AIP-01 Gateway | Chưa làm |
+| v1.0: Mở rộng và so sánh | Tensor Core, nhiều GPU, so với llama.cpp/Ollama/vLLM, cắm vào AIP-01 Gateway | Xong (tag v1.0; Tensor Core và multi-GPU chỉ lý thuyết + mô phỏng, phần cloud NOT DONE) |
 
 ## Chạy thử
 

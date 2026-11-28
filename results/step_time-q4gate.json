@@ -1,0 +1,123 @@
+{
+ "config": {
+  "no_graphs": false,
+  "no_gemm": false,
+  "no_attn": false,
+  "no_fused": false,
+  "batches": "1,8,16,32",
+  "ctx": 200,
+  "prefill": "128,512,1024,2048",
+  "tag": "-q4gate"
+ },
+ "env": {
+  "commit": "9420034",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "383150, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3400 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "65",
+  "clocks.sm": "1755",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "42.89",
+  "memory.used": "3404",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "decode": [
+  {
+   "B": 1,
+   "ctx": 200,
+   "step_ms": [
+    6.267,
+    6.266,
+    6.279
+   ],
+   "tok_s": 159.6,
+   "mbu": 0.839
+  },
+  {
+   "B": 8,
+   "ctx": 200,
+   "step_ms": [
+    10.895,
+    10.888,
+    10.913
+   ],
+   "tok_s": 734.3,
+   "mbu": 0.492
+  },
+  {
+   "B": 16,
+   "ctx": 200,
+   "step_ms": [
+    21.737,
+    21.72,
+    21.75
+   ],
+   "tok_s": 736.1,
+   "mbu": 0.252
+  },
+  {
+   "B": 32,
+   "ctx": 200,
+   "step_ms": [
+    43.253,
+    43.215,
+    43.318
+   ],
+   "tok_s": 739.8,
+   "mbu": 0.132
+  }
+ ],
+ "prefill": [
+  {
+   "M": 128,
+   "prefill_ms": [
+    46.286,
+    45.962,
+    47.134
+   ]
+  },
+  {
+   "M": 512,
+   "prefill_ms": [
+    137.901,
+    137.856,
+    138.432
+   ]
+  },
+  {
+   "M": 1024,
+   "prefill_ms": [
+    290.283,
+    289.558,
+    290.579
+   ]
+  },
+  {
+   "M": 2048,
+   "prefill_ms": [
+    662.467,
+    662.045,
+    663.248
+   ]
+  }
+ ],
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "71",
+  "clocks.sm": "1665",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "49.38",
+  "memory.used": "3558",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}

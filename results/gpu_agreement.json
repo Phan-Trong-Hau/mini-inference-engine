@@ -1,10 +1,10 @@
 {
  "env": {
-  "commit": "34c9453",
+  "commit": "9420034",
   "host": "pop-os",
   "torch": "2.15.0+cu132",
   "torch_cuda": "13.2",
-  "gpu_procs": "159550, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3210 MiB"
+  "gpu_procs": "383856, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3210 MiB"
  },
  "custom_kernels": true,
  "engine": true,

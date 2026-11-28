@@ -33,3 +33,4 @@ Cấu trúc mỗi khái niệm: **Hình dung** (ví von) → **Cơ chế** (côn
 | 22 (E) | 46–47 | [Vận hành: AIP-01 gateway, soak 8 giờ, nhiệt, tiêm lỗi, RUNBOOK](khoi-22-van-hanh.md) | Xong |
 | 23 | 48–49 | [Viết: case study, GIAI-THICH, bài chủ đề](khoi-23-viet.md) | Xong |
 | 24 | 50–51 | [Luyện phỏng vấn: bài kernel bấm giờ, system design](khoi-24-luyen-phong-van.md) | Một phần (bấm giờ: của người làm) |
+| cổng | 52 | [Cổng cuối v1.0](tuan-52-cong-cuoi.md) | Xong (tự phỏng vấn, drills: cho người làm) |

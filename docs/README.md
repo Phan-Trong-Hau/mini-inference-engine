@@ -52,6 +52,7 @@ Mở [docs/guide/README.md](guide/README.md) rồi đọc **lần lượt từ k
 | 25 | [Khối 22: Vận hành thật](guide/khoi-22-van-hanh.md) | [RUNBOOK](RUNBOOK.md) |
 | 26 | [Khối 23: Viết](guide/khoi-23-viet.md) | [GIAI-THICH](GIAI-THICH.md), [case-study](case-study.md), [articles/](articles/) |
 | 27 | [Khối 24: Luyện phỏng vấn](guide/khoi-24-luyen-phong-van.md) | [drills/](../drills/README.md) |
+| 28 | [Tuần 52: Cổng cuối v1.0](guide/tuan-52-cong-cuoi.md) | [notes/cong-q4](notes/cong-q4.md) |
 | … | Các khối tiếp theo được thêm vào [docs/guide/README.md](guide/README.md) khi làm xong | |
 
 **Mẹo:** khối 2 (roofline) là chìa khoá cho mọi khối sau. Hầu hết câu “vì sao nhanh, vì sao chậm” đều được trả lời bằng cách đặt con số lên roofline. Đọc khối 2 thật kỹ.

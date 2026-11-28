@@ -1,0 +1,137 @@
+{
+ "config": {
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "n": 16,
+  "max_tokens": 128,
+  "repeats": 5,
+  "no_custom_kernels": false,
+  "no_gemv": false,
+  "modes": "sequential,continuous",
+  "out": "results/throughput_q4gate.json"
+ },
+ "custom_rmsnorm": true,
+ "custom_gemv": true,
+ "num_blocks": 11028,
+ "env": {
+  "commit": "9420034",
+  "host": "pop-os",
+  "torch": "2.15.0+cu132",
+  "torch_cuda": "13.2",
+  "gpu_procs": "382747, /home/ryanphan/Workspaces/Project/mini-inference-engine/.venv/bin/python3, 3420 MiB"
+ },
+ "gpu_before": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "55",
+  "clocks.sm": "1770",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "49.17",
+  "memory.used": "3424",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ },
+ "sequential": {
+  "runs": [
+   {
+    "seconds": 13.099099503000616,
+    "output_tokens": 2048,
+    "tokens_per_s": 156.3466251654065,
+    "mean_tpot_ms": 6.191103488181111
+   },
+   {
+    "seconds": 13.053323742999055,
+    "output_tokens": 2048,
+    "tokens_per_s": 156.89490587394744,
+    "mean_tpot_ms": 6.166741177664127
+   },
+   {
+    "seconds": 13.050990651005122,
+    "output_tokens": 2048,
+    "tokens_per_s": 156.92295357228483,
+    "mean_tpot_ms": 6.165689131394604
+   },
+   {
+    "seconds": 13.070725057994423,
+    "output_tokens": 2048,
+    "tokens_per_s": 156.68602858013494,
+    "mean_tpot_ms": 6.173773074806377
+   },
+   {
+    "seconds": 13.077297966003243,
+    "output_tokens": 2048,
+    "tokens_per_s": 156.60727509032367,
+    "mean_tpot_ms": 6.175596478839914
+   }
+  ],
+  "tokens_per_s": [
+   156.69,
+   156.35,
+   156.92
+  ],
+  "mean_tpot_ms": [
+   6.17,
+   6.17,
+   6.19
+  ]
+ },
+ "continuous": {
+  "runs": [
+   {
+    "seconds": 3.0132032330002403,
+    "output_tokens": 2048,
+    "tokens_per_s": 679.6753626076561,
+    "mean_tpot_ms": 22.38361074803003
+   },
+   {
+    "seconds": 2.8757984089970705,
+    "output_tokens": 2048,
+    "tokens_per_s": 712.150056691295,
+    "mean_tpot_ms": 21.271969779535734
+   },
+   {
+    "seconds": 2.8819253199981176,
+    "output_tokens": 2048,
+    "tokens_per_s": 710.6360410481899,
+    "mean_tpot_ms": 21.30980962204727
+   },
+   {
+    "seconds": 2.883354778998182,
+    "output_tokens": 2048,
+    "tokens_per_s": 710.2837343906652,
+    "mean_tpot_ms": 21.32283201571563
+   },
+   {
+    "seconds": 2.8871269869996468,
+    "output_tokens": 2048,
+    "tokens_per_s": 709.3557052467296,
+    "mean_tpot_ms": 21.35155238578963
+   }
+  ],
+  "tokens_per_s": [
+   710.28,
+   679.68,
+   712.15
+  ],
+  "mean_tpot_ms": [
+   21.32,
+   21.27,
+   22.38
+  ]
+ },
+ "speedup": 4.53,
+ "kv_waste": 0.06804899977523038,
+ "preemptions": 0,
+ "gpu_after": {
+  "name": "NVIDIA GeForce GTX 1650",
+  "temperature.gpu": "67",
+  "clocks.sm": "1590",
+  "clocks.mem": "6000",
+  "clocks.max.sm": "1785",
+  "power.draw": "48.48",
+  "memory.used": "3476",
+  "memory.total": "4096",
+  "pstate": "P0",
+  "clocks_throttle_reasons.active": "0x0000000000000004"
+ }
+}

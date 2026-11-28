@@ -81,4 +81,4 @@ Docs và kế hoạch đã chốt. Có **bản code nháp** viết trước khi 
 | 49 | Xong | docs/articles/01–04 (roofline, GEMV, paged attention, INT4) | |
 | 50 | Một phần (phần máy) | drills/ 4 bài + khung chấm + đáp án (`uv run pytest tests/test_drills.py`), drills/system-design.md, drills/weakness-checklist.md | **NOT DONE — của người làm:** viết 4 kernel bấm giờ ≤ 45 phút, đúng lần đầu; system design trên giấy |
 | 51 | NOT DONE — của người làm | — | Sửa điểm yếu; phỏng vấn thử với người khác |
-| 52 | Chưa | | |
+| 52 (cổng) | Xong (phần máy) | Đo lại sau soak (docs/notes/cong-q4.md): tuần tự 156,7 tok/s, CB 710,3 (4,53×), B=1 6,27 ms MBU 83,9%, HTTP 4 req/s TTFT p99 0,102 s, 16/16 khớp HF; `uv run pytest` 916 passed; README; tag `v1.0` (local) | **Cho người làm (NOT DONE bởi máy):** tự phỏng vấn cuối, drills bấm giờ, demo trước người khác. NOT DONE cloud: tuần 41, 45 |
