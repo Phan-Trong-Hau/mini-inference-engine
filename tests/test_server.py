@@ -403,3 +403,13 @@ def test_demo_load(server):
     server.wait_idle()
     assert httpx.get(f"{server.url}/v1/demo/stats").json()["kv_used"] == 0
     assert httpx.post(f"{server.url}/v1/demo/load", json={"users": "x"}).status_code == 400
+
+
+def test_demo_load_rejects_non_json(server):
+    """Form/text (gửi được từ trang web lạ không cần preflight) bị từ chối: chống CSRF."""
+    import httpx
+
+    r = httpx.post(f"{server.url}/v1/demo/load", content='{"users": 4}',
+                   headers={"Content-Type": "text/plain"})
+    assert r.status_code == 415
+    assert httpx.get(f"{server.url}/v1/demo/stats").json()["load"]["users"] == 0

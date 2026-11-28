@@ -1,6 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 import { Send, Square } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { useLocalStorage } from 'usehooks-ts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
@@ -15,7 +16,8 @@ const SAMPLE = 'Giải thích ngắn gọn vì sao sinh văn bản bằng LLM b�
 
 export function ChatPanel({ model }: { model?: string }) {
   const [input, setInput] = useState(SAMPLE)
-  const [turns, setTurns] = useState<Turn[]>([])
+  // Giữ hội thoại qua lần tải lại trang (localStorage của trình duyệt)
+  const [turns, setTurns] = useLocalStorage<Turn[]>('mie-demo-chat', [])
   const [timing, setTiming] = useState<Timing | null>(null)
   const abort = useRef<AbortController | null>(null)
 
@@ -84,6 +86,9 @@ export function ChatPanel({ model }: { model?: string }) {
         </div>
       </CardContent>
       <CardFooter className="gap-2">
+        <Button variant="ghost" onClick={() => setTurns([])} disabled={send.isPending || turns.length === 0}>
+          Xoá
+        </Button>
         <Textarea
           value={input}
           onChange={(e) => setInput(e.target.value)}

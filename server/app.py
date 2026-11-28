@@ -178,11 +178,17 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
     @app.post("/v1/demo/load")
     async def demo_set_load(request: Request):
         """Đặt số người dùng ảo (0 = dừng). Xem server/demo_load.py."""
+        # Chống CSRF: bắt buộc application/json. Trang web lạ chỉ gửi được loại này kèm preflight
+        # CORS, mà server không bật CORS nên trình duyệt chặn.
+        if request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
+            return JSONResponse(error_body("cần Content-Type: application/json"), status_code=415)
         try:
             n = int((json.loads(await request.body()) or {}).get("users", 0))
         except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
             return JSONResponse(error_body("cần {\"users\": số nguyên}"), status_code=400)
-        await demo_load.set_users(n, str(request.base_url).rstrip("/"), model_name)
+        # Chống SSRF: đích là chính cổng server đang nghe trên loopback, không lấy từ header Host.
+        port = request.scope["server"][1]
+        await demo_load.set_users(n, f"http://127.0.0.1:{port}", model_name)
         return {"users": demo_load.users}
 
     @app.get("/v1/models")
