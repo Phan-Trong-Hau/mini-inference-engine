@@ -27,6 +27,7 @@ from pydantic import ValidationError
 
 from engine.engine import LLMEngine
 from engine.sampling import SamplingParams
+from server.demo_load import DemoLoad
 from server.observability import Metrics, Tracer, start_gpu_poller
 from server.protocol import ChatRequest, CompletionRequest, UnsupportedParam, error_body
 from server.worker import EngineWorker, Event, Handle
@@ -119,12 +120,14 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
     tracer = Tracer(otlp_endpoint)
     drain = DrainRate()
     state = {"inflight": 0}
+    demo_load = DemoLoad()
 
     @asynccontextmanager
     async def lifespan(_app):
         worker.start()
         gpu_stop = start_gpu_poller(metrics) if gpu_metrics else None
         yield
+        await demo_load.stop()
         if gpu_stop:
             gpu_stop.set()
         worker.stop()
@@ -148,6 +151,39 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
     async def prom():
         metrics.refresh(worker)
         return Response(generate_latest(metrics.registry), media_type=CONTENT_TYPE_LATEST)
+
+    @app.get("/v1/demo/stats")
+    async def demo_stats():
+        """Ảnh chụp số liệu dạng JSON cho UI demo (demo/): cùng nguồn với /metrics."""
+        metrics.refresh(worker)
+
+        def val(c):
+            return c._value.get()
+
+        def lab(c):
+            return {k[0]: v._value.get() for k, v in c._metrics.items()}
+
+        return {
+            "model": model_name, "alive": worker.alive, "time": time.time(),
+            "waiting": val(metrics.waiting), "running": val(metrics.running),
+            "kv_used": val(metrics.kv_used), "kv_total": val(metrics.kv_total),
+            "output_tokens": val(metrics.tokens), "prompt_tokens": val(metrics.prompt_tokens),
+            "preemptions": val(metrics.preempt),
+            "finished": lab(metrics.finished), "rejected": lab(metrics.rejected),
+            "steps": {"sum": metrics.step._sum.get(), "count": _hist_count(metrics.step)},
+            "gpu": {k: g._value.get() for k, g in metrics.gpu.items()},
+            "load": {"users": demo_load.users, **demo_load.counts},
+        }
+
+    @app.post("/v1/demo/load")
+    async def demo_set_load(request: Request):
+        """Đặt số người dùng ảo (0 = dừng). Xem server/demo_load.py."""
+        try:
+            n = int((json.loads(await request.body()) or {}).get("users", 0))
+        except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+            return JSONResponse(error_body("cần {\"users\": số nguyên}"), status_code=400)
+        await demo_load.set_users(n, str(request.base_url).rstrip("/"), model_name)
+        return {"users": demo_load.users}
 
     @app.get("/v1/models")
     async def models():
@@ -236,7 +272,23 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
     async def completions(request: Request):
         return await handle(request, "completion")
 
+    _mount_demo(app)
     return BodyLimit(app, max_body_bytes) if max_body_bytes else app
+
+
+def _mount_demo(app: FastAPI) -> None:
+    """Phục vụ bản build của UI demo (demo/dist) ở /demo nếu đã `npm run build`."""
+    from pathlib import Path
+
+    from fastapi.staticfiles import StaticFiles
+
+    dist = Path(__file__).resolve().parent.parent / "demo" / "dist"
+    if dist.is_dir():
+        app.mount("/demo", StaticFiles(directory=dist, html=True), name="demo")
+
+
+def _hist_count(h) -> float:
+    return sum(b.get() for b in h._buckets)
 
 
 class _Ctx:

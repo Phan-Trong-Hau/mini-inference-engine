@@ -368,3 +368,38 @@ def test_metrics_no_request_id_labels(server):
 
 def test_health(server):
     assert httpx.get(server.url + "/health").json()["status"] == "ok"
+
+
+def test_demo_stats(server):
+    """UI demo đọc /v1/demo/stats: đếm token tăng sau một request, KV về 0 khi rảnh."""
+    import httpx
+
+    before = httpx.get(f"{server.url}/v1/demo/stats").json()
+    server.client().chat.completions.create(model=MODEL, messages=MSG, max_tokens=8,
+                                            temperature=0)
+    server.wait_idle()
+    after = httpx.get(f"{server.url}/v1/demo/stats").json()
+    assert after["alive"] and after["model"] == MODEL
+    assert after["output_tokens"] >= before["output_tokens"] + 8
+    assert after["kv_used"] == 0 and after["kv_total"] > 0
+    assert after["steps"]["count"] > before["steps"]["count"]
+
+
+def test_demo_load(server):
+    """Người dùng ảo chạy trong server đi trọn đường HTTP; đặt 0 thì dừng và KV về 0."""
+    import time as _t
+
+    import httpx
+
+    assert httpx.post(f"{server.url}/v1/demo/load", json={"users": 4}).json() == {"users": 4}
+    deadline = _t.time() + 60
+    while _t.time() < deadline:
+        s = httpx.get(f"{server.url}/v1/demo/stats").json()
+        if s["load"]["ok"] >= 4:
+            break
+        _t.sleep(0.5)
+    assert s["load"]["ok"] >= 4 and s["load"]["failed"] == 0
+    assert httpx.post(f"{server.url}/v1/demo/load", json={"users": 0}).json() == {"users": 0}
+    server.wait_idle()
+    assert httpx.get(f"{server.url}/v1/demo/stats").json()["kv_used"] == 0
+    assert httpx.post(f"{server.url}/v1/demo/load", json={"users": "x"}).status_code == 400

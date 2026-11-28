@@ -79,6 +79,17 @@ curl -N localhost:8000/v1/chat/completions -H 'Content-Type: application/json' \
 
 Tắt Ollama hoặc các app khác đang dùng GPU trước khi đo. Cách đo chuẩn: [docs/BENCHMARK.md](docs/BENCHMARK.md).
 
+## Demo
+
+Giao diện web chạy trên chính engine: chat stream, nút bơm tải tới 64 người dùng ảo với biểu đồ thông lượng, batch, KV cache và nhiệt GPU theo thời gian thực, cùng các biểu đồ số đo đọc thẳng từ `results/`.
+
+```bash
+cd demo && npm install && npm run build && cd ..   # lần đầu
+uv run python -m server --port 8000                # rồi mở http://localhost:8000/demo/
+```
+
+Kịch bản trailer 60 giây và bản trình bày 15 phút: [docs/DEMO.md](docs/DEMO.md).
+
 ## Cấu trúc thư mục
 
 | Thư mục | Nội dung |
@@ -89,6 +100,7 @@ Tắt Ollama hoặc các app khác đang dùng GPU trước khi đo. Cách đo c
 | `quant/` | Lượng tử hoá INT8 / INT4 |
 | `kernels_triton/` | Bản Triton để so sánh với CUDA |
 | `bench/`, `tools/` | Bộ đo hiệu năng, bộ tải open-loop, công cụ profile |
+| `demo/` | Giao diện demo (React, shadcn/ui, TanStack Query, Recharts) |
 | `deploy/` | Docker compose cho Prometheus, Grafana, Jaeger |
 | `tests/` | Test |
 | `results/` | Kết quả đo dạng JSON |

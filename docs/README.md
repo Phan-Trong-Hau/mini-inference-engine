@@ -62,3 +62,4 @@ Mở [docs/guide/README.md](guide/README.md) rồi đọc **lần lượt từ k
 - [PERF.md](PERF.md): mọi tối ưu, mỗi dòng gồm trước, sau, vì sao và lệnh tái tạo, kể cả kết quả âm.
 - [STATUS.md](STATUS.md): từng tuần xong, một phần hay NOT DONE, và phần dành cho người học.
 - [docs/adr/](adr/): các quyết định kỹ thuật lớn và lý do.
+- [DEMO.md](DEMO.md): chạy giao diện demo, kịch bản trailer 60 giây và bản trình bày 15 phút.

@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "compilerOptions": { "paths": { "@/*": ["./src/*"], "@results/*": ["../results/*"] } },
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
