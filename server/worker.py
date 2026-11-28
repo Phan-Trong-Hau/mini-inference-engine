@@ -20,6 +20,7 @@ import logging
 import queue
 import threading
 import time
+from collections import deque
 from dataclasses import dataclass, field
 
 from engine.engine import LLMEngine, Sequence
@@ -67,6 +68,11 @@ class EngineWorker:
         self.preemptions = 0
         self.kv_used_blocks = 0
         self.step_hooks: list = []  # gọi trong luồng engine sau mỗi bước: f(worker, outs, dt)
+        # Ảnh chụp "bên trong engine" cho UI demo. Chỉ dựng khi có người xem gần đây
+        # (inspect_until), để không tốn gì trong các bài đo. Gán cả object một lần: nguyên tử.
+        self.inspect_until = 0.0
+        self.snapshot: dict = {"seqs": [], "steps": []}
+        self._step_log: deque = deque(maxlen=80)
 
     # ---------- phía asyncio ----------
     def start(self) -> None:
@@ -124,6 +130,9 @@ class EngineWorker:
             self._drain(block=not eng.has_work())
             if not eng.has_work():
                 self._publish()
+                if self.snapshot["seqs"]:  # rảnh: xoá chuỗi cũ khỏi ảnh chụp
+                    self.snapshot = {**self.snapshot, "seqs": [], "waiting_total": 0,
+                                     "kv_used": self.kv_used_blocks}
                 continue
             t0 = time.perf_counter()
             try:
@@ -155,8 +164,44 @@ class EngineWorker:
                     self._emit(h, Event(finished=True, finish_reason=s.finish_reason,
                                         timing=_timing(s)))
             self._publish()
+            if time.monotonic() < self.inspect_until:
+                self._snapshot(outs, dt)
             for f in self.step_hooks:
                 f(self, outs, dt)
+
+    def _snapshot(self, outs, dt: float) -> None:
+        """Dựng ảnh chụp trạng thái cho UI demo (luồng engine, sau một bước). Chi phí vài chục µs."""
+        eng = self.engine
+        now = time.perf_counter()
+        sched = {id(o.seq): o.seq for o in outs}
+        sched.update({id(x): x for x in eng.running if x.n_sched > 0})
+        prefill_tok = sum(x.n_sched for x in sched.values() if x.n_sched > 1)
+        decode = sum(1 for x in sched.values() if x.n_sched == 1)
+        self._step_log.append({"step": self.steps, "ms": round(dt * 1000, 2), "batch": len(sched),
+                               "prefill_tokens": prefill_tok, "decode": decode,
+                               "waiting": len(eng.waiting)})
+
+        def row(x, state: str) -> dict:
+            text = x.text
+            return {
+                "id": x.req_id[-6:], "state": state, "prompt": len(x.prompt_ids),
+                "computed": x.num_computed, "output": len(x.output_ids),
+                "max_tokens": x.params.max_tokens, "kv_blocks": len(x.block_table),
+                "preempted": x.num_preemptions, "cached": x.cached_tokens,
+                "age_ms": round((now - x.arrival) * 1000),
+                "ttft_ms": None if x.first_token_time is None
+                else round((x.first_token_time - x.arrival) * 1000),
+                "tail": text[-90:],
+            }
+
+        seqs = [row(x, "prefill" if x.num_computed < len(x.prompt_ids) else "decode")
+                for x in eng.running]
+        seqs += [row(x, "waiting") for x in list(eng.waiting)[:64]]
+        a = eng.kv.allocator
+        self.snapshot = {"seqs": seqs, "steps": list(self._step_log),
+                         "max_batch": eng.ec.max_batch, "block_size": eng.ec.block_size,
+                         "kv_used": a.num_blocks - a.num_free, "kv_total": a.num_blocks,
+                         "waiting_total": len(eng.waiting), "step": self.steps}
 
     def _publish(self) -> None:
         eng = self.engine

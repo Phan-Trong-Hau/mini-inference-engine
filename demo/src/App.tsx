@@ -3,10 +3,11 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Benchmarks } from '@/features/benchmarks'
+import { Inside } from '@/features/inside'
+import { LiveReport } from '@/features/live-report'
 import { ChatPanel } from '@/features/chat-panel'
 import { LiveCharts } from '@/features/live-charts'
 import { LoadPanel } from '@/features/load-panel'
-import { Story } from '@/features/story'
 import { useLiveStats } from '@/hooks/use-live-stats'
 
 export default function App() {
@@ -32,8 +33,8 @@ export default function App() {
       <Tabs defaultValue="live">
         <TabsList>
           <TabsTrigger value="live">Chạy trực tiếp</TabsTrigger>
-          <TabsTrigger value="bench">Số đo</TabsTrigger>
-          <TabsTrigger value="story">Câu chuyện</TabsTrigger>
+          <TabsTrigger value="inside">Bên trong engine</TabsTrigger>
+          <TabsTrigger value="bench">Report</TabsTrigger>
         </TabsList>
 
         <TabsContent value="live" className="space-y-4">
@@ -41,7 +42,7 @@ export default function App() {
             <Alert variant="destructive">
               <AlertTitle>Không kết nối được engine</AlertTitle>
               <AlertDescription>
-                Chạy <code>uv run python -m server --port 8000</code> rồi tải lại trang. Hai tab còn lại vẫn xem được.
+                Chạy <code>uv run python -m server --port 8000</code> rồi tải lại trang. Phần số đã ghi ở tab Report vẫn xem được.
               </AlertDescription>
             </Alert>
           )}
@@ -53,11 +54,18 @@ export default function App() {
             </div>
           </div>
         </TabsContent>
-        <TabsContent value="bench">
-          <Benchmarks />
+        <TabsContent value="inside">
+          <Inside />
         </TabsContent>
-        <TabsContent value="story">
-          <Story />
+        <TabsContent value="bench" className="space-y-8">
+          <LiveReport stats={stats} history={history} />
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-lg font-semibold">Số đã ghi</h2>
+              <span className="text-sm text-muted-foreground">Kết quả các bài đo chuẩn, đọc từ results/ của repo</span>
+            </div>
+            <Benchmarks />
+          </div>
         </TabsContent>
       </Tabs>
     </div>

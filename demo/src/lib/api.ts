@@ -22,6 +22,21 @@ export type Stats = {
   finished: Record<string, number>
   rejected: Record<string, number>
   steps: { sum: number; count: number }
+  window: {
+    seconds: number
+    finished: number
+    ok: number
+    aborted: number
+    rejected_total: number
+    req_per_s: number
+    ttft_p50: number | null
+    ttft_p99: number | null
+    tpot_p50: number | null
+    tpot_p99: number | null
+    e2e_p50: number | null
+    e2e_p99: number | null
+    out_tokens_mean: number | null
+  }
   load: { users: number; ok: number; rejected: number; failed: number }
   gpu: {
     temperature_celsius: number
@@ -46,6 +61,38 @@ export async function setLoad(users: number): Promise<{ users: number }> {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ users }),
   })
+  if (!r.ok) throw new Error(`engine trả ${r.status}`)
+  return r.json()
+}
+
+export type SeqRow = {
+  id: string
+  state: 'prefill' | 'decode' | 'waiting'
+  prompt: number
+  computed: number
+  output: number
+  max_tokens: number
+  kv_blocks: number
+  preempted: number
+  cached: number
+  age_ms: number
+  ttft_ms: number | null
+  tail: string
+}
+export type StepRow = { step: number; ms: number; batch: number; prefill_tokens: number; decode: number; waiting: number }
+export type Inside = {
+  seqs: SeqRow[]
+  steps: StepRow[]
+  max_batch?: number
+  block_size?: number
+  kv_used?: number
+  kv_total?: number
+  waiting_total?: number
+  step?: number
+}
+
+export async function fetchInside(): Promise<Inside> {
+  const r = await fetch('/v1/demo/inside')
   if (!r.ok) throw new Error(`engine trả ${r.status}`)
   return r.json()
 }

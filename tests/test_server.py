@@ -383,6 +383,8 @@ def test_demo_stats(server):
     assert after["output_tokens"] >= before["output_tokens"] + 8
     assert after["kv_used"] == 0 and after["kv_total"] > 0
     assert after["steps"]["count"] > before["steps"]["count"]
+    w = after["window"]
+    assert w["ok"] >= 1 and w["ttft_p50"] > 0 and w["tpot_p50"] > 0
 
 
 def test_demo_load(server):
@@ -413,3 +415,24 @@ def test_demo_load_rejects_non_json(server):
                    headers={"Content-Type": "text/plain"})
     assert r.status_code == 415
     assert httpx.get(f"{server.url}/v1/demo/stats").json()["load"]["users"] == 0
+
+
+def test_demo_inside(server):
+    """Ảnh chụp bên trong engine: thấy chuỗi đang chạy và bước gần nhất khi có tải."""
+    import time as _t
+
+    import httpx
+
+    httpx.get(f"{server.url}/v1/demo/inside")  # bật ảnh chụp
+    httpx.post(f"{server.url}/v1/demo/load", json={"users": 3})
+    seen_seq, snap = False, {}
+    deadline = _t.time() + 30
+    while _t.time() < deadline and not seen_seq:
+        snap = httpx.get(f"{server.url}/v1/demo/inside").json()
+        seen_seq = any(x["state"] in ("prefill", "decode") for x in snap["seqs"])
+        _t.sleep(0.2)
+    httpx.post(f"{server.url}/v1/demo/load", json={"users": 0})
+    assert seen_seq and snap["steps"] and snap["max_batch"] >= 1
+    s = snap["steps"][-1]
+    assert s["batch"] >= 1 and s["ms"] > 0
+    server.wait_idle()

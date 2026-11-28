@@ -121,6 +121,7 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
     drain = DrainRate()
     state = {"inflight": 0}
     demo_load = DemoLoad()
+    recent: deque = deque(maxlen=5000)  # request vừa xong (chỉ event loop ghi/đọc): report động
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -173,7 +174,15 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
             "steps": {"sum": metrics.step._sum.get(), "count": _hist_count(metrics.step)},
             "gpu": {k: g._value.get() for k, g in metrics.gpu.items()},
             "load": {"users": demo_load.users, **demo_load.counts},
+            "window": _window(recent, 60.0, metrics),
         }
+
+    @app.get("/v1/demo/inside")
+    async def demo_inside():
+        """Trạng thái từng chuỗi và các bước gần nhất (UI demo, tab Bên trong engine).
+        Lần gọi đầu bật ảnh chụp trong 5 s; UI hỏi mỗi 300 ms nên ảnh chụp luôn mới."""
+        worker.inspect_until = time.monotonic() + 5.0
+        return worker.snapshot
 
     @app.post("/v1/demo/load")
     async def demo_set_load(request: Request):
@@ -260,6 +269,7 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
             state["inflight"] -= 1
             reason = ev.finish_reason if ev else "abort"
             metrics.on_finish(ev.timing if ev else None, reason)
+            recent.append(_recent_row(ev.timing if ev else None, reason))
             drain.add()
             tracer.record(rid, endpoint, ev.timing if ev else None, reason, time.perf_counter())
 
@@ -291,6 +301,45 @@ def _mount_demo(app: FastAPI) -> None:
     dist = Path(__file__).resolve().parent.parent / "demo" / "dist"
     if dist.is_dir():
         app.mount("/demo", StaticFiles(directory=dist, html=True), name="demo")
+
+
+def _recent_row(timing: dict | None, reason: str) -> dict:
+    row = {"t": time.monotonic(), "reason": reason, "ttft": None, "tpot": None, "e2e": None,
+           "out": 0}
+    if timing and timing.get("first_token") is not None:
+        n = timing["output_len"]
+        row.update(ttft=timing["first_token"] - timing["arrival"], out=n,
+                   e2e=(timing["last_token"] or timing["first_token"]) - timing["arrival"])
+        if n > 1 and timing["last_token"] is not None:
+            row["tpot"] = (timing["last_token"] - timing["first_token"]) / (n - 1)
+    return row
+
+
+def _pct(xs: list[float], q: float) -> float | None:
+    if not xs:
+        return None
+    xs = sorted(xs)
+    return xs[min(len(xs) - 1, round(q * (len(xs) - 1)))]
+
+
+def _window(recent, seconds: float, metrics: Metrics) -> dict:
+    """Report động: các request xong trong `seconds` giây gần nhất."""
+    cut = time.monotonic() - seconds
+    rows = [r for r in recent if r["t"] >= cut]
+    ok = [r for r in rows if r["reason"] in ("stop", "length")]
+    span = min(seconds, time.monotonic() - rows[0]["t"]) if rows else seconds
+    get = lambda k: [r[k] for r in ok if r[k] is not None]
+    ttft, tpot, e2e = get("ttft"), get("tpot"), get("e2e")
+    return {
+        "seconds": seconds, "finished": len(rows), "ok": len(ok),
+        "aborted": sum(r["reason"] == "abort" for r in rows),
+        "rejected_total": sum(c._value.get() for c in metrics.rejected._metrics.values()),
+        "req_per_s": len(ok) / span if span > 0 else 0.0,
+        "ttft_p50": _pct(ttft, 0.5), "ttft_p99": _pct(ttft, 0.99),
+        "tpot_p50": _pct(tpot, 0.5), "tpot_p99": _pct(tpot, 0.99),
+        "e2e_p50": _pct(e2e, 0.5), "e2e_p99": _pct(e2e, 0.99),
+        "out_tokens_mean": (sum(r["out"] for r in ok) / len(ok)) if ok else None,
+    }
 
 
 def _hist_count(h) -> float:
