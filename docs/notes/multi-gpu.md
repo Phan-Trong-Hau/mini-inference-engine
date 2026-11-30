@@ -66,7 +66,7 @@ Decode memory-bound: thời gian tính mỗi bước ≈ trọng số / N / băn
 Ví dụ Qwen2.5-0.5B (988 MB, 24 layer, hidden 896), B = 1, fp16:
 - Tính: 988 MB / 2 / 188,5 GB/s = 2,6 ms (từ 5,2 ms).
 - All-reduce: 48 lần × ring(1 792 byte, N = 2). Với PCIe 3 x8 của laptop (α ≈ 10 µs): 48 × 2 × 10 µs ≈ **1 ms** → lợi 5,2 → 3,6 ms, chỉ 1,4× cho 2 GPU. Với NVLink (α ≈ 5 µs) ≈ 0,5 ms → 1,7×.
-- Kết luận: **α thống trị ở decode** (tin nhỏ). TP đáng khi model không vừa một GPU hoặc khi batch lớn làm tin to; với model nhỏ, **data parallel** (mỗi GPU một bản sao) gần như luôn tốt hơn. 70B trên 8 H100: drills/system-design.md mục 4.
+- Kết luận: **α thống trị ở decode** (tin nhỏ). TP đáng khi model không vừa một GPU hoặc khi batch lớn làm tin to; với model nhỏ, **data parallel** (mỗi GPU một bản sao) gần như luôn tốt hơn.
 
 ## 6. Pipeline parallel, expert parallel (lý thuyết)
 - **Pipeline** (chia theo layer): giao tiếp ít (chỉ activation ở ranh giới), nhưng có "bong bóng": GPU k chờ GPU k−1. Với decode, micro-batch nhiều chuỗi để lấp bong bóng; độ trễ một token = tổng các tầng (không giảm TPOT, chỉ tăng sức chứa).

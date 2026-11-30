@@ -90,7 +90,7 @@ Thay đổi so với mốc trên: RMSNorm CUDA (khối 4), paged KV + scheduler 
 | ITL p99 | 19 ms | 26 ms | 17 ms | **1 031 ms** |
 | E2E p50 / p99 | 2,59 / 3,83 s | 1,54 / 2,08 s | 12,3 / 26,9 s | 8,3 / 12,1 s |
 
-(1 req/s: tải nhẹ, throughput bị giới hạn bởi tốc độ đến, không phải engine.) ITL p99 1 s ở 4 req/s: bước có prefill nhiều prompt (M > 64) đi qua cuBLAS fp16 → ~0,9 s (docs/notes/giai-thich-tung-ms.md mục 4).
+(1 req/s: tải nhẹ, throughput bị giới hạn bởi tốc độ đến, không phải engine.) ITL p99 1 s ở 4 req/s: bước có prefill nhiều prompt (M > 64) đi qua cuBLAS fp16 → ~0,9 s.
 
 ## So với mốc đầu (khối 3)
 
