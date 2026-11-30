@@ -298,6 +298,12 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
 
     if demo:
         _mount_demo(app)
+        # Chống DNS rebinding: trang lạ đổi DNS tên miền của nó về 127.0.0.1 thì trình duyệt coi
+        # là cùng nguồn; header Host vẫn là tên miền lạ, nên chỉ nhận Host là localhost.
+        from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+        app.add_middleware(TrustedHostMiddleware,
+                           allowed_hosts=["127.0.0.1", "localhost", "[::1]", "::1"])
     return BodyLimit(app, max_body_bytes) if max_body_bytes else app
 
 

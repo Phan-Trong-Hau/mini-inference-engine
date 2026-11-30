@@ -471,3 +471,12 @@ def test_demo_endpoints_off_by_default(cpu_model):
         assert httpx.get(f"{r.url}/v1/demo/inside").status_code == 404
         assert httpx.post(f"{r.url}/v1/demo/load", json={"users": 1}).status_code == 404
         assert httpx.get(f"{r.url}/demo/").status_code == 404
+
+
+def test_demo_rejects_foreign_host(server):
+    """DNS rebinding: request tới đúng 127.0.0.1 nhưng Host là tên miền lạ bị từ chối."""
+    import httpx
+
+    r = httpx.get(f"{server.url}/v1/demo/inside", headers={"Host": "evil.example"})
+    assert r.status_code == 400
+    assert httpx.get(f"{server.url}/v1/demo/inside").status_code == 200
