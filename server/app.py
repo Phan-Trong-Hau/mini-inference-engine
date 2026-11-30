@@ -35,6 +35,10 @@ from server.worker import EngineWorker, Event, Handle
 log = logging.getLogger("mie.server")
 
 DEFAULT_MAX_TOKENS = 512
+# Request do UI demo hoặc người dùng ảo gửi mang header này. Chỉ request có đánh dấu mới bị lộ
+# chữ đang viết ở /v1/demo/inside; request của client khác chỉ hiện số liệu, không hiện nội dung.
+DEMO_HEADER = "x-mie-demo"
+DEMO_SUFFIX = "-demo"
 
 
 class BodyLimit:
@@ -111,7 +115,8 @@ class DrainRate:
 
 def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int = 256,
                max_body_bytes: int = 1 << 20, otlp_endpoint: str | None = None,
-               gpu_metrics: bool = True) -> FastAPI:
+               gpu_metrics: bool = True, demo: bool = False) -> FastAPI:
+    """demo=True bật /v1/demo/* và trang /demo (chỉ cho máy cục bộ: xem server/__main__.py)."""
     model_name = model_name or engine.ec.model
     worker = EngineWorker(engine)
     metrics = Metrics()
@@ -153,52 +158,53 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
         metrics.refresh(worker)
         return Response(generate_latest(metrics.registry), media_type=CONTENT_TYPE_LATEST)
 
-    @app.get("/v1/demo/stats")
-    async def demo_stats():
-        """Ảnh chụp số liệu dạng JSON cho UI demo (demo/): cùng nguồn với /metrics."""
-        metrics.refresh(worker)
+    if demo:
+        @app.get("/v1/demo/stats")
+        async def demo_stats():
+            """Ảnh chụp số liệu dạng JSON cho UI demo (demo/): cùng nguồn với /metrics."""
+            metrics.refresh(worker)
 
-        def val(c):
-            return c._value.get()
+            def val(c):
+                return c._value.get()
 
-        def lab(c):
-            return {k[0]: v._value.get() for k, v in c._metrics.items()}
+            def lab(c):
+                return {k[0]: v._value.get() for k, v in c._metrics.items()}
 
-        return {
-            "model": model_name, "alive": worker.alive, "time": time.time(),
-            "waiting": val(metrics.waiting), "running": val(metrics.running),
-            "kv_used": val(metrics.kv_used), "kv_total": val(metrics.kv_total),
-            "output_tokens": val(metrics.tokens), "prompt_tokens": val(metrics.prompt_tokens),
-            "preemptions": val(metrics.preempt),
-            "finished": lab(metrics.finished), "rejected": lab(metrics.rejected),
-            "steps": {"sum": metrics.step._sum.get(), "count": _hist_count(metrics.step)},
-            "gpu": {k: g._value.get() for k, g in metrics.gpu.items()},
-            "load": {"users": demo_load.users, **demo_load.counts},
-            "window": _window(recent, 60.0, metrics),
-        }
+            return {
+                "model": model_name, "alive": worker.alive, "time": time.time(),
+                "waiting": val(metrics.waiting), "running": val(metrics.running),
+                "kv_used": val(metrics.kv_used), "kv_total": val(metrics.kv_total),
+                "output_tokens": val(metrics.tokens), "prompt_tokens": val(metrics.prompt_tokens),
+                "preemptions": val(metrics.preempt),
+                "finished": lab(metrics.finished), "rejected": lab(metrics.rejected),
+                "steps": {"sum": metrics.step._sum.get(), "count": _hist_count(metrics.step)},
+                "gpu": {k: g._value.get() for k, g in metrics.gpu.items()},
+                "load": {"users": demo_load.users, **demo_load.counts},
+                "window": _window(recent, 60.0, metrics),
+            }
 
-    @app.get("/v1/demo/inside")
-    async def demo_inside():
-        """Trạng thái từng chuỗi và các bước gần nhất (UI demo, tab Bên trong engine).
-        Lần gọi đầu bật ảnh chụp trong 5 s; UI hỏi mỗi 300 ms nên ảnh chụp luôn mới."""
-        worker.inspect_until = time.monotonic() + 5.0
-        return worker.snapshot
+        @app.get("/v1/demo/inside")
+        async def demo_inside():
+            """Trạng thái từng chuỗi và các bước gần nhất (UI demo, tab Engine Internals).
+            Lần gọi đầu bật ảnh chụp trong 5 s; UI hỏi mỗi 300 ms nên ảnh chụp luôn mới."""
+            worker.inspect_until = time.monotonic() + 5.0
+            return worker.snapshot
 
-    @app.post("/v1/demo/load")
-    async def demo_set_load(request: Request):
-        """Đặt số người dùng ảo (0 = dừng). Xem server/demo_load.py."""
-        # Chống CSRF: bắt buộc application/json. Trang web lạ chỉ gửi được loại này kèm preflight
-        # CORS, mà server không bật CORS nên trình duyệt chặn.
-        if request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
-            return JSONResponse(error_body("cần Content-Type: application/json"), status_code=415)
-        try:
-            n = int((json.loads(await request.body()) or {}).get("users", 0))
-        except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
-            return JSONResponse(error_body("cần {\"users\": số nguyên}"), status_code=400)
-        # Chống SSRF: đích là chính cổng server đang nghe trên loopback, không lấy từ header Host.
-        port = request.scope["server"][1]
-        await demo_load.set_users(n, f"http://127.0.0.1:{port}", model_name)
-        return {"users": demo_load.users}
+        @app.post("/v1/demo/load")
+        async def demo_set_load(request: Request):
+            """Đặt số người dùng ảo (0 = dừng). Xem server/demo_load.py."""
+            # Chống CSRF: bắt buộc application/json. Trang web lạ chỉ gửi được loại này kèm preflight
+            # CORS, mà server không bật CORS nên trình duyệt chặn.
+            if request.headers.get("content-type", "").split(";")[0].strip() != "application/json":
+                return JSONResponse(error_body("cần Content-Type: application/json"), status_code=415)
+            try:
+                n = int((json.loads(await request.body()) or {}).get("users", 0))
+            except (ValueError, TypeError, AttributeError, json.JSONDecodeError):
+                return JSONResponse(error_body("cần {\"users\": số nguyên}"), status_code=400)
+            # Chống SSRF: đích là chính cổng server đang nghe trên loopback, không lấy từ header Host.
+            port = request.scope["server"][1]
+            await demo_load.set_users(n, f"http://127.0.0.1:{port}", model_name)
+            return {"users": demo_load.users}
 
     @app.get("/v1/models")
     async def models():
@@ -258,6 +264,8 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
                             top_k=req.top_k, seed=req.seed, stop=tuple(req.stop or ()),
                             ignore_eos=req.ignore_eos)
         rid = ("chatcmpl-" if kind == "chat" else "cmpl-") + uuid.uuid4().hex[:24]
+        if demo and request.headers.get(DEMO_HEADER) == "1":
+            rid += DEMO_SUFFIX  # cho phép tab Engine Internals hiện chữ của request này
         h = Handle(rid, asyncio.get_running_loop())
         state["inflight"] += 1
         worker.submit(h, ids, sp, arrival)
@@ -288,7 +296,8 @@ def create_app(engine: LLMEngine, model_name: str | None = None, max_queue: int 
     async def completions(request: Request):
         return await handle(request, "completion")
 
-    _mount_demo(app)
+    if demo:
+        _mount_demo(app)
     return BodyLimit(app, max_body_bytes) if max_body_bytes else app
 
 

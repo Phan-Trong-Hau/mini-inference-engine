@@ -184,14 +184,15 @@ class EngineWorker:
         def row(x, state: str) -> dict:
             text = x.text
             return {
-                "id": x.req_id[-6:], "state": state, "prompt": len(x.prompt_ids),
+                "id": x.req_id.removesuffix("-demo")[-6:], "state": state, "prompt": len(x.prompt_ids),
                 "computed": x.num_computed, "output": len(x.output_ids),
                 "max_tokens": x.params.max_tokens, "kv_blocks": len(x.block_table),
                 "preempted": x.num_preemptions, "cached": x.cached_tokens,
                 "age_ms": round((now - x.arrival) * 1000),
                 "ttft_ms": None if x.first_token_time is None
                 else round((x.first_token_time - x.arrival) * 1000),
-                "tail": text[-90:],
+                # chỉ lộ chữ của request demo tự đánh dấu (server/app.py: DEMO_SUFFIX)
+                "tail": text[-90:] if x.req_id.endswith("-demo") else "",
             }
 
         seqs = [row(x, "prefill" if x.num_computed < len(x.prompt_ids) else "decode")

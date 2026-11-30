@@ -6,6 +6,7 @@ export const openai = new OpenAI({
   apiKey: 'local-demo',
   dangerouslyAllowBrowser: true,
   maxRetries: 0,
+  defaultHeaders: { 'x-mie-demo': '1' }, // cho tab Engine Internals hiện chữ của chính mình
 })
 
 export type Stats = {
@@ -79,7 +80,14 @@ export type SeqRow = {
   ttft_ms: number | null
   tail: string
 }
-export type StepRow = { step: number; ms: number; batch: number; prefill_tokens: number; decode: number; waiting: number }
+export type StepRow = {
+  step: number
+  ms: number
+  batch: number
+  prefill_tokens: number
+  decode: number
+  waiting: number
+}
 export type Inside = {
   seqs: SeqRow[]
   steps: StepRow[]

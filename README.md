@@ -85,7 +85,7 @@ Giao diện web chạy trên chính engine: chat stream, nút bơm tải tới 6
 
 ```bash
 cd demo && npm install && npm run build && cd ..   # lần đầu
-uv run python -m server --port 8000                # rồi mở http://localhost:8000/demo/
+uv run python -m server --port 8000 --demo         # rồi mở http://localhost:8000/demo/
 ```
 
 Kịch bản trailer 60 giây và bản trình bày 15 phút: [docs/DEMO.md](docs/DEMO.md).

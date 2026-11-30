@@ -40,6 +40,7 @@ class DemoLoad:
             return
         self.counts = {"ok": 0, "rejected": 0, "failed": 0}
         self.client = httpx.AsyncClient(base_url=base_url, timeout=120,
+                                        headers={"x-mie-demo": "1"},
                                         limits=httpx.Limits(max_connections=MAX_USERS + 4))
         self.tasks = [asyncio.create_task(self._user(i, model)) for i in range(n)]
 

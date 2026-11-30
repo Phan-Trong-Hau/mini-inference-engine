@@ -24,7 +24,13 @@ export function LoadPanel({ stats }: { stats?: Stats }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <Slider min={1} max={64} value={[users]} onValueChange={(v) => setUsers(Array.isArray(v) ? v[0] : v)} disabled={active > 0} />
+        <Slider
+          min={1}
+          max={64}
+          value={[users]}
+          onValueChange={(v) => setUsers(Array.isArray(v) ? v[0] : v)}
+          disabled={active > 0}
+        />
         <div className="flex flex-wrap items-center gap-3">
           {active > 0 ? (
             <Button variant="destructive" onClick={() => mut.mutate(0)} disabled={mut.isPending}>

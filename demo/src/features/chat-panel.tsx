@@ -1,11 +1,11 @@
 import { useMutation } from '@tanstack/react-query'
-import { Send, Square } from 'lucide-react'
+import { ArrowDown, Send, Square } from 'lucide-react'
 import { useRef, useState } from 'react'
+import { StickToBottom, useStickToBottomContext } from 'use-stick-to-bottom'
 import { useLocalStorage } from 'usehooks-ts'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { ScrollArea } from '@/components/ui/scroll-area'
 import { Textarea } from '@/components/ui/textarea'
 import { openai } from '@/lib/api'
 
@@ -57,13 +57,19 @@ export function ChatPanel({ model }: { model?: string }) {
       <CardHeader>
         <CardTitle>Chat qua API OpenAI</CardTitle>
         <CardDescription>
-          Trang này gọi bằng SDK <code>openai</code> chính thức. Chữ hiện ra đúng lúc engine sinh từng token. Model 0.5B rất nhỏ nên nội dung trả lời có thể sai: thứ cần xem ở đây là tốc độ.
+          Trang này gọi bằng SDK <code>openai</code> chính thức. Chữ hiện ra đúng lúc engine sinh từng token. Model 0.5B
+          rất nhỏ nên nội dung trả lời có thể sai: thứ cần xem ở đây là tốc độ.
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex-1">
-        <ScrollArea className="h-80 rounded-md border p-3">
-          {turns.length === 0 && <p className="text-sm text-muted-foreground">Gửi một câu hỏi để bắt đầu.</p>}
-          <div className="space-y-3">
+      <CardContent className="flex min-h-0 flex-1 flex-col">
+        {/* Tự cuộn theo chữ đang chảy; người dùng cuộn lên thì thôi, hiện nút quay xuống */}
+        <StickToBottom
+          className="relative h-80 rounded-md border xl:h-auto xl:min-h-0 xl:flex-1"
+          resize="smooth"
+          initial="instant"
+        >
+          <StickToBottom.Content className="space-y-3 p-3">
+            {turns.length === 0 && <p className="text-sm text-muted-foreground">Gửi một câu hỏi để bắt đầu.</p>}
             {turns.map((t, i) => (
               <div key={i} className={t.role === 'user' ? 'text-right' : ''}>
                 <div
@@ -76,8 +82,9 @@ export function ChatPanel({ model }: { model?: string }) {
                 </div>
               </div>
             ))}
-          </div>
-        </ScrollArea>
+          </StickToBottom.Content>
+          <ScrollToBottom />
+        </StickToBottom>
         <div className="mt-3 flex flex-wrap gap-2">
           <Badge variant="outline">Chờ token đầu: {timing ? `${timing.ttftMs.toFixed(0)} ms` : '–'}</Badge>
           <Badge variant="outline">Token: {timing?.tokens ?? 0}</Badge>
@@ -112,5 +119,21 @@ export function ChatPanel({ model }: { model?: string }) {
         )}
       </CardFooter>
     </Card>
+  )
+}
+
+function ScrollToBottom() {
+  const { isAtBottom, scrollToBottom } = useStickToBottomContext()
+  if (isAtBottom) return null
+  return (
+    <Button
+      size="icon"
+      variant="secondary"
+      className="absolute bottom-2 left-1/2 -translate-x-1/2 rounded-full"
+      onClick={() => scrollToBottom()}
+      aria-label="Cuộn xuống cuối"
+    >
+      <ArrowDown />
+    </Button>
   )
 }

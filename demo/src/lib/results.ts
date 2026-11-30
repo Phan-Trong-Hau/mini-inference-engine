@@ -54,4 +54,9 @@ export const soakRows = soakRaw
   .filter(Boolean)
   .map((l) => JSON.parse(l))
   .filter((r) => r.elapsed_h !== undefined)
-  .map((r) => ({ h: Math.round(r.elapsed_h * 100) / 100, vram: +r.vram_mib, rss: Math.round(r.rss_mib), tempC: +r.temp_c }))
+  .map((r) => ({
+    h: Math.round(r.elapsed_h * 100) / 100,
+    vram: +r.vram_mib,
+    rss: Math.round(r.rss_mib),
+    tempC: +r.temp_c,
+  }))

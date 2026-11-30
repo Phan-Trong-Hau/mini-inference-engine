@@ -70,7 +70,7 @@ def server(cpu_model):
 
     eng = LLMEngine(EngineConfig(model=MODEL, device="cpu", dtype="float32", num_blocks=256,
                                  max_batch=64, max_model_len=1024), model=cpu_model)
-    with Running(eng, max_queue=512) as r:
+    with Running(eng, max_queue=512, demo=True) as r:
         yield r
 
 
@@ -436,3 +436,38 @@ def test_demo_inside(server):
     s = snap["steps"][-1]
     assert s["batch"] >= 1 and s["ms"] > 0
     server.wait_idle()
+
+
+def test_demo_inside_hides_other_clients_text(server):
+    """Chữ của request không đánh dấu demo (client thật) không bị lộ qua /v1/demo/inside."""
+    import threading as _th
+
+    import httpx
+
+    httpx.get(f"{server.url}/v1/demo/inside")
+    snaps = []
+
+    def poll():
+        for _ in range(40):
+            snaps.append(httpx.get(f"{server.url}/v1/demo/inside").json())
+            time.sleep(0.05)
+
+    t = _th.Thread(target=poll)
+    t.start()
+    server.client().chat.completions.create(model=MODEL, messages=MSG, max_tokens=24, temperature=0)
+    t.join()
+    rows = [x for s in snaps for x in s["seqs"]]
+    assert rows and all(x["tail"] == "" for x in rows)
+
+
+def test_demo_endpoints_off_by_default(cpu_model):
+    import httpx
+
+    from engine.engine import EngineConfig, LLMEngine
+
+    eng = LLMEngine(EngineConfig(model=MODEL, device="cpu", dtype="float32", num_blocks=64,
+                                 max_batch=4, max_model_len=256), model=cpu_model)
+    with Running(eng) as r:
+        assert httpx.get(f"{r.url}/v1/demo/inside").status_code == 404
+        assert httpx.post(f"{r.url}/v1/demo/load", json={"users": 1}).status_code == 404
+        assert httpx.get(f"{r.url}/demo/").status_code == 404

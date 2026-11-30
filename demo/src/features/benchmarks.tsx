@@ -1,7 +1,14 @@
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Line, LineChart, ReferenceDot, XAxis, YAxis } from 'recharts'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
-import { type ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
+import {
+  type ChartConfig,
+  ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
+  ChartTooltip,
+  ChartTooltipContent,
+} from '@/components/ui/chart'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { atRate, batching, ceilings, decodeByBatch, decodeIntensity, soak, soakRows, thermalRows } from '@/lib/results'
 import { StatCard } from './stat-card'
@@ -25,22 +32,42 @@ function Roofline() {
       <CardHeader>
         <CardTitle>Roofline đo được của GTX 1650</CardTitle>
         <CardDescription>
-          Đo bằng microbenchmark tự viết. Bên trái điểm gãy, tốc độ bị giới hạn bởi băng thông ({fmt(bw, 1)} GB/s). Decode
-          batch nhỏ nằm sâu trong vùng đó, nên tối ưu là đọc trọng số nhanh nhất có thể.
+          Đo bằng microbenchmark tự viết. Bên trái điểm gãy, tốc độ bị giới hạn bởi băng thông ({fmt(bw, 1)} GB/s).
+          Decode batch nhỏ nằm sâu trong vùng đó, nên tối ưu là đọc trọng số nhanh nhất có thể.
         </CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={roofCfg} className="h-72 w-full">
           <LineChart data={roof} margin={{ left: 8, right: 16 }}>
             <CartesianGrid />
-            <XAxis dataKey="I" type="number" scale="log" domain={[0.25, 1024]} ticks={[0.25, 1, 4, 16, 64, 256, 1024]} tickFormatter={(v) => `${v}`} label={{ value: 'FLOP / byte', position: 'insideBottom', offset: -2 }} />
+            <XAxis
+              dataKey="I"
+              type="number"
+              scale="log"
+              domain={[0.25, 1024]}
+              ticks={[0.25, 1, 4, 16, 64, 256, 1024]}
+              tickFormatter={(v) => `${v}`}
+              label={{ value: 'FLOP / byte', position: 'insideBottom', offset: -2 }}
+            />
             <YAxis type="number" scale="log" domain={[30, 10000]} ticks={[50, 100, 500, 1000, 5000]} width={50} />
-            <ChartTooltip content={<ChartTooltipContent labelFormatter={(_, p) => `${fmt(p?.[0]?.payload?.I ?? 0, 2)} FLOP/byte`} />} />
+            <ChartTooltip
+              content={
+                <ChartTooltipContent labelFormatter={(_, p) => `${fmt(p?.[0]?.payload?.I ?? 0, 2)} FLOP/byte`} />
+              }
+            />
             <ChartLegend content={<ChartLegendContent />} />
             <Line dataKey="fp16" stroke="var(--color-fp16)" dot={false} strokeWidth={2} isAnimationActive={false} />
             <Line dataKey="fp32" stroke="var(--color-fp32)" dot={false} strokeWidth={2} isAnimationActive={false} />
             {decodeIntensity.map((d) => (
-              <ReferenceDot key={d.batch} x={d.intensity} y={Math.min(ceilings.fp16x2_GFLOPS, bw * d.intensity)} r={5} fill="var(--chart-4)" stroke="none" label={{ value: `decode B=${d.batch}`, position: 'left', fontSize: 11 }} />
+              <ReferenceDot
+                key={d.batch}
+                x={d.intensity}
+                y={Math.min(ceilings.fp16x2_GFLOPS, bw * d.intensity)}
+                r={5}
+                fill="var(--chart-4)"
+                stroke="none"
+                label={{ value: `decode B=${d.batch}`, position: 'left', fontSize: 11 }}
+              />
             ))}
           </LineChart>
         </ChartContainer>
@@ -50,7 +77,8 @@ function Roofline() {
         <Badge variant="secondary">fp16 {fmt(ceilings.fp16x2_GFLOPS)} GFLOP/s</Badge>
         <Badge variant="secondary">L2 {fmt(ceilings.l2_GBps)} GB/s</Badge>
         <Badge variant="secondary">
-          Độ trễ L1/L2/DRAM {ceilings.latency_cycles.L1}/{fmt(ceilings.latency_cycles.L2)}/{fmt(ceilings.latency_cycles.DRAM)} chu kỳ
+          Độ trễ L1/L2/DRAM {ceilings.latency_cycles.L1}/{fmt(ceilings.latency_cycles.L2)}/
+          {fmt(ceilings.latency_cycles.DRAM)} chu kỳ
         </Badge>
       </CardFooter>
     </Card>
@@ -66,8 +94,8 @@ function DecodeByBatch() {
       <CardHeader>
         <CardTitle>Decode theo kích thước batch</CardTitle>
         <CardDescription>
-          Batch 1 đạt {decodeByBatch[0].mbu}% trần băng thông. Gộp 8 chuỗi gần như không tốn thêm thời gian đọc trọng số,
-          nên tok/s tăng mạnh. Đó là lý do có continuous batching.
+          Batch 1 đạt {decodeByBatch[0].mbu}% trần băng thông. Gộp 8 chuỗi gần như không tốn thêm thời gian đọc trọng
+          số, nên tok/s tăng mạnh. Đó là lý do có continuous batching.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -101,8 +129,8 @@ function Compare() {
       <CardHeader>
         <CardTitle>So với llama.cpp, Ollama, vLLM ở tải 4 request/s</CardTitle>
         <CardDescription>
-          Cùng model Qwen2.5-0.5B fp16, cùng bộ tải open-loop Poisson, cùng GPU. Mỗi engine đo cả cấu hình mặc định và cấu
-          hình đã chỉnh.
+          Cùng model Qwen2.5-0.5B fp16, cùng bộ tải open-loop Poisson, cùng GPU. Mỗi engine đo cả cấu hình mặc định và
+          cấu hình đã chỉnh.
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-6 lg:grid-cols-2">
@@ -142,8 +170,8 @@ function Compare() {
         </Table>
       </CardContent>
       <CardFooter className="text-sm text-muted-foreground">
-        Chỗ thua được ghi rõ: engine này tốn VRAM nhiều nhất, chỉ chạy Qwen2, chưa có prefill lượng tử hoá. Lệnh tái tạo:
-        docs/PERF.md.
+        Chỗ thua được ghi rõ: engine này tốn VRAM nhiều nhất, chỉ chạy Qwen2, chưa có prefill lượng tử hoá. Lệnh tái
+        tạo: docs/PERF.md.
       </CardFooter>
     </Card>
   )
@@ -161,7 +189,9 @@ function Soak() {
     <Card className="lg:col-span-2">
       <CardHeader>
         <CardTitle>Chạy liên tục {fmt(soak.hours, 1)} giờ</CardTitle>
-        <CardDescription>Tải đều 1 request/s qua HTTP, ghi mẫu mỗi phút. Bộ nhớ phải phẳng, không được sập.</CardDescription>
+        <CardDescription>
+          Tải đều 1 request/s qua HTTP, ghi mẫu mỗi phút. Bộ nhớ phải phẳng, không được sập.
+        </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -187,7 +217,14 @@ function Soak() {
             <ChartContainer config={thermCfg} className="h-48 w-full">
               <LineChart data={thermalRows}>
                 <CartesianGrid vertical={false} />
-                <XAxis dataKey="tempC" type="number" unit="°C" domain={['dataMin', 'dataMax']} tickLine={false} axisLine={false} />
+                <XAxis
+                  dataKey="tempC"
+                  type="number"
+                  unit="°C"
+                  domain={['dataMin', 'dataMax']}
+                  tickLine={false}
+                  axisLine={false}
+                />
                 <YAxis width={40} domain={[0, 'auto']} tickLine={false} axisLine={false} />
                 <ChartTooltip content={<ChartTooltipContent />} />
                 <Line dataKey="tokS" stroke="var(--color-tokS)" dot={false} isAnimationActive={false} />
