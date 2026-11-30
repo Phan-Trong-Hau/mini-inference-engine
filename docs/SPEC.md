@@ -1,6 +1,6 @@
 # Đặc tả kỹ thuật: Mini Inference Engine
 
-Bản thiết kế ban đầu. Ngưỡng là giả thuyết, phải kiểm chứng ở tuần tương ứng ([PLAN.md](PLAN.md)). Con số nào chưa đo thì ghi “chưa đo”, không đoán.
+Bản thiết kế ban đầu. Ngưỡng là giả thuyết, phải kiểm chứng ở tuần tương ứng. Con số nào chưa đo thì ghi “chưa đo”, không đoán.
 
 ## 1. Bài toán
 
@@ -15,7 +15,7 @@ Engine này giải ba việc đó, đo từng bước, và giải thích đượ
 | AIP-01 Gateway | API giống OpenAI, lỗi rõ ràng, báo quá tải sớm (429 + Retry-After) để fallback |
 | Lập trình viên ứng dụng | Streaming, huỷ được, kết quả tái lập khi có seed |
 | Người vận hành | Metrics, giới hạn tài nguyên, không sập khi quá tải |
-| Chính mình (người học) | Mỗi tối ưu có số đo và lý do |
+| Tác giả | Mỗi tối ưu có số đo và lý do |
 
 ## 3. Yêu cầu
 

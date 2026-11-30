@@ -1,6 +1,6 @@
 # ADR-0004: Hiệu chỉnh mục tiêu GEMM: so với cuBLAS fp32 và trần FFMA đo được, không so cuBLAS fp16
 
-Ngày: 2026-11-27 (khối 8). Trạng thái: đã áp dụng (PLAN.md mục 3, weeks/Q2.md tuần 17).
+Ngày: 2026-11-27 (khối 8). Trạng thái: đã áp dụng.
 
 ## Bối cảnh
 - Mục tiêu gốc: “GEMM ≥ 70% tốc độ cuBLAS fp16 ở cỡ ma trận của model”.

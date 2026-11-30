@@ -28,5 +28,3 @@ Số hơi tốt hơn Q3 (+4% tuần tự) là do nhiệt độ lúc đo thấp h
 | Soak 8 giờ | 26 086 ok, 0 lỗi, VRAM phẳng sau 3,9 giờ, RSS+swap +0,3% | khối 22, `results/soak/` |
 | Nhiệt | −0,8% tok/s từ 60 → 74 °C | khối 22, `results/thermal.json` |
 
-## 3. Tự phỏng vấn cuối (CHO NGƯỜI LÀM)
-Câu hỏi: docs/GIAI-THICH.md mục 23 (27 câu); bài kernel bấm giờ: drills/README.md; system design: drills/system-design.md.

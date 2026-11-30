@@ -57,7 +57,7 @@ Ngày 2026-11-27, commit 9188da2 (+ tool bảng). GTX 1650, GPU 65 → 73 °C tr
 
 N1 (≥ 3×) đạt 4,47×; N2 (TPOT p99 ≤ 100 ms ở tải danh nghĩa) đạt — 12,5 ms ở 4 req/s, 56 ms ở 8 req/s.
 
-## 3. “Kernel này nhanh hơn bao nhiêu trong hệ thống, và vì sao” — đáp án tham khảo cho tự phỏng vấn
+## 3. “Kernel này nhanh hơn bao nhiêu trong hệ thống, và vì sao”
 
 | Kernel | Trong microbenchmark | Trong hệ thống | Vì sao khác |
 |---|---|---|---|

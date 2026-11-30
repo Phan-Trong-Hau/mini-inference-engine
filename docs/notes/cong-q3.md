@@ -29,13 +29,3 @@ Máy: GTX 1650 4 GB, CUDA 13.2. Nhiệt độ khi đo engine 53 → 77 °C, xung
 | Speculative 1.5B INT8 ← 0.5B INT4 | **1,21× (decode 1,29×) — mục tiêu 1,3× chưa đạt**; greedy trùng từng token | khối 18, `results/spec.json` |
 | JSON schema | 30/30 hợp lệ; +9% lần đầu, ≈ 0 khi cache | khối 18 |
 
-## 3. Tự phỏng vấn (CHO NGƯỜI LÀM — tuần 39 buổi 3)
-Trả lời miệng, không nhìn, rồi đối chiếu guide (mục câu hỏi phỏng vấn của khối 13–18):
-1. Vẽ bố trí nibble xen kẽ và giải thích một lệnh lop3 lấy ra half2 thế nào. Vì sao bản INT4 đầu chỉ đạt 43% trần?
-2. Tính ngân sách VRAM của Qwen2.5-3B INT4 + KV 4 096 token. Vì sao INT8 không vừa?
-3. AWQ làm gì, gộp 1/s vào đâu, vì sao bỏ qua o_proj?
-4. Prefix cache: bất biến nào bảo đảm không use-after-free, không hai chuỗi ghi cùng block? Vì sao không cần COW ở đây?
-5. Chunked prefill đổi lấy gì? Đọc bảng khối 16 mục 2.
-6. Speculative: chứng minh giữ phân phối; vì sao chỉ 1,21×; mẹo “k+1 hàng của graph decode” đúng vì sao?
-7. Race bộ đệm pinned ở khối 18: triệu chứng, nguyên nhân, cách sửa.
-8. Vì sao sampling dùng khối lượng số nguyên?

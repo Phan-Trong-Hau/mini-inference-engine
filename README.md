@@ -49,7 +49,7 @@ Các mục **chưa đạt** cũng được ghi rõ, ví dụ decode attention m�
 
 ## Tiến độ
 
-Kế hoạch 52 tuần gồm 24 khối 2 tuần, luân phiên giữa **học và viết kernel CUDA** và **xây engine**. Kernel viết xong ở khối trước được cắm vào engine và đo trong tải thật ở khối sau.
+Dự án đi theo các mốc, xen kẽ giữa **viết kernel CUDA** và **xây engine**: kernel viết xong ở mốc trước được cắm vào engine và đo trong tải thật ở mốc sau.
 
 | Mốc | Nội dung | Trạng thái |
 |---|---|---|
@@ -104,16 +104,16 @@ Kịch bản trailer 60 giây và bản trình bày 15 phút: [docs/DEMO.md](doc
 | `deploy/` | Docker compose cho Prometheus, Grafana, Jaeger |
 | `tests/` | Test |
 | `results/` | Kết quả đo dạng JSON |
-| `docs/` | Tài liệu: kế hoạch, đặc tả, hướng dẫn từng khối, ADR, số đo |
+| `docs/` | Tài liệu: đặc tả, kiến trúc, ADR, số đo, ghi chú kỹ thuật, bài viết |
 
 ## Tài liệu
 
-Bắt đầu từ **[docs/README.md](docs/README.md)**. File đó chỉ thứ tự đọc từng tài liệu, từ tổng quan tới hướng dẫn chi tiết của từng khối.
-
-Mỗi khối có một bài hướng dẫn tiếng Việt, viết cho người chưa quen lĩnh vực nhưng vẫn đủ chi tiết kỹ thuật. Bài hướng dẫn gồm cơ chế, số đo thật, các lỗi đã gặp, bài tập tự viết lại và câu hỏi phỏng vấn.
-
-> Đây là dự án học tập. Code được viết cùng AI theo kế hoạch, và người học đọc hướng dẫn rồi làm bài tập “tự viết lại không nhìn code” ở mỗi khối.
+- [SPEC](docs/SPEC.md): yêu cầu, API và định nghĩa các số đo (TTFT, TPOT, MBU…).
+- [ARCHITECTURE](docs/ARCHITECTURE.md): các khối ghép với nhau ra sao, vòng đời một request, bố trí bộ nhớ KV.
+- [PERF](docs/PERF.md) · [BENCHMARK](docs/BENCHMARK.md) · [STATUS](docs/STATUS.md): số đo, cách đo, phần đạt và chưa đạt.
+- [ADR](docs/adr/): các quyết định thiết kế và lý do. [Ghi chú kỹ thuật](docs/notes/): roofline, GEMV, GEMM, attention, so sánh với vLLM/llama.cpp.
+- [Case study](docs/case-study.md) và [bài viết](docs/articles/): roofline, GEMV, paged attention, INT4.
 
 ## Liên quan
 
-Engine được thiết kế để cắm vào **AIP-01 LLM Gateway** (repo `llm-gateway`) như một nhà cung cấp model tự host (khối 22).
+Engine được thiết kế để cắm vào **AIP-01 LLM Gateway** (repo `llm-gateway`) như một nhà cung cấp model tự host.

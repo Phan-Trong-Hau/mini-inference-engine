@@ -3,7 +3,7 @@
 *Bài chủ đề 3/4. Mã: `engine/kv_cache.py`, `csrc/kernels/attn_decode.cu`; test `uv run pytest tests/test_scheduler.py tests/test_attention.py`.*
 
 ## Vấn đề: KV cache mới là thứ chiếm bộ nhớ
-Mỗi token đã sinh để lại K và V ở mọi layer. Với Qwen2.5-0.5B: 2 × 24 layer × 2 head KV × 64 × 2 byte = **12 KB/token**. Một chuỗi 4 096 token = 50 MB. Nếu cấp sẵn chỗ cho độ dài tối đa của mỗi chuỗi (cách làm "liền mạch"), 3 GB VRAM còn lại chỉ chứa ~60 chuỗi — dù phần lớn chuỗi chỉ dài vài trăm token. (Với model 70B, KV mỗi token là 327 KB; KV của 1 000 người lớn hơn trọng số 4 lần — xem drills/system-design.md.)
+Mỗi token đã sinh để lại K và V ở mọi layer. Với Qwen2.5-0.5B: 2 × 24 layer × 2 head KV × 64 × 2 byte = **12 KB/token**. Một chuỗi 4 096 token = 50 MB. Nếu cấp sẵn chỗ cho độ dài tối đa của mỗi chuỗi (cách làm "liền mạch"), 3 GB VRAM còn lại chỉ chứa ~60 chuỗi — dù phần lớn chuỗi chỉ dài vài trăm token. (Với model 70B, KV mỗi token là 327 KB; KV của 1 000 người lớn hơn trọng số 4 lần.)
 
 ## Ý tưởng: trang và bảng trang
 Giống bộ nhớ ảo của hệ điều hành (Kwon et al., PagedAttention, 2023):

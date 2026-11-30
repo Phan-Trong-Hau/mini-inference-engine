@@ -13,7 +13,7 @@ Lệnh: `uv run pytest tests/test_triton.py` (24 passed), `uv run python -m benc
 | Độ dễ đọc | Triton: đọc như NumPy theo khối | Triton | Triton: online softmax 15 dòng; CUDA: chia lane/token, shuffle, shared — dài nhưng mọi quyết định hiện rõ |
 | Kiểm soát | CUDA: chọn VEC, số luồng | | CUDA: nạp V sớm, đọc p float4, GQA dùng chung K/V trong thanh ghi — không diễn đạt được trong Triton |
 
-Thời gian viết: mỗi bản Triton < 30 phút khi đã có bản CUDA và test sẵn (không công bằng cho CUDA, vốn tốn nhiều vòng đo/ncu ở khối 4 và 10). Người làm nên tự bấm giờ khi viết lại (bài tập guide khối 12).
+Thời gian viết: mỗi bản Triton < 30 phút khi đã có bản CUDA và test sẵn (không công bằng cho CUDA, vốn tốn nhiều vòng đo/ncu ở khối 4 và 10). Người làm nên tự bấm giờ khi viết lại.
 
 ## PTX Triton sinh ra
 | Kernel | Dòng PTX | `ld.global.v4` | Thanh ghi | Spill |

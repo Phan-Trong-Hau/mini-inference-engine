@@ -1,6 +1,6 @@
 # Case study: một inference engine tự viết trên GPU laptop 4 GB
 
-*Mini Inference Engine (AIP-03) — 52 tuần, một người, một GTX 1650. Đọc trong 10 phút. Chi tiết kỹ thuật: [GIAI-THICH.md](GIAI-THICH.md); mọi số: [PERF.md](PERF.md); cái gì chưa xong: [STATUS.md](STATUS.md).*
+*Mini Inference Engine (AIP-03) — 52 tuần, một người, một GTX 1650. Đọc trong 10 phút. mọi số: [PERF.md](PERF.md); cái gì chưa xong: [STATUS.md](STATUS.md).*
 
 ## 1. Bài toán
 Phục vụ LLM (Qwen2.5 0.5B–3B) qua API tương thích OpenAI, cho nhiều người cùng lúc, trên một GPU laptop GTX 1650 4 GB — và **tự viết mọi tầng** (forward pass, KV cache, scheduler, kernel CUDA C++, server) để hiểu tận gốc vì sao inference nhanh hay chậm. Không dùng vLLM, llama.cpp, flash-attn, bitsandbytes trong lõi; chúng chỉ là mốc so sánh.
@@ -47,7 +47,7 @@ client / AIP-01 gateway ──HTTP+SSE──▶ server (FastAPI): kiểm tham s�
 - Multi-GPU: chỉ mô phỏng bằng tiến trình CPU (khớp số với bản 1 tiến trình), không có NCCL thật.
 
 ## 7. Vận hành
-Cắm vào AIP-01 gateway qua adapter `mini_engine`: quá tải → 429 → gateway fallback trước byte đầu (40/40 ok); engine bị SIGKILL giữa stream → gateway báo `stream_interrupted` thay vì lặng lẽ đổi model. Tiêm lỗi: prompt quá dài → 400 tức thì; 64 prompt ~3 700 token đồng thời → 64/64 xong, KV về 0; client chậm không kéo client khác. Soak và throttle nhiệt: [guide khối 22](guide/khoi-22-van-hanh.md), [RUNBOOK](RUNBOOK.md).
+Cắm vào AIP-01 gateway qua adapter `mini_engine`: quá tải → 429 → gateway fallback trước byte đầu (40/40 ok); engine bị SIGKILL giữa stream → gateway báo `stream_interrupted` thay vì lặng lẽ đổi model. Tiêm lỗi: prompt quá dài → 400 tức thì; 64 prompt ~3 700 token đồng thời → 64/64 xong, KV về 0; client chậm không kéo client khác. Soak và throttle nhiệt: guide khối 22, [RUNBOOK](RUNBOOK.md).
 
 ## 8. Nếu làm lại
 1. Scheduler một biến `num_computed_tokens` như vLLM v1 — chunked prefill, prefix cache, speculative thành một vòng lặp (ADR-0009).

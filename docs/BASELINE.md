@@ -59,7 +59,7 @@ Commit khi đo: `ec15b6a-dirty` (code khối 3 chưa commit; code đo trùng com
 - Trần decode batch 1 (khối 2): 5,27 ms/token (đọc 994 MB ở 188,5 GB/s). Đo: TPOT 19 ms → **MBU ≈ 28%**. Phần còn lại là chi phí host: 24 layer × ~15 lần gọi kernel + dựng `AttnMeta` bằng Python + `sample()` đồng bộ CPU mỗi bước. Khối 9 (CUDA Graphs) và khối 15 (bỏ sync) nhắm vào đây.
 - Batch tĩnh tệ hơn tuần tự (19,7 < 45,2 tok/s) vì (a) cuBLAS fp16 M ≥ 2 chậm (mục 1), (b) chuỗi ngắn bị giữ tới khi chuỗi dài nhất xong (padding), (c) request mới phải chờ cả batch → TTFT p99 29,6 s.
 
-## 5. Hiệu chỉnh mục tiêu (ghi vào PLAN.md)
+## 5. Hiệu chỉnh mục tiêu
 
 - Mục tiêu “continuous batching ≥3× tuần tự” (khối 5) **không đạt được nếu decode batch vẫn đi qua cuBLAS fp16**. Khối 5 sẽ đo cả đường fp16 cuBLAS và đường thay thế (linear fp32 cho batch > 1, hoặc GEMV dày tự viết của khối 6), ghi trung thực.
 - p99 TPOT ≤ 100 ms (0.5B) đạt ở batch 1 (20 ms); ở batch fp16 qua cuBLAS thì không (216 ms).

@@ -35,4 +35,4 @@
 
 1. Giữ thiết kế engine hiện tại cho v1.0; ghi "một biến `num_computed_tokens`" kiểu vLLM là việc đầu tiên nếu viết lại scheduler.
 2. Không đổi prefix cache sang băm (lợi ích chỉ là bớt code; hành vi giống nhau ở block 16).
-3. Ghi nhận: lượng tử activation (q8_1 + dp4a) là hướng còn để ngỏ cho INT8 ở M ≥ 4 (khối 13 bài tập 3).
+3. Ghi nhận: lượng tử activation (q8_1 + dp4a) là hướng còn để ngỏ cho INT8 ở M ≥ 4.
